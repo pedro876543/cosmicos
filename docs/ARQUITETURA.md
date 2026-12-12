@@ -1,0 +1,105 @@
+# Arquitetura — Scarlet Witch & Phoenix
+
+Versão: **V0.14.2 | Modular Architecture**. Fonte oficial: `src/`. Versão jogável: `dist/Scarlet_Phoenix.html` (gerada; não editar).
+
+## Como o jogo é montado
+
+O jogo é um único bloco de script (`{ 'use strict'; … }`). Cada arquivo de `src/js/` é um trecho de nível superior desse bloco, e
+`src/manifest.json` define a **ordem de execução**. `tools/build.mjs` junta, nesta ordem:
+
+1. `src/html/index.template.html`: cabeçalho, marcação da interface e os marcadores `/*@CSS@*/` e `/*@JS@*/`;
+2. `src/styles/main.css` no lugar de `/*@CSS@*/`;
+3. os módulos do manifesto, em sequência, no lugar de `/*@JS@*/`.
+
+Todos os módulos compartilham o mesmo escopo, por isso não há `import`/`export`. Isso também elimina dependências circulares de
+carregamento. O que vale é a ordem: um módulo só pode usar no carregamento o que foi definido em módulos anteriores. Funções
+chamadas depois, durante o jogo, podem usar qualquer coisa.
+
+**Regra de posição para módulos novos:** poderes, personagens e interfaces entram antes de `core/09-camera.js`. Quem altera a classe
+`Game` (definida em `core/12-jogo.js`) entra depois dela, como `ui/08v-menu-carregamento.js`.
+
+## Mapa dos módulos
+
+| Pasta | Módulo | Responsabilidade |
+|---|---|---|
+| core | 00-config | VERSION, CONFIG (mundo, câmera, física, renderização) |
+| core | 01-utilitarios | Matemática, RNG, retângulos, canvas auxiliares |
+| core | 02-entrada | BINDINGS (teclas), classe Input |
+| core | 03-espaco-colisao | Grade espacial e colisão de formas |
+| world | 04-entidades | Entity e propriedades físicas dos objetos (materiais, massa, mobilidade) |
+| world | 05-sprites | Arte pré-renderizada: prédios, árvores, veículos, mobiliário urbano |
+| world | 06-chao | Pintura do chão |
+| world | 07-cidade | World e CityGenerator (traçado, quarteirões, regiões, ruínas, área de testes) |
+| physics | 07b-fisica | Física 2D com altura (eixo Z), corpos, colisões |
+| physics | 07c-objetos | Estados, destruição, seleção e restauração de objetos |
+| characters | 08-personagem-animacao | Character: esqueleto 2.5D, IK, locomoção, camadas, CharacterRenderer, HairStyles |
+| npc | 08b-npcs | NPCs: navegação A*, percepção, emoções, memória, rotinas, diálogos |
+| combat | 08c-combate | Atributos, dano, estados, projéteis, efeitos, inimigos, zona de treino |
+| powers/engine | 08d-motor-habilidades | **Motor universal**: ABILITY_DEFS, ABILITY_BEHAVIORS, ativações, alvos, AbilityManager, ícones, catálogo |
+| characters | 08e-personagens-jogaveis | CHARACTER_DEFS (Mira e Nara), seleção, sessões, salvamento |
+| powers/mira | 08f … 08r | Poderes da Mira (Wanda): Magia do Caos, Telecinese, Defesa, Voo, Feitiçaria, Runas, Mente e Ilusões, Matéria, Hex e Realidade, Darkhold, Dimensionais, telecinese ampliada |
+| characters | 08k-orientacao-16-direcoes | ORIENT16, modelo direcional, MANIFESTATIONS (formas) |
+| powers/nara | 08s-telecinese | Telecinese da Nara (Jean): PsiTK, habilidades 01–10, impulso psíquico, visual rosa-violeta |
+| characters | 08t-cabelos | HairRig: cabelos ancorados em 3D, HAIR16 (16 vistas), HAIR_STATE_P (estados) |
+| ui | 08u-circulo-categorias | CATEGORY_DEFS, círculo de categorias (H), barra da categoria, nome em destaque |
+| core | 09-camera | Câmera |
+| core | 10-renderizacao | Renderer (chão em blocos, ordenação, desenho do mundo) |
+| ui | 11-hud | HUD, minimapa, inspeção, CONTROLS |
+| core | 12-jogo | Classe Game: laço, estados, ações, pausa, seleção, salvamento |
+| ui | 08v-menu-carregamento | Menu inicial, LoadScreen, Game.loadJobs (carregamento real em etapas), voltar ao menu |
+
+## Onde fica cada coisa
+
+- **Cadastro de habilidades (dados):** `ABILITY_DEFS`, no módulo de cada categoria (por exemplo, `powers/mira/08p-darkhold.js`). Os campos estão
+  descritos em `powers/engine/08d-motor-habilidades.js`. Grimório, Arquivo Psíquico, círculo, barra e tutoriais leem esse mesmo cadastro.
+- **Comportamento das habilidades:** `ABILITY_BEHAVIORS[id]`, no mesmo módulo dos dados.
+- **Categorias do círculo:** `CATEGORY_DEFS`, em `ui/08u-circulo-categorias.js`; cada categoria aponta para conjuntos (páginas) do personagem.
+- **Conjuntos iniciais de cada personagem:** `CHARACTER_DEFS.<id>.abilities.sets`, definidos em `08e` e completados por cada módulo de poderes.
+- **Modelos e animações:** `characters/08-personagem-animacao.js` (corpo), `08k` (16 direções e formas), poses de magia em `MIRA_POSES`
+  (`08f` e seguintes), poses psíquicas em `08s`.
+- **Cabelos:** `characters/08t-cabelos.js`. Toda manifestação nova precisa de `orient16` para usar o HairRig.
+- **Tutoriais:** a criar na etapa 14.1D, no campo `tutorial` de cada habilidade. `npm run check` lista as habilidades sem tutorial.
+- **Estilos:** `src/styles/main.css`. Alguns módulos injetam o próprio CSS (como 08u e 08v).
+- **Marcação da interface (menus, painéis):** `src/html/index.template.html`.
+
+## Procedimentos
+
+**Executar:** abra `dist/Scarlet_Phoenix.html` no navegador. Não precisa de servidor, internet nem instalação.
+
+**Alterar:**
+1. edite os módulos em `src/`;
+2. rode `npm run check` (validação);
+3. rode `npm run build` (gera o HTML);
+4. teste no navegador;
+5. atualize `VERSION` em `core/00-config.js` e o `<title>` do modelo;
+6. registre a mudança no `CHANGELOG.md`;
+7. faça o commit.
+
+`npm run dev` monta de novo a cada arquivo salvo.
+
+**Novo módulo:** crie o arquivo em `src/js/<pasta>/`, inclua-o em `src/manifest.json` na posição certa e rode `npm run check`. O validador
+acusa os arquivos que ficaram fora do manifesto.
+
+## Validação (`npm run check`)
+
+O validador não depende de nada além do Node e confere:
+- o manifesto e a sintaxe de cada módulo, com arquivo e linha;
+- o carregamento do jogo inteiro num ambiente simulado, sem navegador;
+- habilidades: id único e igual à chave, nome, ativação, categoria, ícone e comportamento;
+- conjuntos e categorias do círculo apontando para habilidades e conjuntos existentes;
+- teclas ligadas a duas ações;
+- habilidades sem tutorial (aviso).
+
+## Limitações
+
+- O Vite não é usado: a instalação de pacotes está bloqueada no ambiente do Claude, e a montagem por concatenação garante um HTML
+  idêntico ao original. Adotar o Vite exigiria converter tudo para `import`/`export`, uma reescrita grande.
+- Os testes de navegador (Playwright) existem só no ambiente do Claude. O `npm run check` cobre o que dá para validar sem navegador.
+- Os módulos usam o escopo compartilhado e se estendem por "envoltórios" (`const F=X.prototype.m; X.prototype.m=function(){…F.call(this)…}`),
+  de modo que a ordem do manifesto importa.
+
+## Histórico da migração
+
+- **V0.14.2 (12/12/2026):** o HTML único da V0.14.1c foi dividido em 36 módulos nos limites das seções originais (0 a 12, 7B, 7C e 8B a 8V),
+  sem alterar uma linha de código. A montagem gera um arquivo idêntico byte a byte ao original, mudando só a versão. Os testes de
+  regressão no navegador (menu, carregamento, círculo, poderes da Nara, cabelos e as 95 habilidades da Mira) passaram.

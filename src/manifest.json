@@ -1,0 +1,43 @@
+{
+  "css": [
+    "src/styles/main.css"
+  ],
+  "js": [
+    "src/js/core/00-config.js",
+    "src/js/core/01-utilitarios.js",
+    "src/js/core/02-entrada.js",
+    "src/js/core/03-espaco-colisao.js",
+    "src/js/world/04-entidades.js",
+    "src/js/world/05-sprites.js",
+    "src/js/world/06-chao.js",
+    "src/js/world/07-cidade.js",
+    "src/js/physics/07b-fisica.js",
+    "src/js/physics/07c-objetos.js",
+    "src/js/characters/08-personagem-animacao.js",
+    "src/js/npc/08b-npcs.js",
+    "src/js/combat/08c-combate.js",
+    "src/js/powers/engine/08d-motor-habilidades.js",
+    "src/js/characters/08e-personagens-jogaveis.js",
+    "src/js/powers/mira/08f-magia-do-caos.js",
+    "src/js/powers/mira/08g-telecinese.js",
+    "src/js/powers/mira/08h-defesa.js",
+    "src/js/powers/mira/08i-voo-mobilidade.js",
+    "src/js/powers/mira/08j-feiticaria.js",
+    "src/js/characters/08k-orientacao-16-direcoes.js",
+    "src/js/powers/mira/08l-runas-rituais.js",
+    "src/js/powers/mira/08m-mente-ilusoes.js",
+    "src/js/powers/mira/08n-materia.js",
+    "src/js/powers/mira/08o-hex-realidade.js",
+    "src/js/powers/mira/08p-darkhold.js",
+    "src/js/powers/mira/08q-dimensionais.js",
+    "src/js/powers/mira/08r-telecinese-ampliada.js",
+    "src/js/powers/nara/08s-telecinese.js",
+    "src/js/characters/08t-cabelos.js",
+    "src/js/ui/08u-circulo-categorias.js",
+    "src/js/core/09-camera.js",
+    "src/js/core/10-renderizacao.js",
+    "src/js/ui/11-hud.js",
+    "src/js/core/12-jogo.js",
+    "src/js/ui/08v-menu-carregamento.js"
+  ]
+}

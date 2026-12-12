@@ -1,0 +1,14 @@
+{
+  "name": "scarlet-witch-phoenix",
+  "version": "0.14.2",
+  "private": true,
+  "description": "Scarlet Witch & Phoenix — RPG de ação 2.5D em Canvas 2D. Fonte modular em src/, versão jogável em dist/Scarlet_Phoenix.html.",
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "dev": "node tools/build.mjs --watch",
+    "check": "node tools/check.mjs",
+    "test": "node tools/check.mjs && node tools/build.mjs"
+  },
+  "engines": { "node": ">=18" }
+}
