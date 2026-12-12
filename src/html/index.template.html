@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scarlet Witch & Phoenix — V0.14.2 | Modular Architecture</title>
+<meta name="claude:search" content="Protótipo jogável de um RPG de ação top-down 2.5D feito em Canvas, com tela inicial animada e seleção entre duas heroínas originais: uma tecelã de runas carmesim e uma telepata de energia rosa e violeta, cada uma com visual, animações, efeitos, interface e círculo de habilidades próprios. O jogador explora uma cidade moderna com centro comercial, bairro residencial, praça, parque com lago, área industrial, região abandonada, ruínas místicas e uma área de testes física; dá para pegar, carregar, empurrar e quebrar objetos, abrir portões e conversar com moradores que têm rotinas e reagem ao que acontece, guiando um personagem provisório com teclado e mouse. Tem um motor de habilidades experimentais (projétil, esfera carregada, barreira, feixe contínuo, onda de repulsão e recuperação) com barra de dez espaços, círculo rúnico de seleção e catálogo, combate básico de teste (golpes em sequência, defesa e esquiva), inimigos provisórios corpo a corpo, de longa distância e resistentes numa zona de treinamento, estados como atordoado e derrubado, efeitos sonoros procedurais, tela de derrota com reaparecimento, minimapa, barras de vida e energia, inspeção de objetos, menu de pausa com modo de treinamento e painel de desempenho.">
+<style>
+/*@CSS@*/
+</style>
+</head>
+<body>
+<canvas id="game" tabindex="0"></canvas>
+
+<div id="vitals" class="hud panel">
+  <div class="name"><canvas id="portrait" width="88" height="88"></canvas><div><span id="pName">—</span><span id="pTitle"></span></div><small data-ver="label">V0.10</small></div>
+  <div class="bar" id="hpBar"><b class="ghost" id="hpGhost"></b><i id="hpFill"></i><span>Vida</span><em id="hpTxt">100 / 100</em></div>
+  <div class="bar" id="enBar"><i id="enFill"></i><span>Energia</span><em id="enTxt">100 / 100</em></div>
+  <div class="bar" id="dkBar" style="display:none"><i id="dkFill" style="width:0%"></i><span>Corrupção</span><em id="dkTxt">0</em></div>
+  <div id="status"></div>
+  <div id="cds"><div class="cd" id="cdMelee"><i></i><b>Golpe</b><small>M. esq.</small></div><div class="cd" id="cdShoot"><i></i><b style="font-size:9px;letter-spacing:-.2px">Habilidade</b><small>M. dir.</small></div><div class="cd" id="cdDef"><i></i><b>Defesa</b><small>E</small></div><div class="cd" id="cdDodge"><i></i><b>Esquiva</b><small>Espaço</small></div></div>
+</div>
+<div id="mapBox" class="hud panel"><canvas id="minimap"></canvas><div class="cap"><span>Mapa da cidade</span><span id="zoomTxt">Zoom 1.6×</span></div></div>
+<div id="fps" class="hud panel">— FPS</div>
+<div id="perf" class="hud panel"></div>
+<div id="npcDbg" class="hud panel"></div>
+<div id="combatDbg" class="hud panel"></div>
+<div id="abilityDbg" class="hud panel"></div>
+<div id="abBar" class="hud panel"><div id="abSet"></div><div id="abSlots"></div><div id="abChargeW"><div id="abCharge"></div></div></div>
+<canvas id="abRing" class="hud"></canvas>
+<canvas id="abRadial"></canvas>
+<div id="info" class="hud panel"><h3>Informações (provisório)</h3><div class="kv" id="infoKv"></div><div class="note">Q: telecinese livre · B: precisão · X: barreira projetada · E: Escudo Escarlate · G: voo (Espaço sobe, Ctrl desce, Shift acelera) · Z: percepção mágica · T: Hex (criar/editar) · V: manifestação Darkhold · C: projeção astral · R: habilidade especial.</div></div>
+<div id="loc" class="hud panel"><div id="region">—</div><div id="coords">X 0 · Y 0</div></div>
+<div id="toast" class="hud panel"><b id="toastT"></b><span id="toastD"></span></div>
+<div id="hint" class="hud panel"><kbd>Esc</kbd> pausa · <kbd>Tab</kbd> habilidades · <kbd>'</kbd> menu rápido · <kbd>H</kbd> círculo · <kbd>F2</kbd> desempenho</div>
+<div id="inspect" class="hud panel"><div id="inspK"></div><div id="inspT"></div><div id="inspD"></div><div id="inspP"></div></div>
+
+<div id="start" class="overlay"><canvas id="menuBg"></canvas><div class="menu">
+  <div class="kicker">Magia rúnica · energia psíquica</div>
+  <h1><span class="t1">Scarlet Witch</span><span class="t2">&amp; Phoenix</span></h1>
+  <div class="tag"><span data-ver="full">V0.10 | Chaos Magic</span></div>
+  <div class="stack">
+    <button class="btn primary" id="btnStart">Jogar</button>
+    <button class="btn" id="btnContinue" style="display:none">Continuar</button>
+    <button class="btn" id="btnSettings">Configurações</button>
+    <button class="btn" id="btnCredits">Créditos</button>
+    <button class="btn" id="btnControls" style="display:none">Controles</button>
+    <span class="sub" id="loadTxt" style="display:none"></span>
+  </div>
+  <div class="panel2" id="setPanel"><b>Configurações</b>
+    <div class="row"><label class="tog"><input type="checkbox" id="optSound" checked> Som</label><label class="tog">Volume <input type="range" id="optVol" min="0" max="100" value="30"></label><label class="tog"><input type="checkbox" id="optFps"> Contador de FPS</label></div>
+    <select id="optUi" style="display:none"><option value="ambos">-</option></select>
+    <b style="display:block;margin-top:12px">Controles</b><div class="controls" id="ctlStart" style="margin-top:8px;max-height:34vh;overflow:auto"></div>
+  </div>
+  <div class="panel2" id="credPanel"><b>Créditos</b>
+    <p>Scarlet Witch &amp; Phoenix — jogo de ação em desenvolvimento, inspirado nas heroínas da magia do caos e da força psíquica. No jogo, elas são representadas por duas heroínas originais: <b>Mira Kastell</b>, a Tecelã Rúnica, e <b>Nara Vellis</b>, a Telepata Prismática.</p>
+    <p>Direção, conceito e especificações: o criador do projeto.<br>Programação, arte procedural, animação e efeitos: Claude (Anthropic).</p>
+    <p class="sub">Feito em um único arquivo HTML com Canvas 2D, sem bibliotecas externas.</p>
+  </div>
+  <div class="panel2" id="ctlPanel" style="display:none"></div>
+</div></div>
+
+<div id="select" class="overlay hidden"><div class="sel-wrap">
+  <h2>Escolha sua heroína</h2><div class="sub">Clique na prévia para girar a personagem. Ao confirmar, a cidade é carregada.</div>
+  <div class="sel-cards" id="selCards"></div>
+  <div class="row" style="justify-content:center"><button class="btn" id="btnSelBack">Voltar</button></div>
+</div></div>
+
+<div id="pause" class="overlay hidden"><div class="card">
+  <h2>Pausado</h2>
+  <div class="sub">Scarlet Witch &amp; Phoenix — <span data-ver="full">V0.10 | Chaos Magic</span></div>
+  <div class="controls" id="ctlPause"></div>
+  <div class="row">
+    <button class="btn primary" id="btnResume">Continuar</button>
+    <button class="btn" id="btnSwitch">Trocar personagem</button>
+    <button class="btn" id="btnToMenu">Menu principal</button>
+    <label class="tog"><input type="checkbox" id="chkFps"> Contador de FPS</label>
+    <label class="tog"><input type="checkbox" id="chkPerf"> Desempenho (F2)</label>
+    <label class="tog"><input type="checkbox" id="chkNpc"> Diagnóstico de NPCs</label>
+    <label class="tog"><input type="checkbox" id="chkSound" checked> Som</label>
+    <label class="tog"><input type="checkbox" id="chkTrain"> Modo de treinamento</label>
+    <label class="tog">Interface: <select id="uiMode" style="font:inherit;background:#221d2c;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:3px 6px"><option value="ambos">Barra e círculo</option><option value="linear">Barra linear</option><option value="circular">Círculo rúnico</option></select></label>
+  </div>
+  <div class="row" id="npcTools" style="display:none;margin-top:10px">
+    <button class="btn" id="btnNpcAdd">Criar NPC de teste</button><button class="btn" id="btnNpcDel">Remover NPCs de teste</button><button class="btn" id="btnNpcReset">Restaurar NPCs</button><button class="btn" id="btnNpcImpact">Simular impacto próximo</button>
+  </div>
+  <div id="trainTools" style="display:none;margin-top:12px;border-top:1px solid var(--line);padding-top:4px">
+    <div class="row" style="margin-top:8px"><span class="sub" style="margin:0">Criar inimigo à frente:</span><button class="btn sm" data-spawn="brawler">Corpo a corpo</button><button class="btn sm" data-spawn="shooter">Longa distância</button><button class="btn sm" data-spawn="tank">Resistente</button><button class="btn sm" data-spawn="sorcerer">Feiticeiro</button><button class="btn sm" id="btnEnemyDel">Remover inimigos</button></div>
+    <div class="row" style="margin-top:8px"><button class="btn sm" id="btnOrient16">Ver modelos de 16 orientações</button></div>
+    <div class="row" style="margin-top:8px"><button class="btn sm" id="btnCircleTest">Criar círculo de teste</button><button class="btn sm" id="btnRunesDel">Remover runas</button><button class="btn sm" id="btnSpellsDel">Dissipar feitiços</button></div>
+    <div class="row" style="margin-top:6px"><label>Limite da runa de restauração <input type="range" id="rngRestore" min="0.5" max="3" step="0.5" value="1"> <span id="lblRestore">×1.0</span></label></div>
+    <div class="row" style="margin-top:6px"><label><input type="checkbox" id="chkMem"> Mostrar memórias dos NPCs</label> <label>Resistência mental dos alvos <input type="range" id="rngResM" min="0" max="0.9" step="0.1" value="0"> <span id="lblResM">0%</span></label></div>
+    <div class="row" style="margin-top:6px"><button class="btn sm" id="btnEmoReset">Restaurar emoções</button><button class="btn sm" id="btnMindFree">Liberar controlados</button><button class="btn sm" id="btnIllusDel">Remover ilusões</button></div>
+    <div class="row" style="margin-top:6px"><button class="btn sm" id="btnTransTest">Testar transmutação</button><button class="btn sm" id="btnRealUndo">Desfazer alteração</button><button class="btn sm" id="btnRealAll">Restaurar realidade original</button><label><input type="checkbox" id="chkRealShow"> Ver regiões afetadas</label></div>
+    <div class="row" style="margin-top:6px"><button class="btn sm" id="btnHexMake">Criar Hex de teste</button><button class="btn sm" id="btnHexDel">Remover Hex</button><label>Raio do Hex <input type="range" id="rngHexR" min="60" max="260" step="10" value="100"> <span id="lblHexR">100</span></label><button class="btn sm" id="btnNpcRestore">Restaurar NPCs</button></div>
+    <div class="row" style="margin-top:6px"><button class="btn sm" id="btnDkTest">Testar manifestação Darkhold</button><label><input type="checkbox" id="chkDkCons" checked> Consequências da corrupção</label><label>Corrupção <input type="range" id="rngDkCorr" min="0" max="100" step="5" value="0"> <span id="lblDkCorr">0</span></label><button class="btn sm" id="btnDkZero">Zerar corrupção</button></div>
+    <div class="row" style="margin-top:6px"><button class="btn sm" id="btnPortalTest">Testar portais</button><button class="btn sm" id="btnDreamTest">Testar Dreamwalking</button></div>
+    <div class="row" style="margin-top:8px"><button class="btn sm" id="btnHeal">Restaurar vida e energia</button><button class="btn sm" id="btnArena">Reiniciar área de treinamento</button></div>
+    <div class="row" style="margin-top:8px"><label class="tog"><input type="checkbox" id="chkInfEn"> Energia infinita</label><label class="tog"><input type="checkbox" id="chkInv"> Invulnerabilidade</label><label class="tog"><input type="checkbox" id="chkHit"> Áreas de impacto e de efeito</label><label class="tog"><input type="checkbox" id="chkDmg"> Dano e resistências</label></div>
+    <div class="row" style="margin-top:8px"><button class="btn sm" id="btnCd">Restaurar recargas</button><label class="tog"><input type="checkbox" id="chkNoCd"> Recarga instantânea</label><label class="tog"><input type="checkbox" id="chkAb"> Diagnóstico de habilidades</label></div>
+    <div class="row" style="margin-top:8px"><label class="tog">Intensidade × <input type="range" id="rngInt" min="0.5" max="3" step="0.25" value="1" style="width:110px;vertical-align:middle"> <b id="rngIntV">1.00</b></label><button class="btn sm" id="btnRestoreAll">Restaurar cenário</button></div>
+    <div class="row" style="margin-top:8px"><label class="tog">Domínio telecinético: <select id="selTkLv" style="font:inherit;background:#221d2c;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:3px 6px"></select></label><button class="btn sm" id="btnTkLv">Aplicar</button><label class="tog">Força TK × <input type="range" id="rngTkF" min="0.5" max="3" step="0.25" value="1" style="width:80px;vertical-align:middle"> <b id="rngTkFV">1.00</b></label><label class="tog">Alcance TK × <input type="range" id="rngTkR" min="0.5" max="2.5" step="0.25" value="1" style="width:80px;vertical-align:middle"> <b id="rngTkRV">1.00</b></label><label class="tog"><input type="checkbox" id="chkTkFree"> TK sem consumo</label><label class="tog">Alvos extras <input type="range" id="rngTkX" min="0" max="10" step="1" value="0" style="width:70px;vertical-align:middle"> <b id="rngTkXV">0</b></label></div>
+    <div class="row" style="margin-top:8px"><span class="sub" style="margin:0">Criar:</span><button class="btn sm" data-tkspawn="bottle">Garrafa 0,5 kg</button><button class="btn sm" data-tkspawn="testCrate">Caixa 12 kg</button><button class="btn sm" data-tkspawn="barrel">Barril 60 kg</button><button class="btn sm" data-tkspawn="metalCrate">Caixa metálica 140 kg</button><button class="btn sm" data-tkspawn="heavyCrate">Caixa pesada 600 kg</button><button class="btn sm" data-tkspawn="vehicle">Veículo</button><button class="btn sm" data-tkspawn="npc">NPC</button></div>
+    <div class="row" style="margin-top:8px"><label class="tog"><input type="checkbox" id="chkAlt"> Visualizar altitude</label><label class="tog"><input type="checkbox" id="chkForces"> Visualizar forças físicas</label></div>
+    <div class="row" style="margin-top:8px"><label class="tog">Domínio: <select id="selDomAb" style="font:inherit;background:#221d2c;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:3px 6px"></select></label><select id="selDomLv" style="font:inherit;background:#221d2c;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:3px 6px"></select><button class="btn sm" id="btnDom">Aplicar</button><button class="btn sm" id="btnDomAll">Aplicar a todas</button></div>
+  </div>
+  <div class="note">Q: telecinese livre · B: precisão · X: barreira projetada · E: Escudo Escarlate · G: voo (Espaço sobe, Ctrl desce, Shift acelera) · Z: percepção mágica · T: Hex (criar/editar) · V: manifestação Darkhold · C: projeção astral · R: habilidade especial.</div>
+</div></div>
+
+<div id="catalog" class="overlay hidden"><div class="card"></div></div>
+
+<div id="defeat" class="overlay hidden"><div class="card" style="width:min(420px,90vw);text-align:center">
+  <h2 style="color:#ff5a76">Derrotado</h2>
+  <div class="sub" id="defeatTxt">O personagem provisório foi derrotado.</div>
+  <div class="row" style="justify-content:center"><button class="btn primary" id="btnRespawn">Reaparecer</button></div>
+  <div class="note">Pressione Enter ou clique para reaparecer com vida e energia completas.</div>
+</div></div>
+
+<script>
+{
+'use strict';
+/*@JS@*/
+}
+</script>
+</body>
+</html>
