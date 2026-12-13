@@ -137,5 +137,3 @@ Game.prototype.bindMenu=function(){const $=id=>document.getElementById(id);MenuF
   requestAnimationFrame(t=>this.frame(t));};}
 // Menu principal a partir da pausa: salva e recarrega a página, encerrando mundo, sistemas, eventos e laços da sessão anterior
 Game.prototype.toMainMenu=function(){try{this.save();}catch(e){}this.state='loading';document.body.style.transition='opacity .35s';document.body.style.opacity='0';setTimeout(()=>location.reload(),380);};
-
-window.SWP=new Game();

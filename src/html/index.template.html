@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Scarlet Witch & Phoenix — V0.14.2 | Modular Architecture</title>
+<title>Scarlet Witch & Phoenix — V0.14.3 | Tutorials &amp; Training</title>
 <meta name="claude:search" content="Protótipo jogável de um RPG de ação top-down 2.5D feito em Canvas, com tela inicial animada e seleção entre duas heroínas originais: uma tecelã de runas carmesim e uma telepata de energia rosa e violeta, cada uma com visual, animações, efeitos, interface e círculo de habilidades próprios. O jogador explora uma cidade moderna com centro comercial, bairro residencial, praça, parque com lago, área industrial, região abandonada, ruínas místicas e uma área de testes física; dá para pegar, carregar, empurrar e quebrar objetos, abrir portões e conversar com moradores que têm rotinas e reagem ao que acontece, guiando um personagem provisório com teclado e mouse. Tem um motor de habilidades experimentais (projétil, esfera carregada, barreira, feixe contínuo, onda de repulsão e recuperação) com barra de dez espaços, círculo rúnico de seleção e catálogo, combate básico de teste (golpes em sequência, defesa e esquiva), inimigos provisórios corpo a corpo, de longa distância e resistentes numa zona de treinamento, estados como atordoado e derrubado, efeitos sonoros procedurais, tela de derrota com reaparecimento, minimapa, barras de vida e energia, inspeção de objetos, menu de pausa com modo de treinamento e painel de desempenho.">
 <style>
 /*@CSS@*/
@@ -42,6 +42,7 @@
   <div class="stack">
     <button class="btn primary" id="btnStart">Jogar</button>
     <button class="btn" id="btnContinue" style="display:none">Continuar</button>
+    <button class="btn" id="btnTutorials">Tutoriais</button>
     <button class="btn" id="btnSettings">Configurações</button>
     <button class="btn" id="btnCredits">Créditos</button>
     <button class="btn" id="btnControls" style="display:none">Controles</button>
@@ -72,6 +73,7 @@
   <div class="controls" id="ctlPause"></div>
   <div class="row">
     <button class="btn primary" id="btnResume">Continuar</button>
+    <button class="btn" id="btnTutPause">Tutoriais</button>
     <button class="btn" id="btnSwitch">Trocar personagem</button>
     <button class="btn" id="btnToMenu">Menu principal</button>
     <label class="tog"><input type="checkbox" id="chkFps"> Contador de FPS</label>
