@@ -130,7 +130,7 @@ Object.assign(ABILITY_BEHAVIORS,{
   mira_aprisionar:{execute(m,r){const t=r.target,D=r.def;if(!t||!t.combat||!t.combat.alive){m.fail(D,'alvo inválido');return;}const dur=spellResist(t,(4+0.5*(m.lv(D.id)-1))*m.dom(D.id,'duracao'));
     const s=t.combat.status.add('aprisionado',{dur,source:m.o});if(s){s.power=spellPower(m,D.id);s.anchors=[0,1,2].map(k=>({a:k*TAU/3+Math.random(),d:12+(t.radius||6)}));}
     m.g.combat.fx.burst('cGroundSpark',t.x,t.y,1);m.g.combat.sfx.play('tether',t);m.note(`Aprisionamento em ${t.name}: ${dur.toFixed(1)} s`);m.emit('feitico:aprisionar',{t});m.gainXp(D.id,3);}},
-  mira_maldicao:{execute(m,r){const D=r.def,w=m.g.mouseWorld,t=Targeting.pick(m.g,w.x,w.y,'inimigo');if(!t||Math.hypot(t.x-m.o.x,t.y-m.o.y)>D.alcance){m.fail(D,'nenhum alvo sob o cursor');return;}
+  mira_maldicao:{execute(m,r){const D=r.def,w=m.g.mouseWorld,t=Targeting.pick(m.g,w.x,w.y,'inimigo');if(!t){m.fail(D,Targeting.why(m.g,w.x,w.y,'inimigo'));return;}if(Math.hypot(t.x-m.o.x,t.y-m.o.y)>D.alcance){m.fail(D,`alvo fora do alcance (máximo ${D.alcance})`);return;}
     const tier=clamp(Math.round(r.intensity||1),1,3),dur=spellResist(t,(6+(m.lv(D.id)-1))*m.dom(D.id,'duracao')),curse=CURSE_TIERS[tier-1].map(x=>Object.assign({},x));
     t.combat.status.remove('amaldicoado');const s=t.combat.status.add('amaldicoado',{dur,intensity:tier,source:m.o});
     if(s){s.curse=curse;s.power=spellPower(m,D.id);curse.forEach((x,i)=>t.combat.attrs.addMod(Object.assign({id:'maldicao'+i,dur:dur+0.1,source:'maldicao'},x)));}

@@ -70,6 +70,8 @@ const ABILITY_SETS=[
 ];
 
 // 8D.2 Seleção de alvos: formas, modos e filtros (distância, material, massa, categoria, resistência, estado, visibilidade, altura)
+// raio de tolerância do clique sobre personagens (era 14 px; a partir do peito do alvo)
+const TARGET_PICK_R=22;
 const Targeting={
   contains(s,x,y,r=0){if(s.type==='circle')return Math.hypot(x-s.x,y-s.y)<=s.r+r;
     if(s.type==='rect')return x+r>=s.x&&x-r<=s.x+s.w&&y+r>=s.y&&y-r<=s.y+s.h;
@@ -91,7 +93,13 @@ const Targeting={
     if(f.state&&(e.state||'intacto')!==f.state)return false;const z=e.z||0;if(f.zMin!=null&&z<f.zMin)return false;if(f.zMax!=null&&z>f.zMax)return false;
     if(f.visible&&o&&g.combat.segBlocked(o.x,o.y,e.x,e.y,14))return false;return true;},
   // Alvo individual sob o cursor por categoria: 'npc' | 'inimigo' | 'objeto' | qualquer
-  pick(g,x,y,mode){let best=null,bd=14;for(const a of g.combat.allActors()){if(a===g.player||!a.combat||!a.combat.alive)continue;if(mode==='npc'&&!a.npc)continue;if(mode==='inimigo'&&!a.enemy)continue;if(mode==='objeto')continue;
+  // Motivo específico quando o clique não encontra um alvo do tipo pedido (14.1E)
+  // aliados: invocações e criaturas da mesma equipe da heroína (ficam na lista de inimigos, mas não são hostis)
+  ally(g,a){return!!(a&&a.combat&&g.player&&g.player.combat&&a.combat.team===g.player.combat.team);},
+  why(g,x,y,mode){let a=null,bd=TARGET_PICK_R;for(const c of g.combat.allActors()){if(c===g.player||!c.combat||!c.combat.alive)continue;const d=Math.hypot(c.x-x,c.y-(c.z||0)-14-y);if(d<bd){bd=d;a=c;}}
+    if(a){if(mode==='inimigo'&&a.enemy&&Targeting.ally(g,a))return'é uma entidade aliada (invocada pela heroína)';if(mode==='npc')return'esta habilidade só afeta NPCs (civis), não inimigos';if(mode==='inimigo')return'esta habilidade só afeta inimigos';if(mode==='objeto')return'escolha um objeto, não uma pessoa';}
+    const o=g.selection.at(x,y);if(o&&(mode==='npc'||mode==='inimigo'||mode==='mente'))return'escolha uma pessoa, não um objeto';return'nenhum alvo sob o cursor: coloque o cursor sobre o alvo e clique';},
+  pick(g,x,y,mode){let best=null,bd=TARGET_PICK_R;for(const a of g.combat.allActors()){if(a===g.player||!a.combat||!a.combat.alive)continue;if(mode==='npc'&&!a.npc)continue;if(mode==='inimigo'&&(!a.enemy||Targeting.ally(g,a)))continue;if(mode==='objeto')continue;
       const d=Math.hypot(a.x-x,a.y-(a.z||0)-14-y);if(d<bd){bd=d;best=a;}}if(best||mode==='npc'||mode==='inimigo')return best;
     const o=g.selection.at(x,y);return o&&!o.npc&&!o.enemy?o:null;},
 };
@@ -242,7 +250,7 @@ class AbilityManager{
   targetPoint(){const T=this.targeting,w=this.g.mouseWorld,o=this.o,R=T.def.alcance,d=Math.hypot(w.x-o.x,w.y-o.y),k=d>R?R/d:1;return{x:o.x+(w.x-o.x)*k,y:o.y+(w.y-o.y)*k};}
   confirm(){const T=this.targeting;if(!T)return false;const D=T.def;
     if(T.mode==='area'){const p=this.targetPoint();if(this.start(D,{target:p}))this.targeting=null;return true;}
-    const w=this.g.mouseWorld,e=Targeting.pick(this.g,w.x,w.y,D.alvo);if(!e||Math.hypot(e.x-this.o.x,e.y-this.o.y)>D.alcance){this.fail(D,'nenhum alvo válido');return true;}if(this.start(D,{target:e}))this.targeting=null;return true;}
+    const w=this.g.mouseWorld,e=Targeting.pick(this.g,w.x,w.y,D.alvo);if(!e){this.fail(D,Targeting.why(this.g,w.x,w.y,D.alvo));return true;}if(Math.hypot(e.x-this.o.x,e.y-this.o.y)>D.alcance){this.fail(D,`alvo fora do alcance (máximo ${D.alcance})`);return true;}if(this.start(D,{target:e}))this.targeting=null;return true;}
   // Interrupções
   focusLost(reason){if(this.targeting){this.targeting=null;}this.pendingRelease=null;for(const r of this.runs.slice())if(r.def.cancelaEm.includes('foco')&&(r.holding||r.phase==='carregamento'||r.phase==='preparacao'))this.cancel(r,reason);
     for(const r of this.runs)r.holding=false;}

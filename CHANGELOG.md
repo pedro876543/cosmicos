@@ -1,5 +1,14 @@
 # Changelog
 
+## V0.14.4 · Gameplay & Interface Refinement — etapa 14.1E, fecha a 14.1 (12/12/2026)
+- Auditoria dos poderes das duas heroínas sobre civis, inimigos e objetos, pelo caminho real de uso
+  (`tests/auditoria_poderes.py`).
+- Seleção de alvo: tolerância do clique sobre personagens de 14 para 22 px; poderes só contra inimigos deixam de mirar
+  criaturas invocadas pela própria heroína.
+- Mensagens específicas ao confirmar um alvo, no lugar de "nenhum alvo válido": nenhum alvo sob o cursor, alvo fora do alcance
+  (com o máximo), só afeta inimigos, só afeta NPCs, escolha um objeto, escolha uma pessoa, entidade aliada.
+- `window.SWP_REG` expõe o cadastro aos testes no navegador.
+
 ## V0.14.3 · Tutorials & Training — etapa 14.1D (12/12/2026)
 - Tela de **Tutoriais** no menu inicial, na pausa e no Grimório/Arquivo Psíquico ("Tutorial desta habilidade"), separada por
   personagem e categoria, com tutorial geral (movimento, combate, categorias, ativação, energia, recargas, atalhos, Grimório,
