@@ -6,7 +6,7 @@
    ===================================================================== */
 
 /* ---------- 0. VERSÃO E CONFIGURAÇÃO ---------- */
-const VERSION = { id:'0.14.3', label:'V0.14.3', stage:'Tutorials & Training' };
+const VERSION = { id:'0.14.4', label:'V0.14.4', stage:'Gameplay & Interface Refinement' };
 const CONFIG = {
   world:  { width:2400, height:2200, seed:1306, edge:8 },
   sim:    { step:1/120, maxSteps:12 },

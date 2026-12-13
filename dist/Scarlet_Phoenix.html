@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Scarlet Witch & Phoenix — V0.14.3 | Tutorials &amp; Training</title>
+<title>Scarlet Witch & Phoenix — V0.14.4 | Gameplay &amp; Interface Refinement</title>
 <meta name="claude:search" content="Protótipo jogável de um RPG de ação top-down 2.5D feito em Canvas, com tela inicial animada e seleção entre duas heroínas originais: uma tecelã de runas carmesim e uma telepata de energia rosa e violeta, cada uma com visual, animações, efeitos, interface e círculo de habilidades próprios. O jogador explora uma cidade moderna com centro comercial, bairro residencial, praça, parque com lago, área industrial, região abandonada, ruínas místicas e uma área de testes física; dá para pegar, carregar, empurrar e quebrar objetos, abrir portões e conversar com moradores que têm rotinas e reagem ao que acontece, guiando um personagem provisório com teclado e mouse. Tem um motor de habilidades experimentais (projétil, esfera carregada, barreira, feixe contínuo, onda de repulsão e recuperação) com barra de dez espaços, círculo rúnico de seleção e catálogo, combate básico de teste (golpes em sequência, defesa e esquiva), inimigos provisórios corpo a corpo, de longa distância e resistentes numa zona de treinamento, estados como atordoado e derrubado, efeitos sonoros procedurais, tela de derrota com reaparecimento, minimapa, barras de vida e energia, inspeção de objetos, menu de pausa com modo de treinamento e painel de desempenho.">
 <style>
 :root{--panel:rgba(17,15,24,.8);--line:rgba(255,255,255,.09);--ink:#efedf5;--muted:#a39fb3;--acc:#ff5a76;--en1:#7b47e0;--en2:#e9a84a;--acc2:#ffd27a}
@@ -287,7 +287,7 @@ body:not(.ready) .hud,body:not(.ready) #hint{display:none!important}
    ===================================================================== */
 
 /* ---------- 0. VERSÃO E CONFIGURAÇÃO ---------- */
-const VERSION = { id:'0.14.3', label:'V0.14.3', stage:'Tutorials & Training' };
+const VERSION = { id:'0.14.4', label:'V0.14.4', stage:'Gameplay & Interface Refinement' };
 const CONFIG = {
   world:  { width:2400, height:2200, seed:1306, edge:8 },
   sim:    { step:1/120, maxSteps:12 },
@@ -3362,6 +3362,8 @@ const ABILITY_SETS=[
 ];
 
 // 8D.2 Seleção de alvos: formas, modos e filtros (distância, material, massa, categoria, resistência, estado, visibilidade, altura)
+// raio de tolerância do clique sobre personagens (era 14 px; a partir do peito do alvo)
+const TARGET_PICK_R=22;
 const Targeting={
   contains(s,x,y,r=0){if(s.type==='circle')return Math.hypot(x-s.x,y-s.y)<=s.r+r;
     if(s.type==='rect')return x+r>=s.x&&x-r<=s.x+s.w&&y+r>=s.y&&y-r<=s.y+s.h;
@@ -3383,7 +3385,13 @@ const Targeting={
     if(f.state&&(e.state||'intacto')!==f.state)return false;const z=e.z||0;if(f.zMin!=null&&z<f.zMin)return false;if(f.zMax!=null&&z>f.zMax)return false;
     if(f.visible&&o&&g.combat.segBlocked(o.x,o.y,e.x,e.y,14))return false;return true;},
   // Alvo individual sob o cursor por categoria: 'npc' | 'inimigo' | 'objeto' | qualquer
-  pick(g,x,y,mode){let best=null,bd=14;for(const a of g.combat.allActors()){if(a===g.player||!a.combat||!a.combat.alive)continue;if(mode==='npc'&&!a.npc)continue;if(mode==='inimigo'&&!a.enemy)continue;if(mode==='objeto')continue;
+  // Motivo específico quando o clique não encontra um alvo do tipo pedido (14.1E)
+  // aliados: invocações e criaturas da mesma equipe da heroína (ficam na lista de inimigos, mas não são hostis)
+  ally(g,a){return!!(a&&a.combat&&g.player&&g.player.combat&&a.combat.team===g.player.combat.team);},
+  why(g,x,y,mode){let a=null,bd=TARGET_PICK_R;for(const c of g.combat.allActors()){if(c===g.player||!c.combat||!c.combat.alive)continue;const d=Math.hypot(c.x-x,c.y-(c.z||0)-14-y);if(d<bd){bd=d;a=c;}}
+    if(a){if(mode==='inimigo'&&a.enemy&&Targeting.ally(g,a))return'é uma entidade aliada (invocada pela heroína)';if(mode==='npc')return'esta habilidade só afeta NPCs (civis), não inimigos';if(mode==='inimigo')return'esta habilidade só afeta inimigos';if(mode==='objeto')return'escolha um objeto, não uma pessoa';}
+    const o=g.selection.at(x,y);if(o&&(mode==='npc'||mode==='inimigo'||mode==='mente'))return'escolha uma pessoa, não um objeto';return'nenhum alvo sob o cursor: coloque o cursor sobre o alvo e clique';},
+  pick(g,x,y,mode){let best=null,bd=TARGET_PICK_R;for(const a of g.combat.allActors()){if(a===g.player||!a.combat||!a.combat.alive)continue;if(mode==='npc'&&!a.npc)continue;if(mode==='inimigo'&&(!a.enemy||Targeting.ally(g,a)))continue;if(mode==='objeto')continue;
       const d=Math.hypot(a.x-x,a.y-(a.z||0)-14-y);if(d<bd){bd=d;best=a;}}if(best||mode==='npc'||mode==='inimigo')return best;
     const o=g.selection.at(x,y);return o&&!o.npc&&!o.enemy?o:null;},
 };
@@ -3534,7 +3542,7 @@ class AbilityManager{
   targetPoint(){const T=this.targeting,w=this.g.mouseWorld,o=this.o,R=T.def.alcance,d=Math.hypot(w.x-o.x,w.y-o.y),k=d>R?R/d:1;return{x:o.x+(w.x-o.x)*k,y:o.y+(w.y-o.y)*k};}
   confirm(){const T=this.targeting;if(!T)return false;const D=T.def;
     if(T.mode==='area'){const p=this.targetPoint();if(this.start(D,{target:p}))this.targeting=null;return true;}
-    const w=this.g.mouseWorld,e=Targeting.pick(this.g,w.x,w.y,D.alvo);if(!e||Math.hypot(e.x-this.o.x,e.y-this.o.y)>D.alcance){this.fail(D,'nenhum alvo válido');return true;}if(this.start(D,{target:e}))this.targeting=null;return true;}
+    const w=this.g.mouseWorld,e=Targeting.pick(this.g,w.x,w.y,D.alvo);if(!e){this.fail(D,Targeting.why(this.g,w.x,w.y,D.alvo));return true;}if(Math.hypot(e.x-this.o.x,e.y-this.o.y)>D.alcance){this.fail(D,`alvo fora do alcance (máximo ${D.alcance})`);return true;}if(this.start(D,{target:e}))this.targeting=null;return true;}
   // Interrupções
   focusLost(reason){if(this.targeting){this.targeting=null;}this.pendingRelease=null;for(const r of this.runs.slice())if(r.def.cancelaEm.includes('foco')&&(r.holding||r.phase==='carregamento'||r.phase==='preparacao'))this.cancel(r,reason);
     for(const r of this.runs)r.holding=false;}
@@ -5611,7 +5619,7 @@ Object.assign(ABILITY_BEHAVIORS,{
   mira_aprisionar:{execute(m,r){const t=r.target,D=r.def;if(!t||!t.combat||!t.combat.alive){m.fail(D,'alvo inválido');return;}const dur=spellResist(t,(4+0.5*(m.lv(D.id)-1))*m.dom(D.id,'duracao'));
     const s=t.combat.status.add('aprisionado',{dur,source:m.o});if(s){s.power=spellPower(m,D.id);s.anchors=[0,1,2].map(k=>({a:k*TAU/3+Math.random(),d:12+(t.radius||6)}));}
     m.g.combat.fx.burst('cGroundSpark',t.x,t.y,1);m.g.combat.sfx.play('tether',t);m.note(`Aprisionamento em ${t.name}: ${dur.toFixed(1)} s`);m.emit('feitico:aprisionar',{t});m.gainXp(D.id,3);}},
-  mira_maldicao:{execute(m,r){const D=r.def,w=m.g.mouseWorld,t=Targeting.pick(m.g,w.x,w.y,'inimigo');if(!t||Math.hypot(t.x-m.o.x,t.y-m.o.y)>D.alcance){m.fail(D,'nenhum alvo sob o cursor');return;}
+  mira_maldicao:{execute(m,r){const D=r.def,w=m.g.mouseWorld,t=Targeting.pick(m.g,w.x,w.y,'inimigo');if(!t){m.fail(D,Targeting.why(m.g,w.x,w.y,'inimigo'));return;}if(Math.hypot(t.x-m.o.x,t.y-m.o.y)>D.alcance){m.fail(D,`alvo fora do alcance (máximo ${D.alcance})`);return;}
     const tier=clamp(Math.round(r.intensity||1),1,3),dur=spellResist(t,(6+(m.lv(D.id)-1))*m.dom(D.id,'duracao')),curse=CURSE_TIERS[tier-1].map(x=>Object.assign({},x));
     t.combat.status.remove('amaldicoado');const s=t.combat.status.add('amaldicoado',{dur,intensity:tier,source:m.o});
     if(s){s.curse=curse;s.power=spellPower(m,D.id);curse.forEach((x,i)=>t.combat.attrs.addMod(Object.assign({id:'maldicao'+i,dur:dur+0.1,source:'maldicao'},x)));}
@@ -8724,8 +8732,10 @@ class Training14{
 window.tutorialOf=tutorialOf;
 
 /* ---------- 99. INÍCIO ----------
-   Cria o jogo depois que todos os módulos (inclusive os que alteram a classe Game) foram carregados. Deve ser sempre o último do manifesto. */
+   Cria o jogo depois que todos os módulos (inclusive os que alteram a classe Game) foram carregados. Deve ser sempre o último do manifesto.
+   SWP_REG expõe o cadastro aos testes automatizados no navegador (tests/), sem efeito no jogo. */
 window.SWP=new Game();
+window.SWP_REG={ABILITY_DEFS,ABILITY_BEHAVIORS,CATEGORY_DEFS,STATUS_DEFS,Targeting,CtxMenu};
 
 }
 </script>

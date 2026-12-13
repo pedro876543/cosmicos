@@ -53,7 +53,7 @@ falhas, exemplos, combinações, {r: requisitos, t: alvos do treino})`); o resta
 | tutorials | 08w-tutoriais-dados | Textos dos tutoriais (TUTORIAL_TEXT, TUTORIAL_GERAL), copiados para `ABILITY_DEFS[id].tutorial` |
 | ui | 08v-menu-carregamento | Menu inicial, LoadScreen, Game.loadJobs (carregamento real em etapas), voltar ao menu |
 | ui | 08x-tutoriais-tela | Tela de tutoriais, ficha montada do cadastro (`tutorialOf`) e treinamento prático (`Training14`) |
-| core | 99-inicio | `window.SWP=new Game()`: sempre o último módulo |
+| core | 99-inicio | `window.SWP=new Game()` e `window.SWP_REG` (cadastro para testes): sempre o último módulo |
 
 ## Onde fica cada coisa
 
@@ -110,3 +110,9 @@ O validador não depende de nada além do Node e confere:
 - **V0.14.2 (12/12/2026):** o HTML único da V0.14.1c foi dividido em 36 módulos nos limites das seções originais (0 a 12, 7B, 7C e 8B a 8V),
   sem alterar uma linha de código. A montagem gera um arquivo idêntico byte a byte ao original, mudando só a versão. Os testes de
   regressão no navegador (menu, carregamento, círculo, poderes da Nara, cabelos e as 95 habilidades da Mira) passaram.
+
+
+## Testes no navegador (opcionais, Python + Playwright)
+
+- `tests/navegador_fluxo.py`: menu, carregamento, jogo, retorno ao menu.
+- `tests/auditoria_poderes.py <mira|nara> <civil|inimigo|caixa> [ids]`: aplica cada poder a um alvo pelo caminho real e mostra efeito, motivo de falha e permanência após 2 s. Inimigos são testados na Zona de Treinamento (fora dela entram em modo de retorno e se recuperam).
