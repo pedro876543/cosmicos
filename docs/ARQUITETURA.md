@@ -16,7 +16,11 @@ carregamento. O que vale é a ordem: um módulo só pode usar no carregamento o 
 chamadas depois, durante o jogo, podem usar qualquer coisa.
 
 **Regra de posição para módulos novos:** poderes, personagens e interfaces entram antes de `core/09-camera.js`. Quem altera a classe
-`Game` (definida em `core/12-jogo.js`) entra depois dela, como `ui/08v-menu-carregamento.js`.
+`Game` (definida em `core/12-jogo.js`) entra depois dela, como `ui/08v-menu-carregamento.js`. O jogo só é criado em
+`core/99-inicio.js`, o último módulo, então todo ajuste na classe `Game` já está aplicado quando ela é instanciada.
+
+**Tutoriais:** toda habilidade visível precisa de texto em `src/js/tutorials/08w-tutoriais-dados.js` (`TT(id, finalidade, alvos,
+falhas, exemplos, combinações, {r: requisitos, t: alvos do treino})`); o restante da ficha vem do cadastro.
 
 ## Mapa dos módulos
 
@@ -46,7 +50,10 @@ chamadas depois, durante o jogo, podem usar qualquer coisa.
 | core | 10-renderizacao | Renderer (chão em blocos, ordenação, desenho do mundo) |
 | ui | 11-hud | HUD, minimapa, inspeção, CONTROLS |
 | core | 12-jogo | Classe Game: laço, estados, ações, pausa, seleção, salvamento |
+| tutorials | 08w-tutoriais-dados | Textos dos tutoriais (TUTORIAL_TEXT, TUTORIAL_GERAL), copiados para `ABILITY_DEFS[id].tutorial` |
 | ui | 08v-menu-carregamento | Menu inicial, LoadScreen, Game.loadJobs (carregamento real em etapas), voltar ao menu |
+| ui | 08x-tutoriais-tela | Tela de tutoriais, ficha montada do cadastro (`tutorialOf`) e treinamento prático (`Training14`) |
+| core | 99-inicio | `window.SWP=new Game()`: sempre o último módulo |
 
 ## Onde fica cada coisa
 

@@ -1,5 +1,22 @@
 # Changelog
 
+## V0.14.3 · Tutorials & Training — etapa 14.1D (12/12/2026)
+- Tela de **Tutoriais** no menu inicial, na pausa e no Grimório/Arquivo Psíquico ("Tutorial desta habilidade"), separada por
+  personagem e categoria, com tutorial geral (movimento, combate, categorias, ativação, energia, recargas, atalhos, Grimório,
+  transformações).
+- Ficha individual das 115 habilidades visíveis: finalidade, alvos, comando completo (H → categoria → tecla), forma de ativação,
+  alcance, duração, consumo, recarga, requisitos, motivos de falha, exemplos e combinações. Os números vêm do cadastro central.
+- **Praticar no treinamento:** leva à Zona de Treinamento, cria os alvos certos e confirma cada passo pelo efeito real no alvo.
+  A telecinese livre tem roteiro próprio (cursor no carro → Q → rolagem → mover → arremessar/soltar).
+- Textos em `src/js/tutorials/`; `tools/check.mjs` agora dá **erro** para habilidade visível sem tutorial.
+- O jogo passa a ser criado em `core/99-inicio.js`, sempre o último módulo.
+- O treino conta o efeito real em qualquer alvo próximo (vida, estados, marcas de poder, captura, encantamento, matéria, altura,
+  posição de objetos), um bloqueio/reflexão/absorção nas defesas e a mudança dos sistemas da heroína nos poderes de área.
+  Passos extras quando o poder exige: Manifestação Sombria, Hex, voo acima de 20 (Descida de Impacto), alvo amaldiçoado (Purificação).
+- Correções: a tela de carregamento deixava de aceitar cliques só 0,65 s depois de sumir (agora libera ao começar a sumir); o
+  treino revive a heroína se ela tiver sido derrotada e fecha menus de opções e mira pendentes.
+- "Concentração do ritual" (fase interna do Ritual) deixou de aparecer como habilidade escolhível.
+
 ## V0.14.2 · Modular Architecture (12/12/2026)
 - O HTML único foi dividido em 36 módulos (`src/`) nos limites das seções originais, sem alterar o código.
 - `tools/build.mjs` gera `dist/Scarlet_Phoenix.html`, idêntico ao original exceto pela versão.

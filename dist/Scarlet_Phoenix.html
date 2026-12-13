@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Scarlet Witch & Phoenix — V0.14.2 | Modular Architecture</title>
+<title>Scarlet Witch & Phoenix — V0.14.3 | Tutorials &amp; Training</title>
 <meta name="claude:search" content="Protótipo jogável de um RPG de ação top-down 2.5D feito em Canvas, com tela inicial animada e seleção entre duas heroínas originais: uma tecelã de runas carmesim e uma telepata de energia rosa e violeta, cada uma com visual, animações, efeitos, interface e círculo de habilidades próprios. O jogador explora uma cidade moderna com centro comercial, bairro residencial, praça, parque com lago, área industrial, região abandonada, ruínas místicas e uma área de testes física; dá para pegar, carregar, empurrar e quebrar objetos, abrir portões e conversar com moradores que têm rotinas e reagem ao que acontece, guiando um personagem provisório com teclado e mouse. Tem um motor de habilidades experimentais (projétil, esfera carregada, barreira, feixe contínuo, onda de repulsão e recuperação) com barra de dez espaços, círculo rúnico de seleção e catálogo, combate básico de teste (golpes em sequência, defesa e esquiva), inimigos provisórios corpo a corpo, de longa distância e resistentes numa zona de treinamento, estados como atordoado e derrubado, efeitos sonoros procedurais, tela de derrota com reaparecimento, minimapa, barras de vida e energia, inspeção de objetos, menu de pausa com modo de treinamento e painel de desempenho.">
 <style>
 :root{--panel:rgba(17,15,24,.8);--line:rgba(255,255,255,.09);--ink:#efedf5;--muted:#a39fb3;--acc:#ff5a76;--en1:#7b47e0;--en2:#e9a84a;--acc2:#ffd27a}
@@ -155,7 +155,7 @@ label.tog input{width:16px;height:16px;accent-color:#c8304f}
 .menu .stack .btn.primary{background:linear-gradient(90deg,rgba(160,20,50,.55),rgba(110,50,170,.55));border-color:rgba(255,190,220,.4)}
 .menu .panel2 p{font-size:12.5px;line-height:1.55;color:var(--ink);margin:8px 0 0}
 body:not(.ready) .hud,body:not(.ready) #hint{display:none!important}
-#loadScr{background:#07050b;z-index:40;transition:opacity .6s}#loadScr.out{opacity:0}
+#loadScr{background:#07050b;z-index:40;transition:opacity .6s}#loadScr.out{opacity:0;pointer-events:none}
 #loadBg{position:absolute;inset:0;width:100%;height:100%}
 #loadScr .ld{position:relative;width:min(560px,92vw);text-align:center}
 #loadScr .ld-title{font-family:Georgia,"Times New Roman",serif;font-size:30px;letter-spacing:.08em;color:#ff5a76}#loadScr .ld-title span{color:#d9a2ff}
@@ -200,6 +200,7 @@ body:not(.ready) .hud,body:not(.ready) #hint{display:none!important}
   <div class="stack">
     <button class="btn primary" id="btnStart">Jogar</button>
     <button class="btn" id="btnContinue" style="display:none">Continuar</button>
+    <button class="btn" id="btnTutorials">Tutoriais</button>
     <button class="btn" id="btnSettings">Configurações</button>
     <button class="btn" id="btnCredits">Créditos</button>
     <button class="btn" id="btnControls" style="display:none">Controles</button>
@@ -230,6 +231,7 @@ body:not(.ready) .hud,body:not(.ready) #hint{display:none!important}
   <div class="controls" id="ctlPause"></div>
   <div class="row">
     <button class="btn primary" id="btnResume">Continuar</button>
+    <button class="btn" id="btnTutPause">Tutoriais</button>
     <button class="btn" id="btnSwitch">Trocar personagem</button>
     <button class="btn" id="btnToMenu">Menu principal</button>
     <label class="tog"><input type="checkbox" id="chkFps"> Contador de FPS</label>
@@ -285,7 +287,7 @@ body:not(.ready) .hud,body:not(.ready) #hint{display:none!important}
    ===================================================================== */
 
 /* ---------- 0. VERSÃO E CONFIGURAÇÃO ---------- */
-const VERSION = { id:'0.14.2', label:'V0.14.2', stage:'Modular Architecture' };
+const VERSION = { id:'0.14.3', label:'V0.14.3', stage:'Tutorials & Training' };
 const CONFIG = {
   world:  { width:2400, height:2200, seed:1306, edge:8 },
   sim:    { step:1/120, maxSteps:12 },
@@ -7892,6 +7894,162 @@ window.CATEGORY_DEFS=CATEGORY_DEFS;window.selectCategory=selectCategory;
 
 
 
+/* ---------- 8W. TUTORIAIS: CONTEÚDO (ETAPA 14.1D) ----------
+   Cada tutorial junta o que está no cadastro (nome, descrição, categoria, ativação, alcance, duração, custo, recarga, requisitos)
+   com o texto próprio da habilidade abaixo: f = finalidade, a = alvos válidos, e = motivos de falha específicos,
+   x = exemplos práticos, c = combinações, r = requisitos extras, t = alvos do treinamento (opcional).
+   O texto é copiado para ABILITY_DEFS[id].tutorial; tools/check.mjs acusa as habilidades visíveis sem tutorial. */
+const TUTORIAL_TEXT={};
+const TT=(id,f,a,e,x,c,o={})=>{TUTORIAL_TEXT[id]=Object.assign({f,a,e,x,c},o);};
+
+// ----- Mira · Magia do Caos -----
+TT('mira_projetil','Dano rápido e preciso à distância, com pequena explosão no impacto.','Inimigos, objetos e veículos na linha do cursor.',['Bate no primeiro obstáculo do caminho (muros e prédios absorvem o disparo).'],['Acerte um agressor que corre até você antes que ele chegue perto.','Quebre caixas e lixeiras para abrir caminho.'],['Projétil sobre um alvo preso pelo Aprisionamento Mágico: ele não consegue desviar.','Use logo após a Repulsão Telecinética para acertar o inimigo no ar.']);
+TT('mira_esfera','Golpe de área carregado, para grupos ou alvos resistentes.','Inimigos e objetos dentro da explosão.',['Soltar cedo demais lança a esfera na menor intensidade.','Levar um golpe forte durante a carga pode interrompê-la.'],['Carregue até a terceira intensidade e lance no meio de três inimigos.','Lance contra um carro para empurrá-lo sobre quem está atrás.'],['Atraia inimigos com a Atração Telecinética e finalize com a esfera.','Dentro de um Círculo Mágico com Runa Explosiva, a explosão dispara as runas.']);
+TT('mira_torrente','Dano contínuo que também empurra, bom para manter um inimigo afastado.','Tudo na linha entre as mãos e o cursor.',['O consumo aumenta com o tempo: a energia acaba se segurar por muito tempo.'],['Segure sobre um agressor que corre até você para empurrá-lo de volta.','Varra uma fileira de caixas para tirá-las do caminho.'],['Com o alvo contido pelos Laços Carmesins, a torrente o mantém no lugar.','Empurre inimigos para dentro de uma Runa de Aprisionamento.']);
+TT('mira_onda','Limpar o espaço ao redor quando você é cercada.','Inimigos, pessoas e objetos ao redor da Mira.',['Não alcança quem está longe: o raio é limitado ao redor do corpo.'],['Use quando três agressores estiverem em volta.','Afaste objetos que bloqueiam a passagem.'],['Depois da Onda, lance a Esfera Instável nos inimigos derrubados.','Combine com a Cúpula Mágica: dentro dela, você se recupera enquanto a onda afasta.']);
+TT('mira_eclosao','Explosão à distância num ponto escolhido, sem precisar de linha livre.','Tudo dentro do selo marcado.',['O alvo pode sair da área durante o breve tempo de concentração.'],['Marque o ponto onde um grupo está parado atirando.','Exploda um monte de caixas atrás de uma barreira.'],['Prenda o alvo com Aprisionamento Mágico antes: ele não sai da área.','Use dentro do Vórtice Carmesim, que puxa os inimigos para o centro.']);
+TT('mira_enxame','Dano guiado contra inimigos que se movem ou se escondem.','Inimigos próximos do caminho; os projéteis buscam o alvo.',['Sem inimigos por perto, os projéteis seguem reto e se perdem.'],['Segure para criar mais projéteis contra um atirador atrás de cobertura.','Toque rápido para afastar um inimigo enquanto recua.'],['Combine com a Duplicação Ilusória: enquanto os inimigos atacam as cópias, o enxame os atinge.','Use após a Supressão de Poderes para impedir que o alvo se defenda.']);
+TT('mira_lacos','Prender e ferir um único inimigo próximo de forma contínua.','O inimigo mais próximo do cursor, dentro do alcance curto.',['O alvo escapa se sair do alcance antes da contenção.','Não funciona sobre objetos nem pessoas comuns.'],['Segure sobre um agressor para deixá-lo lento e ferido.','Use em um atirador que tenta fugir.'],['Com o alvo contido, a Torrente Carmesim o mantém preso no lugar.','Laços + Maldição Escarlate: o alvo fica lento e enfraquecido.']);
+TT('mira_vortice','Controlar uma área: puxa, atrapalha e fere quem está nela.','Inimigos e objetos pequenos na área.',['Objetos pesados e inimigos grandes resistem à atração.'],['Abra no corredor por onde os inimigos vêm.','Junte as caixas soltas num único ponto.'],['Vórtice + Eclosão Carmesim no centro: todos estão juntos.','Vórtice sobre uma Runa Explosiva: os inimigos são puxados até ela.']);
+TT('mira_erupcao','Golpe vindo do chão que lança inimigos para o alto.','Inimigos e objetos leves sobre o ponto marcado.',['O inimigo pode sair do ponto enquanto você carrega.'],['Carregue sob um agressor parado e jogue-o para o alto.','Lance um barril para cima e acerte-o no ar.'],['Inimigo no alto + Projétil Carmesim: ele não consegue desviar.','Use sob um alvo paralisado pela Paralisia Mental.']);
+TT('mira_tempestade','Dano espalhado por uma região durante alguns segundos.','Inimigos e objetos dentro da região.',['As explosões caem em pontos variados: alvos rápidos podem escapar.'],['Carregue e solte sobre um grupo de atiradores.','Use numa área cheia de caixas para criar caos.'],['Prenda o grupo com Controle Mental Coletivo (parar) e solte a tempestade.','Dentro da Runa de Enfraquecimento, os inimigos recebem mais dano.']);
+TT('mira_liberacao','Golpe final de grande poder ao redor da Mira.','Tudo num raio grande em volta dela.',['Custa muita energia e tem recarga longa: use no momento certo.','Ser atingida forte durante a concentração pode atrasar a liberação.'],['Use cercada por muitos inimigos.','Abra espaço quando a situação fugiu do controle.'],['Antes, use o Ritual de Amplificação (Darkhold) para aumentar a força.','Combine com a Cúpula Mágica para se proteger durante a concentração.']);
+// ----- Mira · Telecinese -----
+TT('mira_telecinese','Controle direto de qualquer coisa que a telecinese consiga erguer, sem gastar um espaço da barra.','Pessoas, inimigos, caixas, móveis, postes, semáforos, motos e carros. Prédios e estruturas do mapa não.',['Alvo pesado demais para o domínio atual.','Prédios, casas e pontes nunca podem ser erguidos.'],['Erga um carro, suba com a rolagem e jogue-o contra um inimigo.','Arranque um poste do chão e use-o como arma.'],['Erga um inimigo e use o Esmagamento Telecinético nele.','Segure um objeto e ative a Órbita para mantê-lo girando.'],{r:'Tecla Q (atalho direto).',t:['veiculo','caixa','inimigo']});
+TT('mira_tk_levitacao','Suspender algo sem ferir, para mover ou tirar do caminho.','Objetos, veículos, pessoas e inimigos.',['Alvo pesado demais ou preso por Selamento Mágico.'],['Suspenda um civil para afastá-lo do perigo.','Erga uma caixa e use como escudo.'],['Levite um inimigo e use a Imobilização: ele fica congelado no ar.','Levitação + Arremesso Telecinético para lançar no momento certo.']);
+TT('mira_tk_atracao','Trazer alvos e objetos até você ou até um ponto.','Objetos e personagens no cone à frente.',['Objetos fixos ou muito pesados não se movem.'],['Puxe um inimigo distante para perto e use golpes de curta distância.','Com Shift, junte várias caixas num ponto.'],['Atraia inimigos para dentro de uma Runa de Aprisionamento.','Atração + Esfera Instável: todos chegam juntos à explosão.']);
+TT('mira_tk_repulsao','Empurrar com força um alvo ou tudo à frente.','O alvo sob o cursor ou tudo no cone à frente.',['Soltar sem carregar empurra com pouca força.'],['Jogue um agressor contra um muro para causar dano de impacto.','Afaste um carro que bloqueia a rua.'],['Repulsão + Projétil Carmesim enquanto o alvo está no ar.','Empurre inimigos para dentro do Vórtice Carmesim.']);
+TT('mira_tk_arremesso','Transformar objetos em projéteis explosivos.','O que está capturado; sem nada, o alvo sob o cursor.',['Sem nada capturado nem alvo sob o cursor, não há o que arremessar.'],['Capture uma caixa com Q e arremesse contra um atirador.','Arremesse um inimigo contra outro.'],['Órbita Telecinética + Arremesso: lança os objetos em órbita um a um.','Use após a Suspensão Coletiva para lançar o grupo todo.']);
+TT('mira_tk_imobilizacao','Impedir que um alvo se mova por alguns segundos.','Inimigos, pessoas e objetos; suspensos ficam congelados no ar.',['Alvo pesado demais para o domínio atual.'],['Imobilize um agressor que está prestes a atacar.','Congele um inimigo no ar para mantê-lo lá sem gastar o controle.'],['Imobilize e use a Eclosão Carmesim no mesmo ponto.','Levitação + Imobilização: o alvo fica preso no ar e as mãos ficam livres.']);
+TT('mira_tk_esmagamento','Dano crescente e destruição de objetos por pressão.','Inimigos, objetos e veículos sob o cursor.',['O alvo sai de baixo do cursor e a pressão é perdida.'],['Compacte um carro até destruí-lo.','Segure sobre um inimigo imobilizado.'],['Imobilização + Esmagamento: o alvo não escapa da pressão.','Erga com Q e esmague no ar.']);
+TT('mira_tk_desarme','Tirar a arma de um inimigo e virá-la contra ele.','Inimigos armados.',['Inimigos sem arma ou equipamento não podem ser desarmados.'],['Desarme um atirador e ele passa a lutar com as mãos.','Arremesse a arma tomada de volta contra o dono.'],['Desarme + Arremesso Telecinético usando a própria arma.','Desarme e depois use a Hipnose: o alvo fica indefeso.'],{t:['atirador']});
+TT('mira_tk_coletiva','Erguer um grupo de uma vez e controlá-lo junto.','Objetos e personagens dentro da área escolhida.',['Alvos acima da massa máxima do domínio ficam no chão.'],['Erga um grupo de inimigos e solte-os de uma vez.','Levante todas as caixas de uma área e jogue-as num alvo.'],['Suspensão Coletiva + Eclosão Carmesim no grupo suspenso.','Erga o grupo e use o Arremesso Telecinético.']);
+TT('mira_tk_orbita','Defesa e munição: objetos girando ao redor bloqueiam disparos.','Objetos leves próximos e os já capturados.',['Sem objetos por perto, não há o que colocar em órbita.'],['Ative perto de caixas antes de enfrentar atiradores.','Ande com os objetos em órbita e lance um a um.'],['Órbita + Arremesso Telecinético: cada uso lança um objeto.','Combine com o Escudo Escarlate para bloquear de todos os lados.']);
+TT('mira_tk_turbilhao','Caos físico numa área: tudo gira, colide e é lançado.','Objetos leves e médios e inimigos na área.',['Objetos pesados demais permanecem no lugar.'],['Abra no meio de um grupo de inimigos perto de caixas.','Use num estacionamento para lançar motos.'],['Turbilhão + Runa Explosiva: os objetos lançados disparam as runas.','Depois do Turbilhão, use a Repulsão nos inimigos que sobrarem.']);
+// ----- Mira · Defesa -----
+TT('mira_escudo','Bloquear ataques vindos de uma direção.','Projéteis e golpes vindos do lado do cursor.',['Ataques pelas costas ou pelos lados passam.','Cada ataque bloqueado gasta energia; sem energia, o escudo cai.'],['Segure E voltada para um atirador e avance.','Bloqueie o soco de um agressor e contra-ataque.'],['Escudo + Reflexão Mágica: proteja-se de um lado e devolva do outro.','Use o Escudo enquanto a Órbita protege as laterais.'],{r:'Tecla E (atalho direto).',t:['atirador']});
+TT('mira_cupula','Proteção em todas as direções para você e quem está perto.','A Mira e quem está dentro da cúpula.',['A cúpula se desgasta com os impactos e gasta energia por segundo.'],['Ligue quando atiradores cercarem você.','Proteja um civil ferido dentro da cúpula.'],['Cúpula + Recuperação: cure-se em segurança.','Cúpula + Liberação Carmesim: concentre protegida.'],{t:['atirador','npc']});
+TT('mira_barreira','Criar uma parede de energia para bloquear passagem e disparos.','O ponto escolhido no cenário.',['A parede tem resistência própria e quebra depois de muitos impactos.'],['Feche a passagem por onde os inimigos chegam.','Ergue uma parede entre você e um atirador.'],['Barreira + Runa de Aprisionamento atrás dela.','Seus disparos atravessam a barreira: ataque protegida.'],{r:'Tecla X (atalho direto).',t:['atirador']});
+TT('mira_intercepta','Parar projéteis no ar e devolvê-los.','Projéteis inimigos que entram no campo.',['O campo é pequeno: disparos longe dele passam.'],['Ligue diante de um atirador e espere os disparos pararem no ar.','Clique para mandar os disparos parados de volta.'],['Interceptação + Escudo: nada chega até você.','Junte vários disparos parados e solte sobre um grupo.'],{t:['atirador']});
+TT('mira_reflexao','Devolver projéteis para quem atirou.','Projéteis que atingem o espelho rúnico.',['Só funciona na direção do cursor; manter o espelho gasta energia.'],['Segure voltada para um atirador: os disparos voltam nele.','Reflita disparos energéticos, que voltam mais fortes.'],['Reflexão + Absorção: devolva alguns, absorva outros.','Use atrás da Barreira Projetada para cobrir os flancos.'],{t:['atirador']});
+TT('mira_absorcao','Transformar ataques de energia em energia para você.','Ataques energéticos que chegam até a Mira.',['Golpes físicos não são absorvidos.','Absorver demais causa sobrecarga.'],['Segure diante de disparos de energia para recuperar energia.','Absorva e use a energia guardada no próximo ataque forte.'],['Absorção + Esfera Instável: o ataque seguinte sai fortalecido.','Use com a Cúpula para ficar segura enquanto absorve.'],{t:['atirador']});
+TT('mira_instintiva','Proteção automática contra golpes fortes quando você está desprotegida.','Golpes fortes e disparos que vão atingir a Mira.',['Só funciona com a categoria em que está equipada selecionada.','Tem recarga: não protege duas vezes seguidas.'],['Deixe a Defesa selecionada ao enfrentar agressores.','Ela reage sozinha a um golpe esmagador.'],['Com a Cúpula ligada, quase nada passa.','Combine com o Escudo para cobrir o lado que você não está vendo.'],{t:['agressor']});
+TT('barreira','Campo protetor ao redor de quem o usa, contra disparos e golpes.','O próprio personagem.',['Cada disparo bloqueado gasta energia; sem energia, o campo cai.'],['Ligue ao atravessar uma área com atiradores.','Afaste objetos que vêm na sua direção.'],['Barreira + Recuperação para curar com segurança.','Ligue antes de carregar um ataque forte.'],{t:['atirador']});
+TT('recuperacao','Recuperar vida durante o combate.','O próprio personagem.',['Ser atingido durante o preparo cancela a cura.'],['Afaste-se dos inimigos e use para voltar ao combate.','Use atrás de uma barreira.'],['Barreira ou Cúpula + Recuperação: o preparo não é interrompido.','Use depois de uma Onda que afastou os inimigos.']);
+// ----- Mira · Voo e mobilidade -----
+TT('mira_voo','Voar livremente pelo mapa e passar sobre obstáculos baixos.','A própria Mira.',['No ar a energia não regenera; sem energia, a Mira pousa sozinha.','Prédios altos não podem ser sobrevoados.'],['Decole e atravesse a cidade pelo alto.','Fique parada no ar e ataque inimigos no chão.'],['Voo + Descida de Impacto para atingir um grupo.','Voe e use a Telecinese para carregar objetos pelo ar.'],{r:'Tecla G (atalho direto). Espaço sobe, Ctrl desce, Shift acelera.'});
+TT('mira_impulso','Deslocamento rápido para escapar ou se aproximar.','A própria Mira, na direção do movimento.',['Obstáculos sólidos param o impulso.'],['Escape de um soco no último instante.','Cruze uma rua rapidamente.'],['Impulso + Onda Carmesim ao chegar no meio dos inimigos.','No ar, use para mudar de direção rapidamente.']);
+TT('mira_ascensao','Subir rápido e afastar quem está por perto.','A Mira e quem está ao redor dela no chão.',['Em lugares cobertos, a altura máxima é limitada.'],['Suba quando estiver cercada.','Use para começar o voo já afastando inimigos.'],['Ascensão + Descida de Impacto: suba e caia sobre o grupo.','Ascensão + Chuva de Projéteis do alto.'],{t:['agressor','agressor']});
+TT('mira_impacto','Ataque de área a partir do ar.','Tudo ao redor do ponto de impacto.',['Precisa estar no ar para mergulhar com força; perto do chão o impacto é fraco.'],['Voe sobre um grupo e mergulhe.','Use para pousar no meio dos inimigos.'],['Ascensão + Descida de Impacto em sequência.','Mergulhe sobre inimigos presos pelo Vórtice.'],{r:'Estar voando (G) acima de 20 de altitude.',t:['agressor','agressor']});
+// ----- Mira · Feitiçaria -----
+TT('mira_aprisionar','Prender um inimigo com magia que se sustenta sozinha.','Inimigos.',['Inimigos com resistência mágica alta ficam presos por menos tempo.'],['Prenda o agressor mais perigoso e cuide dos outros.','Prenda um inimigo e use a Eclosão no mesmo ponto.'],['Aprisionamento + Maldição de Corrupção.','Prenda e depois use o Controle Mental com o alvo indefeso.']);
+TT('mira_maldicao','Enfraquecer um inimigo por algum tempo.','Inimigos sob o cursor.',['Soltar cedo aplica só a intensidade 1 (velocidade).'],['Carregue até a intensidade 3 contra um inimigo resistente.','Amaldiçoe um atirador para reduzir a precisão.'],['Maldição + Runa de Enfraquecimento: o inimigo fica muito fraco.','Purificação remove a maldição, se precisar desfazer.']);
+TT('mira_protecao','Proteger alguém ou algo com um encantamento.','A Mira, NPCs, aliados e objetos.',['Dissipação e Anulação inimigas podem remover a proteção.'],['Proteja um civil no meio do combate.','Proteja um carro para usá-lo como cobertura.'],['Proteção + Cúpula: dano muito reduzido.','Proteja um objeto e use-o com a Telecinese sem quebrá-lo.'],{t:['npc','caixa']});
+TT('mira_encantar','Transformar um objeto numa arma explosiva e resistente.','Objetos.',['Só funciona em objetos, não em pessoas.'],['Encante uma caixa e arremesse-a com a Telecinese.','Encante um barril e chute-o contra inimigos.'],['Encantamento + Arremesso Telecinético.','Encante objetos e coloque-os em Órbita.'],{t:['caixa']});
+TT('mira_dissipar','Desfazer magias e encantamentos numa área.','Estados mágicos, encantamentos, selos e projéteis arcanos na área.',['Efeitos mais poderosos que a dissipação resistem.'],['Desfaça a proteção mágica de um feiticeiro inimigo.','Limpe uma área cheia de efeitos mágicos.'],['Dissipação + ataque imediato no inimigo desprotegido.','Dissipe e depois use a Runa de Supressão para impedir novas magias.'],{t:['feiticeiro']});
+TT('mira_selar','Trancar portões e prender objetos no lugar.','Portões, objetos e pontos do cenário.',['Um selo sobre um objeto impede até a sua própria Telecinese.'],['Sele um portão para impedir a passagem.','Sele um carro para que ninguém o mova.'],['Selamento + Barreira Projetada para fechar uma rota.','Sele objetos antes de usar o Turbilhão perto deles.'],{t:['caixa']});
+TT('mira_purificar','Remover maldições e estados negativos.','A Mira ou quem estiver sob o cursor.',['Efeitos mais fortes que a purificação podem resistir.'],['Remova uma maldição de você mesma.','Liberte um civil aprisionado.'],['Purificação + Proteção: limpe e proteja o mesmo alvo.','Use em aliados depois do Pesadelo inimigo.'],{t:['npc']});
+TT('mira_anular','Cortar uma magia no momento em que ela está sendo feita.','Inimigos conjurando magia.',['Não afeta ataques físicos.'],['Interrompa um feiticeiro no meio do feitiço.','Apague os projéteis arcanos que ele lançou.'],['Anulação + Aprisionamento no feiticeiro.','Anule e use a Runa de Supressão na área.'],{t:['feiticeiro']});
+// ----- Mira · Runas e rituais -----
+TT('mira_runa_supressao','Impedir que outros usem magia numa área.','Usuários de magia dentro da runa (a Mira continua livre).',['Magos mais fortes que a runa só são enfraquecidos.'],['Grave sob um feiticeiro para cortar os feitiços dele.','Proteja uma área contra magias inimigas.'],['Supressão + Aprisionamento Mágico no feiticeiro.','Use num Círculo Mágico para ampliar a área.'],{t:['feiticeiro']});
+TT('mira_runa_protecao','Proteger aliados e civis numa região.','Aliados e civis dentro da runa.',['A runa se desgasta a cada ataque mágico bloqueado.'],['Grave perto de civis durante um combate.','Proteja o ponto onde você vai ficar parada carregando um ataque.'],['Proteção + Runa de Restauração na mesma área.','Coloque-a dentro de um Círculo Mágico para ampliar.'],{t:['npc']});
+TT('mira_runa_prisao','Armadilha que prende o primeiro inimigo que passar.','Inimigos que pisam na runa.',['Tem 2 cargas; depois se apaga.','Fica invisível para inimigos, mas aliados a evitam.'],['Grave no caminho que os inimigos usam.','Coloque-a atrás de você ao recuar.'],['Atração Telecinética para puxar o inimigo até a runa.','Prisão + Runa Explosiva lado a lado.']);
+TT('mira_runa_explosiva','Armadilha que explode quando um inimigo chega perto.','Inimigos próximos da runa.',['Detonação à distância só com Shift segurado ao usar a habilidade.'],['Espalhe três runas num corredor.','Detone à distância quando o grupo passar.'],['Vórtice Carmesim para puxar os inimigos até as runas.','Coloque runas dentro de um Círculo Mágico.']);
+TT('mira_runa_deteccao','Saber quando e por onde os inimigos chegam.','Presenças, movimentos e projéteis num raio grande.',['Só avisa: não causa dano.'],['Grave na entrada de uma área.','Use antes de montar armadilhas.'],['Detecção + Runa Explosiva no mesmo caminho.','Combine com a Percepção Mágica para ver tudo.']);
+TT('mira_runa_enfraquecer','Deixar os inimigos mais fracos dentro de uma área.','Inimigos dentro da runa.',['O efeito acaba quando o inimigo sai da área.'],['Grave onde o combate vai acontecer.','Coloque sob um inimigo resistente.'],['Enfraquecimento + Tempestade Carmesim.','Prenda o inimigo na área com o Aprisionamento.']);
+TT('mira_runa_restauracao','Curar aliados e consertar objetos aos poucos.','Aliados e objetos danificados na área.',['A runa tem um limite total de cura e depois se esgota.'],['Grave perto de você durante uma luta longa.','Conserte objetos danificados ao redor.'],['Restauração + Proteção na mesma área.','Dentro de um Círculo Mágico, a cura alcança mais longe.']);
+TT('mira_circulo','Ligar runas num círculo mágico mais forte e maior.','Runas próximas ao ponto escolhido (mínimo 3).',['Precisa de pelo menos 3 runas por perto.'],['Grave três runas em volta de uma praça e una-as.','Monte o círculo nas Ruínas para fazer rituais.'],['Círculo + Ritual nas Ruínas Antigas.','Círculo com Proteção, Restauração e Explosiva juntas.'],{r:'Pelo menos 3 runas gravadas perto do ponto.'});
+TT('mira_ritual','Realizar rituais de proteção, restauração ou purificação.','A região do círculo mágico.',['Só funciona dentro de um Círculo Mágico ativo nas Ruínas Antigas.','Andar ou levar dano durante a concentração interrompe.'],['Faça o ritual de Restauração depois de uma luta.','Faça o ritual de Proteção antes de um combate.'],['Prepare runas, una com o Círculo e faça o ritual.','Ritual de Purificação para limpar a corrupção do Darkhold.'],{r:'Círculo Mágico ativo nas Ruínas Antigas.'});
+TT('mira_percepcao','Enxergar magia: runas, encantamentos, ilusões e estados mágicos.','O ambiente ao redor.',['Gasta um pouco de energia por segundo enquanto ligada.'],['Ligue para ver onde estão as runas inimigas.','Descubra quem está sob efeito de maldições.'],['Percepção + Dissipação: veja e desfaça.','Use com a Runa de Detecção.'],{r:'Tecla Z (atalho direto).'});
+// ----- Mira · Manipulação mental -----
+TT('mira_hipnose','Deixar o alvo sem reação, pronto para outros poderes mentais.','Pessoas e inimigos.',['Resistência mental alta pode impedir.'],['Hipnotize um guarda para passar por ele.','Hipnotize antes de alterar memórias.'],['Hipnose + Alteração de Memórias (o alvo não resiste).','Hipnose + Controle Mental.'],{t:['npc','agressor']});
+TT('mira_controle','Comandar um NPC ou inimigo.','Pessoas e inimigos.',['Resistência mental alta pode impedir.','Afastar-se demais ou levar um golpe forte pode quebrar o controle.'],['Controle um agressor e mande-o atacar outro inimigo.','Mande um civil sair do perigo.'],['Hipnose antes do Controle: quase sem resistência.','Controle + Duplicação para confundir ainda mais.'],{t:['agressor','npc']});
+TT('mira_emocao','Mudar a emoção do alvo para mudar o comportamento dele.','Pessoas e inimigos.',['Resistência mental alta pode impedir.'],['Coloque medo num agressor para fazê-lo fugir.','Acalme um civil em pânico.'],['Medo + Pesadelo Induzido: vira pânico.','Irritação num inimigo perto de outros para causar briga.'],{t:['agressor','npc']});
+TT('mira_sono','Tirar um alvo do combate sem feri-lo.','Pessoas e inimigos.',['Qualquer dano acorda o alvo.'],['Faça um guarda dormir para passar.','Adormeça um inimigo e cuide dos outros.'],['Sono + Alteração de Memórias.','Não use ataques em área perto: eles acordam o alvo.'],{t:['agressor','npc']});
+TT('mira_paralisia','Deixar o alvo imóvel, mesmo levando dano.','Pessoas e inimigos.',['Resistência mental alta reduz o tempo.'],['Paralise um agressor e ataque à vontade.','Paralise um atirador para interromper os disparos.'],['Paralisia + Erupção Carmesim sob o alvo.','Paralisia + Esmagamento Telecinético.'],{t:['agressor']});
+TT('mira_memoria','Ler e mudar o que o alvo lembra.','Pessoas e inimigos.',['Resistência mental alta pode impedir (a Hipnose ajuda).'],['Faça um inimigo esquecer que viu você.','Insira uma lembrança para mudar o comportamento de um civil.'],['Hipnose + Alteração de Memórias.','Use depois do Sono.'],{t:['npc']});
+TT('mira_controle_coletivo','Comandar várias pessoas ao mesmo tempo.','Pessoas e inimigos dentro da área.',['O número de mentes depende do domínio.','Cada mente controlada gasta energia por segundo.'],['Mande um grupo de inimigos parar.','Faça vários civis se afastarem do combate.'],['Coletivo (parar) + Tempestade Carmesim.','Coletivo + Runa de Aprisionamento.'],{t:['agressor','agressor','npc']});
+// ----- Mira · Ilusões -----
+TT('mira_ilusao','Enganar a percepção de um alvo.','Pessoas e inimigos.',['Resistência mental alta pode impedir.'],['Crie uma ameaça falsa para o inimigo fugir.','Faça um guarda ir examinar um objeto que não existe.'],['Ilusão + Invisibilidade Perceptiva.','Ilusão de ameaça + Medo.'],{t:['agressor','npc']});
+TT('mira_duplicacao','Distrair os inimigos com cópias de você.','A própria Mira.',['Cada cópia atingida desaparece.'],['Crie cópias antes de entrar num grupo de inimigos.','Use para escapar enquanto atacam as cópias.'],['Duplicação + Enxame Carmesim.','As cópias imitam seus disparos: ataque junto com elas.'],{t:['agressor']});
+TT('mira_invisibilidade','Fazer os inimigos próximos deixarem de perceber você.','Inimigos próximos.',['Atacar um inimigo faz ele voltar a perceber você.'],['Passe por um grupo de inimigos sem ser notada.','Fuja de uma luta difícil.'],['Invisibilidade + Runa Explosiva no caminho deles.','Fique invisível e prepare uma Liberação Carmesim.'],{t:['agressor']});
+TT('mira_pesadelo','Aterrorizar um alvo, fazendo-o fugir e interromper ações.','Pessoas e inimigos.',['Resistência mental alta pode impedir.'],['Faça um atirador fugir no meio da luta.','Interrompa um inimigo que está carregando um golpe.'],['Medo + Pesadelo: vira pânico.','Pesadelo + Runa de Aprisionamento no caminho da fuga.'],{t:['agressor']});
+TT('mira_ilusao_ambiental','Mudar a aparência de uma área para enganar quem está perto.','Quem percebe a região escolhida.',['NPCs e inimigos com resistência mental notam a ilusão.'],['Crie um obstáculo ilusório para desviar inimigos.','Escureça uma área com sombras para se esconder.'],['Obstáculo ilusório + Runa de Aprisionamento.','Ilusão Ambiental + Invisibilidade.'],{t:['npc','agressor']});
+TT('mira_confusao','Fazer o alvo errar alvos, caminhos e decisões.','Pessoas e inimigos.',['Resistência mental alta pode impedir.'],['Confunda o agressor mais forte.','Confunda um atirador para ele errar os disparos.'],['Confusão + Irritação num grupo.','Confusão + Duplicação.'],{t:['agressor']});
+// ----- Mira · Manipulação da matéria -----
+TT('mira_transmutar','Transformar um objeto em outro material ou coisa.','Objetos.',['Estruturas do mapa não podem ser transmutadas.'],['Transforme uma caixa em ouro.','Transforme um muro baixo em flores para abrir passagem.'],['Transmutação em borracha + Arremesso Telecinético.','Desfaça com a Reversão Local.'],{t:['caixa']});
+TT('mira_criar','Fazer surgir objetos reais com física.','O ponto escolhido no cenário.',['Pontos ocupados ou bloqueados não aceitam a criação.'],['Crie um muro baixo como cobertura.','Crie uma caixa e arremesse-a com a Telecinese.'],['Criação + Encantamento de Caos.','Crie objetos e use o Turbilhão.']);
+TT('mira_desmaterializar','Fazer um objeto desaparecer temporariamente.','Objetos.',['Estruturas do mapa não podem ser desmaterializadas.'],['Desmaterialize um carro que bloqueia o caminho.','Tire uma caixa do caminho sem quebrá-la.'],['Desmaterialização + Restauração Material para trazer de volta.','Use a Reversão Local para desfazer.'],{t:['caixa']});
+TT('mira_duplicar_mat','Copiar um objeto de verdade.','Objetos.',['Objetos fixos do mapa não podem ser duplicados.'],['Duplique uma caixa para ter mais munição.','Duplique um barril para bloquear uma passagem.'],['Duplicação + Arremesso Telecinético.','Duplique um objeto encantado.'],{t:['caixa']});
+TT('mira_remodelar','Mudar o tamanho e o formato de um objeto.','Objetos.',['Objetos muito grandes têm limite de crescimento.'],['Aumente uma caixa para virar cobertura.','Diminua um carro para erguê-lo com facilidade.'],['Remodelar (menor) + Telecinese.','Remodelar (maior) + Arremesso para mais dano.'],{t:['caixa']});
+TT('mira_propriedades','Mudar como um objeto se comporta: peso, resistência, elasticidade, gravidade.','Objetos.',['Estruturas fixas do mapa não mudam.'],['Deixe uma caixa sem peso para flutuar.','Torne um objeto elástico e jogue-o.'],['Propriedades (leve) + Telecinese.','Torne um objeto frágil e use a Repulsão.'],{t:['caixa']});
+TT('mira_restaurar_mat','Consertar e trazer de volta objetos de uma área.','Objetos danificados, destruídos ou desmaterializados na área.',['Só restaura objetos que existiam no mapa ou foram registrados.'],['Conserte tudo depois de uma luta.','Traga de volta objetos desmaterializados.'],['Use depois do Turbilhão.','Restauração + Proteção nos objetos consertados.']);
+TT('mira_bio','Fazer mudanças limitadas em pessoas.','Pessoas e inimigos.',['Resistência alta pode impedir; mudanças complexas não estão disponíveis.'],['Diminua um agressor para enfraquecê-lo.','Mude a roupa de um civil.'],['Transformação (lento) + Laços Carmesins.','Restaure o original depois.'],{t:['npc','agressor']});
+// ----- Mira · Realidade e Hex -----
+TT('mira_hex','Criar uma região onde você pode reescrever as regras da realidade.','Uma região hexagonal ao redor do ponto escolhido.',['A concentração é interrompida se você levar dano.'],['Crie o Hex numa praça e mude o tema do ambiente.','Dentro do Hex, deixe os inimigos lentos com o editor.'],['Hex + Realidade Vinculada.','Hex + Expulsão da Realidade para tirar inimigos.'],{r:'Tecla T (atalho direto). Rolagem muda o tamanho.'});
+TT('mira_reescrita','Mudar uma pessoa ou objeto de forma duradoura.','Pessoas, inimigos e objetos.',['Resistência mágica alta reduz o efeito.'],['Reescreva um agressor para ficar parado.','Mude as propriedades de um objeto.'],['Reescrita + Supressão de Poderes.','Desfaça com a Reversão Local.'],{t:['agressor','caixa']});
+TT('mira_supressao_poder','Impedir um inimigo de usar um tipo de habilidade.','Inimigos.',['Resistência mágica alta reduz o tempo.'],['Suprima os ataques de um agressor.','Suprima a magia de um feiticeiro.'],['Supressão + Aprisionamento.','Supressão (defesa) + Esfera Instável.'],{t:['feiticeiro']});
+TT('mira_probabilidade','Mudar as chances numa área: sorte para você, azar para eles.','Inimigos e eventos dentro da região.',['Os efeitos são chances, não certezas.'],['Escolha azar dos inimigos antes de um combate.','Crie acidentes numa área cheia de inimigos.'],['Probabilidade (azar) + Enxame Carmesim.','Combine com a Runa de Enfraquecimento.'],{t:['agressor']});
+TT('mira_reversao','Desfazer alterações numa área ou objeto.','Objetos e regiões alterados por você.',['Só desfaz o que foi registrado.'],['Desfaça uma transmutação.','Traga de volta o que foi desmaterializado.'],['Use após Transmutação e Remodelação.','Reversão depois de um tema aplicado.'],{t:['caixa']});
+TT('mira_entidades','Criar aliados mágicos temporários.','O ponto escolhido no cenário.',['As entidades duram um tempo e depois desaparecem.'],['Crie um Guardião para proteger você.','Crie um Espírito Animal para atacar inimigos.'],['Entidades + Duplicação.','Guardião + Cúpula.'],{t:['agressor']});
+TT('mira_reescrita_amb','Mudar o ambiente de uma área sem criar um Hex.','Uma área do cenário.',['As mudanças se desfazem depois de um tempo.'],['Deixe a gravidade baixa numa área.','Mude a iluminação para se esconder.'],['Gravidade baixa + Repulsão.','Combine com o Hex para mudanças maiores.']);
+TT('mira_vinculo','Criar coisas que existem só enquanto o Hex durar.','O ponto escolhido dentro do Hex.',['Só funciona dentro de um Hex ativo.'],['Crie objetos dentro do Hex como cobertura.','Crie uma entidade que some quando o Hex acabar.'],['Hex + Realidade Vinculada + Expulsão.','Desfaça o Hex para tudo sumir.'],{r:'Um Hex ativo (T).'});
+TT('mira_expulsao','Tirar alguém ou algo de dentro do Hex.','Pessoas, inimigos e objetos dentro do Hex.',['Só funciona dentro de um Hex ativo.'],['Expulse um agressor do seu Hex.','Tire um carro de dentro da região.'],['Hex + Expulsão para manter a área limpa.','Expulse e depois aplique um tema ao Hex.'],{r:'Um Hex ativo (T).',t:['agressor']});
+// ----- Mira · Darkhold -----
+TT('mira_darkhold','Assumir a Manifestação Sombria, que libera os feitiços proibidos.','A própria Mira.',['Desativar e ativar de novo exige refazer o ritual.'],['Ative antes de usar as Correntes do Darkhold.','Ative para ficar com potência maior.'],['Darkhold + Ritual de Amplificação.','Use a Purificação depois para reduzir a corrupção.'],{r:'Tecla V (atalho direto). Gera corrupção enquanto ativa.'});
+TT('mira_dk_invocacao','Invocar criaturas sombrias que lutam por você.','O ponto escolhido no cenário.',['As criaturas duram um tempo; usar gera corrupção.'],['Invoque um Colosso para segurar um grupo.','Invoque Espectros para atacar de longe.'],['Invocação + Correntes do Darkhold.','Dê a ordem de atacar o alvo selecionado.'],{t:['agressor']});
+TT('mira_dk_correntes','Prender um inimigo e cortar a magia dele.','Inimigos.',['Resistência mágica alta reduz o tempo.'],['Prenda um feiticeiro e impeça a magia dele.','Prenda o agressor mais forte.'],['Correntes + Maldição de Corrupção.','Correntes + Invocação Sombria.'],{t:['feiticeiro']});
+TT('mira_dk_maldicao','Corromper um inimigo aos poucos.','Inimigos.',['O efeito é progressivo: demora a ficar forte.'],['Amaldiçoe um inimigo resistente no começo da luta.','Corrompa um feiticeiro para enfraquecer a magia dele.'],['Maldição de Corrupção + Correntes.','Combine com a Runa de Enfraquecimento.'],{t:['agressor']});
+TT('mira_dk_ritual','Aumentar a potência de todos os poderes por um tempo.','A própria Mira.',['Custa muita energia e gera corrupção.'],['Faça antes de usar a Liberação Carmesim.','Faça antes de montar runas.'],['Ritual + Liberação Carmesim.','Ritual + Círculo Mágico.']);
+TT('mira_dk_selo','Conter magias inimigas numa grande área.','Inimigos e projéteis de energia dentro do selo.',['Habilidades caras dentro do selo são bloqueadas, inclusive as suas.'],['Selo sobre um grupo de feiticeiros.','Proteja uma área contra disparos de energia.'],['Selo + Correntes.','Selo + ataques físicos de Telecinese.'],{t:['feiticeiro']});
+TT('mira_purificacao','Reduzir a corrupção do Darkhold.','A própria Mira.',['Não remove toda a corrupção de uma vez.'],['Use depois de vários feitiços proibidos.','Use antes de a corrupção passar de 50.'],['Darkhold + Purificação para controlar a corrupção.','Ritual de Purificação nas Ruínas para limpar mais.']);
+// ----- Mira · Poderes dimensionais -----
+TT('mira_astral','Sair do corpo para explorar e usar poderes mentais sem ser vista.','A própria Mira (forma astral).',['O corpo fica vulnerável enquanto você está fora.','Só poderes mentais funcionam na forma astral.'],['Explore uma área sem ser percebida.','Use a Hipnose na forma astral.'],['Astral + Controle Mental.','Volte ao corpo (C) se ele for atacado.'],{r:'Tecla C (atalho direto).',t:['npc']});
+TT('mira_dreamwalk','Controlar uma variante sua em outra realidade.','A própria Mira.',['Ficar com pouca vida devolve você ao corpo.'],['Entre na realidade Rubra nas Ruínas.','Use para explorar a versão Cinzenta da Praça.'],['Darkhold + Dreamwalking.','Purificação depois para reduzir a corrupção.']);
+TT('mira_possessao','Controlar diretamente um NPC ou inimigo.','Pessoas e inimigos.',['Esc, dano na Mira ou o fim do tempo encerram.'],['Possua um agressor e ataque os outros.','Possua um civil para atravessar uma área.'],['Darkhold + Possessão.','Proteja seu corpo com a Cúpula antes.'],{t:['agressor']});
+TT('mira_espelhos','Usar reflexos como passagens e janelas.','Vitrines, fachadas de vidro, a fonte e o lago.',['Precisa de uma superfície refletora por perto.'],['Observe uma área através de uma vitrine.','Desloque-se de um reflexo para outro.'],['Espelhos + Runa de Detecção.','Manifeste um reflexo para atacar.']);
+TT('mira_faseamento','Ficar intangível por alguns segundos.','A própria Mira.',['Não dá para atacar enquanto estiver intangível.'],['Atravesse um muro.','Passe por um carro.'],['Faseamento + Impulso.','Use para escapar e depois a Recuperação.']);
+TT('mira_banimento','Mandar alguém ou algo para um bolsão dimensional temporário.','Pessoas, inimigos e objetos.',['Resistência mágica alta reduz o tempo.'],['Banir o inimigo mais perigoso enquanto luta com os outros.','Tire um carro do caminho temporariamente.'],['Darkhold + Banimento.','Prepare runas onde o alvo vai voltar.'],{t:['agressor']});
+TT('mira_portal','Abrir uma passagem entre dois pontos.','Dois pontos válidos do cenário.',['Pontos bloqueados não aceitam portais.'],['Abra um portal para atravessar a cidade.','Mande projéteis inimigos de volta pelo portal.'],['Portal + Arremesso Telecinético através dele.','Portal + Runa de Aprisionamento no destino.']);
+// ----- Mira · Manifestações extraordinárias -----
+TT('mira_suprema','Transformar uma região inteira de uma vez.','A região escolhida.',['Custa muita energia e tem recarga longa.'],['Restaure uma região depois de uma luta.','Suprima os poderes de um grupo de inimigos.'],['Use após o Ritual de Amplificação.','Combine com o Hex para mudanças ainda maiores.'],{t:['agressor','caixa']});
+// ----- Nara · Telecinese -----
+TT('nara_telecinese','Controle preciso de objetos e pessoas, sem gastar um espaço da barra.','Pessoas, inimigos, caixas, móveis, postes, semáforos, motos e carros. Prédios não.',['Alvo pesado demais para o domínio atual.'],['Erga um carro e controle a altura com precisão.','Erga vários alvos ao mesmo tempo.'],['Q + Arremesso Telecinético.','Q + Órbita Telecinética.'],{r:'Tecla Q (atalho direto).',t:['veiculo','caixa','inimigo']});
+TT('nara_tk_suspensao','Suspender algo sem causar dano.','Objetos, veículos, pessoas e inimigos.',['Alvo pesado demais para o domínio atual.'],['Suspenda um civil para tirá-lo do perigo.','Erga uma caixa e posicione com precisão.'],['Suspensão + Imobilização: o alvo fica preso no ar.','Suspensão + Compressão.']);
+TT('nara_tk_atracao','Trazer alvos até você ou até um ponto.','Objetos e personagens no cone à frente.',['Objetos fixos ou pesados não se movem.'],['Puxe um inimigo distante.','Com Shift, junte objetos num ponto.'],['Atração + Compressão.','Atração + Tempestade Telecinética.']);
+TT('nara_tk_repulsao','Empurrar com força o alvo ou tudo à frente.','O alvo sob o cursor ou tudo no cone.',['Soltar sem carregar empurra fraco.'],['Jogue um agressor contra um muro.','Afaste vários objetos de uma vez.'],['Repulsão + Arremesso de outro objeto.','Repulsão para dentro da Tempestade Telecinética.']);
+TT('nara_tk_arremesso','Lançar objetos e pessoas com precisão.','O que está capturado; sem nada, o alvo sob o cursor.',['Sem nada capturado nem alvo sob o cursor, não há o que arremessar.'],['Capture uma caixa com Q e arremesse.','Lance um objeto da órbita por vez.'],['Órbita + Arremesso.','Suspensão Coletiva + Arremesso.']);
+TT('nara_tk_imobilizacao','Prender um alvo no chão ou congelá-lo no ar.','Inimigos, pessoas e objetos.',['Inimigos pesados podem escapar.'],['Imobilize um agressor prestes a atacar.','Congele um inimigo suspenso e capture outro.'],['Suspensão + Imobilização.','Imobilização + Compressão.']);
+TT('nara_tk_compressao','Pressão crescente que deforma e fere.','Inimigos, objetos e veículos sob o cursor.',['O alvo sai de baixo do cursor e a pressão é perdida.'],['Compacte um carro.','Pressione um inimigo imobilizado.'],['Imobilização + Compressão.','Atração + Compressão.']);
+TT('nara_tk_desarme','Tirar a arma de um inimigo.','Inimigos armados.',['Inimigos sem arma não podem ser desarmados.'],['Desarme um atirador.','Arremesse a arma tomada.'],['Desarme + Arremesso.','Desarme + Imobilização.'],{t:['atirador']});
+TT('nara_tk_coletiva','Erguer um grupo e controlá-lo junto.','Objetos e personagens na área.',['Alvos acima da massa máxima ficam no chão.'],['Erga um grupo de inimigos.','Levante várias caixas e jogue de uma vez.'],['Coletiva + Arremesso.','Coletiva + Imobilização para congelar o grupo.']);
+TT('nara_tk_orbita','Objetos girando ao redor bloqueiam disparos e viram munição.','Objetos próximos e os já capturados.',['Sem objetos por perto, não há o que colocar em órbita.'],['Ative perto de caixas antes de enfrentar atiradores.','Lance um objeto por vez com o Arremesso.'],['Órbita + Arremesso.','Órbita + Suspensão de mais objetos.']);
+TT('nara_tk_tempestade','Forças intensas numa área: objetos giram, colidem e são lançados.','Objetos e inimigos na área.',['Há um limite de objetos e personagens afetados de uma vez.'],['Abra a tempestade perto de caixas e inimigos.','Use num estacionamento de motos.'],['Atração + Tempestade.','Repulsão para dentro da tempestade.']);
+// ----- Nara · Experimentais -----
+TT('projetil','Disparo de energia simples e rápido.','Inimigos e objetos na direção do cursor.',['Obstáculos bloqueiam o disparo.'],['Acerte um agressor à distância.','Quebre uma caixa.'],['Projétil + Barreira energética.','Use enquanto recua.']);
+TT('esfera','Ataque carregado com explosão.','Inimigos e objetos na explosão.',['Soltar cedo dispara uma esfera fraca.'],['Carregue ao máximo contra um grupo.','Use a carga máxima para deixar um campo.'],['Esfera + Onda de repulsão.','Carregue atrás da Barreira energética.']);
+TT('feixe','Dano contínuo guiado pelo mouse.','O que estiver na linha do feixe.',['Gasta energia continuamente; levar golpes pode interromper.'],['Mantenha o feixe sobre um inimigo.','Varra uma fileira de caixas.'],['Feixe + Barreira energética.','Use depois da Onda de repulsão.']);
+TT('onda','Empurrar tudo de uma área e devolver projéteis.','Inimigos, pessoas, objetos e projéteis na área.',['A área precisa ser escolhida antes; clique direito cancela.'],['Use sobre um grupo de agressores.','Devolva disparos de atiradores.'],['Onda + Esfera carregada.','Onda + Feixe nos inimigos derrubados.'],{t:['agressor','atirador']});
+// ----- Habilidades gerais -----
+const TUTORIAL_GERAL=[
+  ['Movimento e câmera','W A S D movem a heroína; Shift corre. O mouse mira: o corpo segue o movimento e os gestos de conjuração seguem o cursor. A rolagem do mouse muda o zoom (quando nada está capturado pela telecinese).'],
+  ['Interação','Chegue perto de objetos e pessoas: o aviso "F" mostra a ação. Toque em F para usar (pegar, abrir portões, conversar); segure F para inspecionar.'],
+  ['Combate','Botão esquerdo: ataque básico (sequência de três). E defende na direção do cursor (na Mira, o Escudo Escarlate). Espaço é a esquiva. Inimigos ficam na Zona de Treinamento (Região Abandonada).'],
+  ['Categorias (H)','H abre o círculo de categorias e pausa o jogo. Clique numa categoria (no anel interno escolha a página). H ou Esc fecham. Alt + número troca direto de categoria; repetir troca a página.'],
+  ['Habilidades (1–0)','As teclas 1 a 0 escolhem a habilidade da categoria atual, mostrada na barra inferior (também dá para clicar nela). O botão direito usa a habilidade escolhida.'],
+  ['Formas de ativação','Toque: aperte uma vez. Segurar: o efeito dura enquanto segurar. Carregamento: segure para carregar e solte para usar. Alternância: liga e desliga. Canalização: dura enquanto segurar e gasta energia por segundo. Seleção de alvo ou de área: botão direito abre, clique esquerdo confirma, botão direito cancela. Passiva: funciona sozinha com a categoria selecionada.'],
+  ['Energia','A barra de energia paga as habilidades. Ela se recupera com o tempo, mais rápido em repouso. No ar, a Mira não recupera energia. Quando falta, a barra pisca e a habilidade não é usada.'],
+  ['Recargas','Depois de usar, a habilidade fica em recarga: o espaço na barra escurece e mostra os segundos restantes.'],
+  ['Atalhos diretos','Q telecinese livre · B precisão · E defesa · X barreira (Mira) · G voo (Mira) · Z percepção mágica (Mira) · T Hex (Mira) · V Manifestação Sombria (Mira) · C projeção astral (Mira) · R habilidade especial.'],
+  ['Grimório e Arquivo Psíquico (Tab)','Tab abre o Grimório da Mira ou o Arquivo Psíquico da Nara: lista as habilidades, permite equipar, trocar de lugar e definir a especial (R). Pause o jogo com Esc para ver os tutoriais.'],
+  ['Transformações','A Mira tem a Manifestação Sombria (Darkhold), ativada com V: libera os feitiços proibidos e gera corrupção. A Purificação reduz a corrupção. Outras manifestações chegam nas próximas etapas.'],
+];
+// Os textos entram no cadastro central: Grimório, Arquivo Psíquico, círculo e tutoriais leem o mesmo ABILITY_DEFS
+// fase interna do Ritual (como as fases do Hex e da Reescrita): não é um poder escolhível
+if(ABILITY_DEFS.mira_ritual_foco)ABILITY_DEFS.mira_ritual_foco.oculta=true;
+for(const[id,T]of Object.entries(TUTORIAL_TEXT))if(ABILITY_DEFS[id])ABILITY_DEFS[id].tutorial=T;
+window.TUTORIAL_GERAL=TUTORIAL_GERAL;
+
 /* ---------- 9. CÂMERA ---------- */
 /* Seguimento suave com antecipação (velocidade + mira), zoom progressivo com limites, adaptação à resolução
    e conversão exata tela ↔ mundo (a mesma transformação usada no desenho).
@@ -8404,7 +8562,171 @@ Game.prototype.bindMenu=function(){const $=id=>document.getElementById(id);MenuF
 // Menu principal a partir da pausa: salva e recarrega a página, encerrando mundo, sistemas, eventos e laços da sessão anterior
 Game.prototype.toMainMenu=function(){try{this.save();}catch(e){}this.state='loading';document.body.style.transition='opacity .35s';document.body.style.opacity='0';setTimeout(()=>location.reload(),380);};
 
+/* ---------- 8X. TUTORIAIS: TELA E TREINAMENTO PRÁTICO (ETAPA 14.1D) ----------
+   A tela de tutoriais abre pelo menu inicial, pela pausa e pelo Grimório/Arquivo Psíquico. Cada ficha é montada na hora a partir
+   do cadastro central (ABILITY_DEFS + CATEGORY_DEFS + conjuntos atuais), então controles, custos e recargas nunca ficam
+   desatualizados. "Praticar" leva à Zona de Treinamento, cria os alvos necessários e confirma cada passo pelo efeito real. */
+
+// 8X.1 Montagem da ficha
+const TUT_SHORTCUT={mira_telecinese:'Q',nara_telecinese:'Q',mira_escudo:'E',mira_barreira:'X',mira_voo:'G',mira_percepcao:'Z',mira_hex:'T',mira_darkhold:'V',mira_astral:'C'};
+const TUT_COMO={
+  toque:'Aperte o botão direito uma vez.',segurar:'Segure o botão direito (ou a tecla do atalho); soltar encerra.',
+  carregamento:'Segure o botão direito para carregar e solte para usar: quanto mais tempo, maior a intensidade.',liberacao:'Segure e solte o botão direito: o efeito sai ao soltar.',
+  alternancia:'Aperte o botão direito para ligar e de novo para desligar.',canalizacao:'Segure o botão direito: o efeito dura enquanto segurar e gasta energia por segundo.',
+  selecaoAlvo:'Botão direito abre a mira; clique esquerdo sobre o alvo confirma; botão direito cancela.',selecaoArea:'Botão direito abre a seleção; clique esquerdo no ponto confirma; botão direito cancela.',
+  passiva:'Não precisa apertar nada: funciona sozinha enquanto a categoria em que está equipada estiver selecionada.',multiplasEtapas:'Cada acionamento do botão direito avança uma etapa.',condicional:'Dispara sozinha quando a condição acontece.'};
+function tutOwner(id){for(const cid of PLAYABLE)if((CATEGORY_DEFS[cid]||[]).some(C=>!C.futuro&&C.sets.some(si=>(CHARACTER_DEFS[cid].abilities.sets[si]||[]).includes(id))))return cid;return id.startsWith('nara_')?'nara':'mira';}
+function tutPlace(id,cid,g){const sets=g&&g.ready&&g.charId===cid?g.abilities.sets.map(s=>s.slots):CHARACTER_DEFS[cid].abilities.sets;
+  for(const C of CATEGORY_DEFS[cid]||[]){if(C.futuro)continue;for(let p=0;p<C.sets.length;p++){const k=(sets[C.sets[p]]||[]).indexOf(id);if(k>=0)return{C,page:p,slot:k};}}return null;}
+function tutorialOf(id,cid,g){const d=ABILITY_DEFS[id],T=d.tutorial||{},A=ACTIVATIONS[d.ativacao]||{label:d.ativacao},P=tutPlace(id,cid,g),key=TUT_SHORTCUT[id];
+  const cmd=key?`Tecla ${key} (atalho direto)${P?` · ou H → ${P.C.nome} → tecla ${(P.slot+1)%10} → botão direito`:''}`:P?`H → ${P.C.nome}${P.C.sets.length>1?` (página ${P.page+1})`:''} → tecla ${(P.slot+1)%10} → botão direito`:'Equipe pelo Grimório (Tab) para usar';
+  const custo=d.custo!=null&&d.custo!==''?d.custo:d.custoMin!=null?d.custoMin:d.escala&&d.escala.custo?d.escala.custo.join('–'):0,rec=d.recarga||(d.escala&&d.escala.recarga?d.escala.recarga.join('–'):0);
+  const alc=d.alcance>0?`${d.alcance} px${d.area?` · área de raio ${d.area}`:''}`:d.area?`Ao redor da heroína (raio ${d.area})`:'Própria heroína';
+  const dur=d.duracao?`${d.duracao} s`:{alternancia:'Enquanto estiver ligada',canalizacao:'Enquanto segurar',segurar:'Enquanto segurar',passiva:'Permanente (com a categoria selecionada)'}[d.ativacao]||'Instantânea';
+  const req=[];if(d.proibido)req.push('Manifestação Sombria ativa (tecla V)');if(T.r)req.push(T.r);if(!req.length)req.push('Nenhum além de energia suficiente.');
+  const fal=[...(T.e||[])];if(custo)fal.push('Energia insuficiente: espere a barra de energia encher.');if(rec)fal.push('Habilidade em recarga: espere o espaço na barra clarear.');
+  if(d.ativacao==='selecaoAlvo')fal.push('Alvo inválido ou fora do alcance: confirme com o cursor sobre um alvo válido.');else if(d.alcance>0&&d.alvo!=='proprio')fal.push('Alvo fora do alcance.');
+  fal.push('Estados que impedem ações (atordoada, derrubada, presa) bloqueiam o uso.');
+  return{id,cid,nome:d.nome,desc:d.desc||'',f:T.f||'',cat:P?P.C.nome:'Telecinese',ativ:A.label,como:TUT_COMO[d.ativacao]||A.desc||'',cmd,alvos:T.a||'',alc,dur,
+    consumo:custo||d.custoPorSeg?`${custo?custo+' de energia':''}${custo&&d.custoPorSeg?' + ':''}${d.custoPorSeg?d.custoPorSeg+' por segundo':''}`:'Sem custo',rec:rec?`${rec} s`:'Sem recarga',req,fal,
+    ex:T.x||[],comb:T.c||[],dom:d.dominio?`Domínio em ${d.dominio.max||7} níveis: ${d.evolucao||'melhora com o uso.'}`:(d.evolucao||'—'),origem:d.origem&&d.origem.tipo||'Adaptação original do jogo'};}
+
+// 8X.2 Tela
+class TutorialUI{
+  constructor(g){this.g=g;this.tab='geral';this.sel=null;const el=document.createElement('div');el.id='tutScr';el.className='overlay hidden';el.innerHTML='<div class="tut-card"><div class="tut-head"></div><div class="tut-body"><div class="tut-nav"></div><div class="tut-det"></div></div></div>';document.body.appendChild(el);this.el=el;
+    el.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const a=b.dataset.t,v=b.dataset.v;
+      if(a==='tab'){this.tab=v;this.sel=null;}else if(a==='ab')this.sel=v;else if(a==='sec')this.sel=v;else if(a==='close')return this.close();else if(a==='train')return this.practice(this.sel,this.tab);this.render();});}
+  get isOpen(){return!this.el.classList.contains('hidden');}
+  open(tab,id){if(tab)this.tab=tab;this.sel=id||null;if(id&&!tab)this.tab=tutOwner(id);this.render();this.el.classList.remove('hidden');}
+  close(){this.el.classList.add('hidden');const g=this.g;if(g.ready&&g.state==='playing')g.canvas.focus();}
+  render(){const g=this.g,tabs=[['geral','Geral'],['mira',CHARACTER_DEFS.mira.name],['nara',CHARACTER_DEFS.nara.name]];
+    this.el.querySelector('.tut-head').innerHTML=`<h2>Tutoriais</h2><div class="tut-tabs">${tabs.map(([k,n])=>`<button class="btn sm${this.tab===k?' on':''}" data-t="tab" data-v="${k}">${n}</button>`).join('')}<span style="flex:1"></span><button class="btn sm" data-t="close">Fechar (Esc)</button></div>`;
+    const nav=this.el.querySelector('.tut-nav'),det=this.el.querySelector('.tut-det');
+    if(this.tab==='geral'){const L=TUTORIAL_GERAL;if(this.sel==null)this.sel='0';nav.innerHTML=L.map(([t],i)=>`<button class="tut-it${String(i)===this.sel?' on':''}" data-t="sec" data-v="${i}">${t}</button>`).join('');
+      const[t,txt]=L[+this.sel]||L[0];det.innerHTML=`<h3>${t}</h3><p>${txt}</p>`;return;}
+    const cid=this.tab,ids=[];let html='';
+    const addCat=(nome,list)=>{if(!list.length)return;html+=`<div class="tut-cat">${nome}</div>`+list.map(id=>`<button class="tut-it${id===this.sel?' on':''}" data-t="ab" data-v="${id}"><img src="${iconURL(id)}" alt="">${ABILITY_DEFS[id].nome}</button>`).join('');ids.push(...list);};
+    addCat('Telecinese livre (Q)',[cid+'_telecinese'].filter(id=>ABILITY_DEFS[id]));
+    for(const C of CATEGORY_DEFS[cid]||[]){if(C.futuro)continue;const list=[];for(const si of C.sets)for(const id of CHARACTER_DEFS[cid].abilities.sets[si]||[])if(id&&ABILITY_DEFS[id]&&!ABILITY_DEFS[id].oculta&&!list.includes(id)&&!ids.includes(id))list.push(id);addCat(C.nome,list);}
+    const fut=(CATEGORY_DEFS[cid]||[]).filter(C=>C.futuro||!C.sets.some(si=>(CHARACTER_DEFS[cid].abilities.sets[si]||[]).some(Boolean)));if(fut.length)html+=`<div class="tut-cat">Em breve</div><div class="tut-soon">${fut.map(C=>C.nome).join(' · ')}</div>`;
+    nav.innerHTML=html;if(!this.sel||!ids.includes(this.sel))this.sel=ids[0];const R=tutorialOf(this.sel,cid,g),row=(k,v)=>`<div class="tut-row"><b>${k}</b><span>${v}</span></div>`,ul=L=>`<ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+    det.innerHTML=`<div class="tut-top"><img src="${iconURL(R.id)}" alt=""><div><h3>${R.nome}</h3><div class="tut-sub">${R.cat} · ${R.ativ}</div></div><span style="flex:1"></span><button class="btn primary sm" data-t="train">Praticar no treinamento</button></div>
+      <p class="tut-f">${R.f}</p><p>${R.desc}</p>
+      <div class="tut-grid">${row('Como usar',R.cmd)}${row('Ativação',R.como)}${row('Alvos válidos',R.alvos)}${row('Alcance',R.alc)}${row('Duração',R.dur)}${row('Consumo de energia',R.consumo)}${row('Recarga',R.rec)}${row('Requisitos',R.req.join(' '))}${row('Evolução',R.dom)}${row('Origem',R.origem)}</div>
+      <h4>Por que pode falhar</h4>${ul(R.fal)}<h4>Exemplos práticos</h4>${ul(R.ex)}<h4>Combinações</h4>${ul(R.comb)}`;}
+  practice(id,cid){const g=this.g;if(!id||cid==='geral')return;this.close();
+    const go=()=>g.training14.start(id,cid);
+    if(!g.ready){g.sfx.init();g.beginLoad(cid,()=>{g.chooseChar(cid);setTimeout(go,0);});return;}
+    if(g.state==='catalog')g.toggleCatalog(false);if(g.state==='paused')g.setPaused(false);
+    if(g.charId!==cid){const why=CharFlow.canSwitch(g);if(why){g.hud.toast('Treinamento',`Troque para ${CHARACTER_DEFS[cid].name} primeiro: ${why}.`);return;}g.chooseChar(cid);}
+    go();}
+}
+
+// 8X.3 Treinamento prático
+const TRAIN_MARKS=['_cmd','_phantom','_panT','_decoyRoll','memory','irritation','calm','stress','disarmedUntil','sealT','_diss','_removed','_bioOrig','_gone','_bioE','gravMul','_hexAmp','_dark','_phase','_frozen','_banished','_astral','_mindT','_possessed','integrityMax'];
+const TRAIN_BLOCK=['mira_escudo','mira_cupula','mira_barreira','mira_intercepta','mira_reflexao','mira_absorcao','mira_instintiva','barreira'];
+const TRAIN_DEFAULT={proprio:[],objeto:['caixa'],tk:['caixa','agressor','veiculo'],mente:['agressor','npc'],qualquer:['agressor','caixa'],inimigo:['agressor'],npc:['npc']};
+class Training14{
+  constructor(g){this.g=g;this.cur=null;this.spawned=[];const p=document.createElement('div');p.id='trainPanel';p.className='hud panel';p.style.display='none';document.body.appendChild(p);this.el=p;
+    p.addEventListener('click',e=>{const b=e.target.closest('[data-tr]');if(!b)return;if(b.dataset.tr==='end')this.end();else if(b.dataset.tr==='again')this.start(this.cur.id,this.cur.cid);});
+  }
+  // cada personagem tem o próprio gerenciador de habilidades: o gancho é instalado uma vez em cada um
+  hook(M){if(M._tutHook)return;M._tutHook=true;const f=({run})=>{const c=this.cur;if(!c||!run||this.g.abilities!==M)return;const rid=run.def&&run.def.id;if(rid===c.id||rid===c.id+'_foco')this.executed();};
+    M.bus.on('habilidade:executada',f);M.bus.on('habilidade:iniciada',f);
+    // defesas: o efeito real é um ataque bloqueado, refletido, absorvido ou interceptado
+    const blk=()=>{if(this.g.abilities===M)this.blockT=this.g.combat.time;};for(const ev of['barreira:absorveu','defesa:refletido','defesa:absorvido','defesa:instintiva','combo:redirecionado'])M.bus.on(ev,blk);
+    const N=M.note;M.note=function(t){if(typeof t==='string'&&/Interceptação: projétil suspenso/.test(t))blk();return N.apply(this,arguments);};
+    const S=this.g.combat.sfx;if(S&&!S._tutHook){S._tutHook=true;const P=S.play;S.play=function(k){if(k==='shieldHit'||k==='absorb'||k==='reflect')blk();return P.apply(this,arguments);};}}
+  pos(k,n){const p=this.g.player,a=-0.5+k*1/Math.max(1,n-1),d=70+(k%2)*35;return this.g.world.findFree(p.x+Math.cos(a)*d,p.y+Math.sin(a)*d,10);}
+  spawn(kind,k,n){const g=this.g,f=this.pos(k,n);let e=null;
+    if(kind==='agressor'||kind==='inimigo')e=g.combat.spawnEnemy('brawler',f.x,f.y);else if(kind==='atirador')e=g.combat.spawnEnemy('shooter',f.x+60,f.y);else if(kind==='feiticeiro')e=g.combat.spawnEnemy('sorcerer',f.x,f.y);
+    else if(kind==='npc')e=g.npcs.spawn('civil',{x:f.x,y:f.y},null,true);else if(kind==='caixa')e=g.objects.spawn('testCrate',f.x,f.y,{sleeping:false});else if(kind==='veiculo')e=tkVehicleBody(g,f.x,f.y);
+    if(e){e._train=kind;this.spawned.push(e);}return e;}
+  // fecha menus de opções, mira de alvo e posicionamento do Hex que tenham ficado abertos
+  resetModes(){const M=this.g.abilities;try{CtxMenu.close();}catch(e){}M.targeting=null;if(M.hexm)M.hexm.placing=null;}
+  clear(){const g=this.g;for(const e of this.spawned){try{if(e.enemy||g.combat.enemies.includes(e))g.combat.removeEnemy(e);else if(e.npc){const L=g.npcs.list,i=L.indexOf(e);if(i>=0)L.splice(i,1);const W=g.world;for(const A of[W.dynamic,W.inspectables]){const j=A.indexOf(e);if(j>=0)A.splice(j,1);}}
+      else{const B=g.physics.bodies,i=B.indexOf(e);if(i>=0)B.splice(i,1);if(g.abilities.tk)g.abilities.tk.releaseAll&&g.abilities.tk.grip.some(en=>en.e===e)&&g.abilities.tk.releaseAll('fim do treino');}}catch(err){}}this.spawned=[];}
+  start(id,cid){const g=this.g,M=g.abilities,d=ABILITY_DEFS[id],T=d.tutorial||{};this.hook(M);this.resetModes();if(!this.cur)this.prev={inf:g.training.infiniteEnergy,inv:g.training.invulnerable};this.clear();
+    g.training.infiniteEnergy=true;g.training.invulnerable=true;M.restoreCooldowns();if(!g.player.combat.alive)g.respawn();
+    // leva a heroína para a Zona de Treinamento
+    const A=g.combat.arena,p=g.player,f=g.world.findFree(A.x+A.w*0.35,A.y+A.h*0.5,CONFIG.player.radius+1);p.x=p.px=f.x;p.y=p.py=f.y;p.vx=p.vy=0;g.camera.snap(p.x,p.y-16,g.world);
+    const kinds=T.t||TRAIN_DEFAULT[d.alvo]||['agressor'];kinds.forEach((k,i)=>this.spawn(k,i,kinds.length));
+    if(['mira_tk_orbita','nara_tk_orbita','mira_encantar'].includes(id)||d.alvo==='tk')for(let i=0;i<3;i++)this.spawn('caixa',i,3);
+    const R=tutorialOf(id,cid,g),steps=[];const tgt=kinds.length?`sobre ${{agressor:'o agressor',inimigo:'o agressor',atirador:'o atirador',feiticeiro:'o feiticeiro',npc:'o civil',caixa:'a caixa',veiculo:'o carro'}[kinds[0]]}`:'';
+    if(id==='mira_telecinese'||id==='nara_telecinese'){const car=this.spawned.find(e=>e._train==='veiculo');let z0=null,x0=null;
+      steps.push({t:'Posicione o cursor sobre o carro.',ok:()=>{const w=g.mouseWorld;return M.tk&&M.tk.pick(w.x,w.y)===car;}},
+        {t:'Pressione e segure Q.',ok:()=>{const h=M.tk.grip.some(en=>en.e===car);if(h&&z0==null){z0=car.z||0;x0=[car.x,car.y];}return h;}},
+        {t:'Use a rolagem do mouse para mudar a altura.',ok:()=>z0!=null&&Math.abs((car.z||0)-z0)>8},
+        {t:'Movimente o cursor para levar o carro.',ok:()=>x0&&Math.hypot(car.x-x0[0],car.y-x0[1])>40},
+        {t:'Clique para arremessar ou solte Q para liberar.',ok:()=>!M.tk.grip.some(en=>en.e===car)});}
+    else{
+      if(d.proibido)steps.push({t:'Ative a Manifestação Sombria: aperte V e espere o ritual.',ok:()=>!!(M.dk&&M.dk.active)});
+      if(id==='mira_purificar'){const npc=this.spawned.find(e=>e._train==='npc');if(npc&&npc.combat){npc.combat.status.add('amaldicoado',{dur:60,intensity:1,source:null});steps.push({t:'O civil está amaldiçoado (ícone ☍). Mire nele para purificá-lo.',ok:()=>true});}}
+      if(id==='mira_impacto')steps.push({t:'Voe com G e suba com Espaço até passar de 20 de altitude.',ok:()=>!!(M.fly&&M.fly.active)&&g.player.z>20});
+      if(id==='mira_vinculo'||id==='mira_expulsao')steps.push({t:'Crie um Hex: aperte T, ajuste com a rolagem e confirme com T ou clique.',ok:()=>!!(M.hexm&&M.hexm.hex)});
+      if(!TUT_SHORTCUT[id]){const P=tutPlace(id,cid,g);steps.push({t:P?`Selecione: H → ${P.C.nome}${P.C.sets.length>1?` (página ${P.page+1})`:''} → tecla ${(P.slot+1)%10}.`:'Equipe a habilidade pelo Grimório (Tab).',ok:()=>M.selectedId()===id});}
+      if(id==='mira_hex'){steps.push({t:'Aperte T para começar a posicionar o Hex.',ok:()=>!!(M.hexm&&(M.hexm.placing||M.hexm.hex))},{t:'Ajuste o tamanho com a rolagem e confirme com clique ou T. Espere a concentração.',ok:()=>!!(M.hexm&&M.hexm.hex)});}
+      else if(TRAIN_BLOCK.includes(id)){const t0={v:null};steps.push({t:`${TUT_SHORTCUT[id]?`Use com a tecla ${TUT_SHORTCUT[id]}. `:''}${d.ativacao==='passiva'?'Fique perto do agressor e deixe a Defesa selecionada: a proteção reage sozinha a um golpe forte.':R.como+' Fique de frente para o atirador e bloqueie um disparo.'}`,ok:()=>{if(t0.v==null)t0.v=g.combat.time;return this.blockT!=null&&this.blockT>=t0.v;}});}
+      else steps.push({t:`${d.ativacao==='passiva'?'Fique perto do agressor: a defesa reage sozinha quando um golpe forte vai acertar.':TUT_SHORTCUT[id]?`Use com a tecla ${TUT_SHORTCUT[id]}. ${R.como}`:R.como} ${tgt&&d.ativacao!=='passiva'?'Use '+tgt+'.':''}`,ok:()=>this.cur.effect});
+      if(d.ativacao==='passiva'){g.training.invulnerable=false;}}
+    this.cur={id,cid,steps,i:0,effect:false,pend:null,t:0};this.el.style.display='block';this.render();g.hud.toast('Treinamento',`${d.nome}: siga os passos no alto da tela.`);}
+  // a execução só conta quando o efeito aparece: num alvo (vida, estados, marcas de poder, captura, encantamento, altura, posição
+  // de objetos) ou, para habilidades de área, numa mudança dos sistemas da heroína (runas, selos, Hex, objetos criados)
+  sig(e){const M=this.g.abilities,c=e.combat,o={hp:c&&c.attrs?c.attrs.hp:null,st:c&&c.status?[...c.status.list.keys()].sort().join():'',z:e.z||0,x:e.x,y:e.y,
+      ench:!!(M.sorc&&M.sorc.ench&&M.sorc.ench.has(e)),bs:typeof bodySnap==='function'&&e instanceof PhysicsBody?JSON.stringify(bodySnap(e)):'',grip:!!(M.tk&&M.tk.grip&&M.tk.grip.some(en=>en.e===e)),it:e.integrity,k:e.kind,def:e.def,m:''};
+    for(const k of TRAIN_MARKS)if(e[k]!=null&&e[k]!==false)o.m+=k+'='+(typeof e[k]==='object'?1:e[k])+';';return o;}
+  sysSig(){const g=this.g,M=g.abilities,n=[g.physics.bodies.length,g.world.dynamic.length,g.combat.zones.length];
+    for(const S of Object.values(M))if(S&&typeof S==='object'&&S!==M.bus&&!Array.isArray(S)&&S.constructor!==Object&&!(S instanceof Map))for(const v of Object.values(S)){if(Array.isArray(v))n.push(v.length);else if(v instanceof Map||v instanceof Set)n.push(v.size);else if(v&&v.constructor===Object&&'x'in v&&'y'in v)n.push(1);}
+    return n.join(',');}
+  // alvos considerados: os criados pelo treino e tudo o que estiver perto da heroína (a arena tem inimigos e objetos próprios)
+  near(){const g=this.g,p=g.player,S=new Set(this.spawned);for(const L of[g.combat.enemies,g.npcs.list,g.physics.bodies])for(const e of L)if(e!==p&&Math.hypot(e.x-p.x,e.y-p.y)<340)S.add(e);return[...S];}
+  executed(){const c=this.cur;if(!c||c.effect)return;if(c.pend){c.pend.t=0;return;}// uma nova fase da mesma habilidade só prolonga a observação
+    const d=ABILITY_DEFS[c.id];
+    c.pend={t:0,snap:this.near().map(e=>({e,s:this.sig(e)})),sys:this.sysSig(),self:d.alvo==='proprio'||d.alvo==='cursor',area:d.alvo==='circulo'};}
+  effectSeen(P){if(P.self)return true;if(P.area&&this.sysSig()!==P.sys)return true;
+    for(const{e,s}of P.snap){const n=this.sig(e),ch=!!(e.ai||e.brain||e.npc||e.enemy);
+      if(e._removed||e.hidden||(!this.g.world.dynamic.includes(e)&&!this.g.physics.bodies.includes(e)&&!this.g.combat.enemies.includes(e)&&!this.g.npcs.list.includes(e)))return true;
+      if(s.hp!=null&&n.hp<s.hp-0.5)return true;if(n.st!==s.st||n.ench!==s.ench||n.grip||n.m!==s.m||n.it!==s.it||n.k!==s.k||n.def!==s.def||n.bs!==s.bs||Math.abs(n.z-s.z)>4)return true;
+      if(!ch&&Math.hypot(n.x-s.x,n.y-s.y)>8)return true;}
+    return false;}
+  update(dt){const c=this.cur;if(!c)return;let ch0=false;if(c.pend){c.pend.t+=dt;if(this.effectSeen(c.pend)){c.effect=true;c.pend=null;}else if(c.pend.t>3.5&&!this.g.abilities.runs.some(r=>r.def.id===c.id||r.def.id===c.id+'_foco'))c.pend=null;}
+    if(ABILITY_DEFS[c.id].ativacao==='passiva'&&!c.effect){const r=this.g.abilities.runs.find(r=>r.def.id===c.id);if(r||this.g.abilities.st.get(c.id)&&this.g.abilities.st.get(c.id).cd>0)c.effect=true;}
+    const mn=!!CtxMenu.el;if(mn!==c.menu){c.menu=mn;ch0=true;}let ch=ch0;while(c.i<c.steps.length&&c.steps[c.i].ok()){c.i++;ch=true;}if(ch){this.render();if(c.i>=c.steps.length){this.g.hud.toast('Treinamento concluído',`${ABILITY_DEFS[c.id].nome}: funcionou de verdade no alvo.`);}}}
+  render(){const c=this.cur;if(!c)return;const d=ABILITY_DEFS[c.id],done=c.i>=c.steps.length;
+    this.el.innerHTML=`<div class="tr-h"><img src="${iconURL(c.id)}" alt=""><b>Treinamento · ${d.nome}</b></div><ol>${c.steps.map((s,i)=>`<li class="${i<c.i?'ok':i===c.i?'cur':''}">${i<c.i?'✓ ':''}${s.t}</li>`).join('')}</ol>${c.menu&&!done?'<div class="tr-menu">Escolha uma opção no menu que apareceu (clique ou teclas 1–9).</div>':''}${done?'<div class="tr-done">Concluído! A habilidade funcionou no alvo.</div>':''}<div class="tr-b"><button class="btn sm" data-tr="again">Repetir</button><button class="btn sm" data-tr="end">Encerrar treino</button></div>`;}
+  end(){const g=this.g;this.clear();this.resetModes();if(this.prev){g.training.infiniteEnergy=this.prev.inf;g.training.invulnerable=this.prev.inv;}this.prev=null;this.cur=null;this.el.style.display='none';if(g.state==='playing')g.canvas.focus();}
+}
+
+// 8X.4 Integração: menu inicial, pausa, Grimório/Arquivo Psíquico, Esc, laço e retomada após o carregamento
+(function(){const css=document.createElement('style');css.textContent=`
+#tutScr{z-index:45;background:rgba(6,4,10,.86)}#tutScr .tut-card{width:min(1020px,96vw);height:min(720px,92vh);background:rgba(17,15,24,.97);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;padding:14px 16px}
+#tutScr h2{margin:0 0 8px}#tutScr .tut-tabs{display:flex;gap:6px;align-items:center}#tutScr .btn.on{border-color:#ff8aa8;color:#fff}
+#tutScr .tut-body{display:grid;grid-template-columns:260px minmax(0,1fr);gap:14px;flex:1;min-height:0;margin-top:10px}
+#tutScr .tut-nav{overflow:auto;padding-right:6px;border-right:1px solid var(--line)}#tutScr .tut-det{overflow:auto;padding-right:6px}
+#tutScr .tut-cat{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:10px 0 4px}
+#tutScr .tut-it{display:flex;align-items:center;gap:7px;width:100%;text-align:left;background:none;border:1px solid transparent;border-radius:7px;color:var(--ink);font:inherit;font-size:12.5px;padding:4px 6px;cursor:pointer}
+#tutScr .tut-it img{width:20px;height:20px}#tutScr .tut-it:hover{background:rgba(255,255,255,.05)}#tutScr .tut-it.on{border-color:rgba(255,140,170,.5);background:rgba(255,90,130,.08)}
+#tutScr .tut-soon{font-size:11.5px;color:var(--muted)}#tutScr .tut-top{display:flex;align-items:center;gap:10px}#tutScr .tut-top img{width:44px;height:44px}#tutScr h3{margin:0}
+#tutScr .tut-sub{font-size:12px;color:var(--muted)}#tutScr .tut-f{font-size:14px;color:#ffd3da;margin:10px 0 4px}#tutScr p{font-size:13px;line-height:1.5}
+#tutScr .tut-grid{display:grid;gap:4px;margin:8px 0}#tutScr .tut-row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;font-size:12.5px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.04)}#tutScr .tut-row b{color:var(--muted);font-weight:600}
+#tutScr h4{margin:12px 0 4px;font-size:13px}#tutScr ul{margin:0;padding-left:18px;font-size:12.5px;line-height:1.5}
+#trainPanel{left:14px;top:186px;width:min(400px,40vw);padding:10px 14px;pointer-events:auto;z-index:6}
+#trainPanel .tr-h{display:flex;align-items:center;gap:8px;font-size:13.5px}#trainPanel .tr-h img{width:24px;height:24px}
+#trainPanel ol{margin:8px 0;padding-left:20px;font-size:12.5px;line-height:1.6}#trainPanel li{color:var(--muted)}#trainPanel li.cur{color:#fff;font-weight:600}#trainPanel li.ok{color:#9fe0a8}
+#trainPanel .tr-menu{font-size:12.5px;color:#ffd27a;margin-bottom:4px}#trainPanel .tr-done{font-size:13px;color:#9fe0a8;font-weight:650}#trainPanel .tr-b{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}`;document.head.appendChild(css);})();
+{const D=Input.prototype.drain;Input.prototype.drain=function(){const q=D.call(this),g=window.SWP,U=g&&g.tutorialUI;if(!U||!U.isOpen)return q;if(q.some(a=>a.action==='pause'))U.close();return[];};}
+{const B=Game.prototype.bindMenu;Game.prototype.bindMenu=function(){B.call(this);const $=k=>document.getElementById(k);this.tutorialUI=new TutorialUI(this);
+  $('btnTutorials').onclick=()=>this.tutorialUI.open('geral');$('btnTutPause').onclick=()=>this.tutorialUI.open(this.charId||'geral');};}
+{const U=Game.prototype.bindUI;Game.prototype.bindUI=function(){U.call(this);this.training14=new Training14(this);};}
+{const F=Game.prototype.fixedUpdate;Game.prototype.fixedUpdate=function(dt){F.call(this,dt);if(this.training14)this.training14.update(dt);};}
+{const R=AbilityCatalog.prototype.render;AbilityCatalog.prototype.render=function(){R.call(this);if(this.tab!=='hab')return;const bar=this.el.querySelector('.cat-tabs');if(!bar||bar.querySelector('[data-tut]'))return;
+  const b=document.createElement('button');b.className='btn sm';b.dataset.tut='1';b.textContent='Tutorial desta habilidade';b.onclick=e=>{e.stopPropagation();this.g.tutorialUI.open(null,this.sel);};const sp=[...bar.children].find(x=>x.tagName==='SPAN');bar.insertBefore(b,sp||null);};}
+window.tutorialOf=tutorialOf;
+
+/* ---------- 99. INÍCIO ----------
+   Cria o jogo depois que todos os módulos (inclusive os que alteram a classe Game) foram carregados. Deve ser sempre o último do manifesto. */
 window.SWP=new Game();
+
 }
 </script>
 </body>

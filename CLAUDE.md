@@ -3,7 +3,7 @@
 - **Fonte oficial:** `src/`. Nunca edite `dist/Scarlet_Phoenix.html` (gerado) nem `index.html` (só redireciona).
 - **Leia primeiro `docs/ARQUITETURA.md`**: tem o mapa dos módulos e onde fica cada coisa. Abra só os módulos que a tarefa exige.
 - **A ordem dos módulos importa:** eles são trechos de um mesmo bloco de script, na ordem de `src/manifest.json`. Poderes, personagens
-  e interfaces novos entram antes de `src/js/core/09-camera.js`; o que altera a classe `Game` entra depois de `core/12-jogo.js`.
+  e interfaces novos entram antes de `src/js/core/09-camera.js`; o que altera a classe `Game` entra depois de `core/12-jogo.js`. `core/99-inicio.js` (cria o jogo) é sempre o último.
 - **A cada mudança:**
   1. `node tools/check.mjs`;
   2. `node tools/build.mjs`;

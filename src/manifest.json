@@ -34,10 +34,13 @@
     "src/js/powers/nara/08s-telecinese.js",
     "src/js/characters/08t-cabelos.js",
     "src/js/ui/08u-circulo-categorias.js",
+    "src/js/tutorials/08w-tutoriais-dados.js",
     "src/js/core/09-camera.js",
     "src/js/core/10-renderizacao.js",
     "src/js/ui/11-hud.js",
     "src/js/core/12-jogo.js",
-    "src/js/ui/08v-menu-carregamento.js"
+    "src/js/ui/08v-menu-carregamento.js",
+    "src/js/ui/08x-tutoriais-tela.js",
+    "src/js/core/99-inicio.js"
   ]
 }

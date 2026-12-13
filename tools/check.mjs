@@ -21,6 +21,7 @@ const onDisk = walk(join(ROOT, 'src/js')).filter(p => p.endsWith('.js')).map(p =
 for (const f of man.js) if (!existsSync(join(ROOT, f))) err(`manifesto: módulo inexistente ${f}`);
 for (const f of onDisk) if (!man.js.includes(f)) err(`manifesto: ${f} existe mas não está em src/manifest.json (não entraria no jogo)`);
 if (new Set(man.js).size !== man.js.length) err('manifesto: módulo repetido');
+if (man.js[man.js.length - 1] !== 'src/js/core/99-inicio.js') err('manifesto: src/js/core/99-inicio.js (cria o jogo) precisa ser o último módulo');
 
 // 2. Sintaxe por módulo (cada módulo é um trecho de nível superior do bloco do jogo)
 for (const f of man.js) {
@@ -65,7 +66,7 @@ if (!errors.length) {
 if (REG) {
   const { ABILITY_DEFS: D, ABILITY_BEHAVIORS: B, CHARACTER_DEFS: C, CATEGORY_DEFS: CAT, ICON_DRAW: I, ACTIVATIONS: A, ABILITY_CATEGORIES: AC, BINDINGS, RESERVED_BINDINGS, PLAYABLE } = REG;
   const ids = Object.keys(D);
-  let semTutorial = 0;
+  const semTutorial = [];
   for (const id of ids) {
     const d = D[id];
     if (d.id !== id) err(`habilidade ${id}: campo id diferente da chave (${d.id})`);
@@ -74,9 +75,9 @@ if (REG) {
     if (!AC[d.categoria]) err(`habilidade ${id}: categoria inválida "${d.categoria}"`);
     if (!I[d.icone || id]) err(`habilidade ${id}: ícone ausente "${d.icone || id}"`);
     if (!B[id] && d.ativacao !== 'passiva' && !d.passiva && id !== 'mira_instintiva') err(`habilidade ${id}: sem implementação em ABILITY_BEHAVIORS`);
-    if (!d.oculta && !d.tutorial) semTutorial++;
+    if (!d.oculta && !d.tutorial) semTutorial.push(id);
   }
-  if (semTutorial) warn(`tutoriais: ${semTutorial} habilidades visíveis sem tutorial (campo "tutorial" no cadastro; a etapa 14.1D cria os tutoriais)`);
+  if (semTutorial.length) err(`tutoriais: ${semTutorial.length} habilidade(s) visível(is) sem tutorial (campo "tutorial", em src/js/tutorials/): ${semTutorial.join(', ')}`);
   for (const cid of PLAYABLE) {
     const ch = C[cid], ab = ch && ch.abilities;
     if (!ab) { err(`personagem ${cid}: sem cadastro de habilidades`); continue; }
