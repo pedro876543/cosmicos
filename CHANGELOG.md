@@ -1,5 +1,25 @@
 # Changelog
 
+## V0.15.5A · Mystic Atmosphere — etapa 15.5A, identidade visual e motor de efeitos (18/12/2026)
+- **Motor de efeitos compartilhado** (`powers/engine/08da-motor-efeitos.js`): paletas por manifestação (Magia do Caos, Darkhold,
+  Caos Absoluto e uma psíquica reservada para a Nara), partículas próprias reaproveitadas (fumaça, brasas, fragmentos), rastros,
+  filamentos orgânicos, hélices e contornos que envolvem alvos, bolhas de energia, ondas expansivas, distorção localizada, luz
+  colorida no chão, impactos completos, dissipação gradual e ancoragem nas mãos (punho, cotovelo e antebraço nas 16 orientações).
+- **Energia nas mãos da Mira:** filamentos nos dedos, energia circulando pelo punho, pequenas esferas instáveis, rastro do gesto,
+  conexão entre as mãos e brasas; a intensidade acompanha o poder em uso; a energia fica mais fraca quando a mão está atrás do corpo.
+- **Projéteis da Magia do Caos:** núcleo, camadas translúcidas com borda irregular, filamentos girando, faíscas, rastro irregular,
+  fumaça residual, fragmentos e luz no chão. No fim do alcance o projétil se desfaz aos poucos; o rastro esmaece em todos os finais.
+- **Impactos** (acertos, explosões e torrente): clarão, onda com anel saturado, luz no chão, fumaça, brasas e fragmentos; nas
+  explosões maiores, uma distorção em anel.
+- **Esfera em carga e torrente:** filamentos das mãos até a esfera, distorção leve, luz no chão e fumaça na ponta da torrente.
+- **Telecinese da Mira:** a energia envolve o alvo aos poucos (hélice em pessoas, contorno vivo em objetos); o brilho acompanha o
+  peso e o movimento; aura discreta sem preencher o alvo; partículas atrasam com o movimento; rastro no arremesso; dissipação ao soltar.
+  Cada alvo da manipulação coletiva tem a própria manifestação.
+- Com a Manifestação Sombria ativa, a energia da Mira usa a paleta do Darkhold (vinho e fumaça escura).
+- **Desempenho:** a atualização das partículas deixou de remover itens um a um (menos da metade do tempo de lógica com muitos
+  efeitos); densidade automática dos efeitos (`VFX.q`) abaixo de ~40 quadros por segundo, que também desliga a distorção.
+- Nada muda em dano, alcance, custo, recarga, controles, física, IA ou nos poderes da Nara.
+
 ## V0.14.4 · Gameplay & Interface Refinement — etapa 14.1E, fecha a 14.1 (12/12/2026)
 - Auditoria dos poderes das duas heroínas sobre civis, inimigos e objetos, pelo caminho real de uso
   (`tests/auditoria_poderes.py`).

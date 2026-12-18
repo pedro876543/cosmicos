@@ -1,6 +1,6 @@
 # Arquitetura — Scarlet Witch & Phoenix
 
-Versão: **V0.14.2 | Modular Architecture**. Fonte oficial: `src/`. Versão jogável: `dist/Scarlet_Phoenix.html` (gerada; não editar).
+Versão: **V0.15.5A | Mystic Atmosphere** (arquitetura modular desde a V0.14.2). Fonte oficial: `src/`. Versão jogável: `dist/Scarlet_Phoenix.html` (gerada; não editar).
 
 ## Como o jogo é montado
 
@@ -40,9 +40,11 @@ falhas, exemplos, combinações, {r: requisitos, t: alvos do treino})`); o resta
 | npc | 08b-npcs | NPCs: navegação A*, percepção, emoções, memória, rotinas, diálogos |
 | combat | 08c-combate | Atributos, dano, estados, projéteis, efeitos, inimigos, zona de treino |
 | powers/engine | 08d-motor-habilidades | **Motor universal**: ABILITY_DEFS, ABILITY_BEHAVIORS, ativações, alvos, AbilityManager, ícones, catálogo |
+| powers/engine | 08da-motor-efeitos | **Motor de efeitos (VFX)**: paletas, partículas reaproveitadas (fumaça, brasas, fragmentos), rastros, filamentos, hélices, contornos, ondas, distorção, luz no chão, impactos, dissipação, ancoragem nas mãos, orçamento automático |
 | characters | 08e-personagens-jogaveis | CHARACTER_DEFS (Mira e Nara), seleção, sessões, salvamento |
 | powers/mira | 08f … 08r | Poderes da Mira (Wanda): Magia do Caos, Telecinese, Defesa, Voo, Feitiçaria, Runas, Mente e Ilusões, Matéria, Hex e Realidade, Darkhold, Dimensionais, telecinese ampliada |
 | characters | 08k-orientacao-16-direcoes | ORIENT16, modelo direcional, MANIFESTATIONS (formas) |
+| powers/mira | 08ra-atmosfera-mistica | Etapa 15.5A: energia nas mãos, projéteis, impactos, torrente, esfera e telecinese da Mira sobre o motor de efeitos (só visual) |
 | powers/nara | 08s-telecinese | Telecinese da Nara (Jean): PsiTK, habilidades 01–10, impulso psíquico, visual rosa-violeta |
 | characters | 08t-cabelos | HairRig: cabelos ancorados em 3D, HAIR16 (16 vistas), HAIR_STATE_P (estados) |
 | ui | 08u-circulo-categorias | CATEGORY_DEFS, círculo de categorias (H), barra da categoria, nome em destaque |
@@ -66,6 +68,7 @@ falhas, exemplos, combinações, {r: requisitos, t: alvos do treino})`); o resta
   (`08f` e seguintes), poses psíquicas em `08s`.
 - **Cabelos:** `characters/08t-cabelos.js`. Toda manifestação nova precisa de `orient16` para usar o HairRig.
 - **Tutoriais:** a criar na etapa 14.1D, no campo `tutorial` de cada habilidade. `npm run check` lista as habilidades sem tutorial.
+- **Efeitos visuais:** use os componentes de `VFX` (`powers/engine/08da-motor-efeitos.js`) com a paleta da manifestação (`VFX_PAL`). Impacto completo numa predefinição: campo `vfx` em `FX_PRESETS`. Efeito temporizado novo: registre o desenho em `VFX.TIMED_DRAW`. A densidade cai sozinha (`VFX.q`) quando o jogo fica abaixo de ~40 quadros por segundo.
 - **Estilos:** `src/styles/main.css`. Alguns módulos injetam o próprio CSS (como 08u e 08v).
 - **Marcação da interface (menus, painéis):** `src/html/index.template.html`.
 
