@@ -4,7 +4,7 @@
    desatualizados. "Praticar" leva à Zona de Treinamento, cria os alvos necessários e confirma cada passo pelo efeito real. */
 
 // 8X.1 Montagem da ficha
-const TUT_SHORTCUT={mira_telecinese:'Q',nara_telecinese:'Q',mira_escudo:'E',mira_barreira:'X',mira_voo:'G',mira_percepcao:'Z',mira_hex:'T',mira_darkhold:'V',mira_astral:'C'};
+const TUT_SHORTCUT={mira_telecinese:'Q',nara_telecinese:'Q',mira_escudo:'E',mira_barreira:'X',mira_voo:'G',mira_percepcao:'Z',mira_hex:'T',mira_darkhold:'V',mira_absoluto:'V',mira_astral:'C'};
 const TUT_COMO={
   toque:'Aperte o botão direito uma vez.',segurar:'Segure o botão direito (ou a tecla do atalho); soltar encerra.',
   carregamento:'Segure o botão direito para carregar e solte para usar: quanto mais tempo, maior a intensidade.',liberacao:'Segure e solte o botão direito: o efeito sai ao soltar.',
@@ -96,12 +96,14 @@ class Training14{
         {t:'Movimente o cursor para levar o carro.',ok:()=>x0&&Math.hypot(car.x-x0[0],car.y-x0[1])>40},
         {t:'Clique para arremessar ou solte Q para liberar.',ok:()=>!M.tk.grip.some(en=>en.e===car)});}
     else{
-      if(d.proibido)steps.push({t:'Ative a Manifestação Sombria: aperte V e espere o ritual.',ok:()=>!!(M.dk&&M.dk.active)});
+      if(d.proibido)steps.push({t:'Ative a Manifestação Sombria: aperte V, escolha 2 (Darkhold) e espere o ritual.',ok:()=>!!(M.dk&&M.dk.active)});
       if(id==='mira_purificar'){const npc=this.spawned.find(e=>e._train==='npc');if(npc&&npc.combat){npc.combat.status.add('amaldicoado',{dur:60,intensity:1,source:null});steps.push({t:'O civil está amaldiçoado (ícone ☍). Mire nele para purificá-lo.',ok:()=>true});}}
       if(id==='mira_impacto')steps.push({t:'Voe com G e suba com Espaço até passar de 20 de altitude.',ok:()=>!!(M.fly&&M.fly.active)&&g.player.z>20});
       if(id==='mira_vinculo'||id==='mira_expulsao')steps.push({t:'Crie um Hex: aperte T, ajuste com a rolagem e confirme com T ou clique.',ok:()=>!!(M.hexm&&M.hexm.hex)});
       if(!TUT_SHORTCUT[id]){const P=tutPlace(id,cid,g);steps.push({t:P?`Selecione: H → ${P.C.nome}${P.C.sets.length>1?` (página ${P.page+1})`:''} → tecla ${(P.slot+1)%10}.`:'Equipe a habilidade pelo Grimório (Tab).',ok:()=>M.selectedId()===id});}
-      if(id==='mira_hex'){steps.push({t:'Aperte T para começar a posicionar o Hex.',ok:()=>!!(M.hexm&&(M.hexm.placing||M.hexm.hex))},{t:'Ajuste o tamanho com a rolagem e confirme com clique ou T. Espere a concentração.',ok:()=>!!(M.hexm&&M.hexm.hex)});}
+      if(id==='mira_absoluto'){let was=false;steps.push({t:'Aperte V (o jogo pausa) e escolha 3 — Caos Absoluto. Espere a transformação.',ok:()=>{const A=M.abs;if(A&&A.active)was=true;return was;}},{t:'Aperte V e escolha 1 para voltar à forma normal.',ok:()=>was&&!(M.abs&&M.abs.active)&&!M.find('mira_abs_retorno')});}
+      else if(id==='mira_darkhold'){steps.push({t:'Aperte V (o jogo pausa) e escolha 2 — Darkhold. Espere o ritual.',ok:()=>!!(M.dk&&M.dk.active)});}
+      else if(id==='mira_hex'){steps.push({t:'Aperte T para começar a posicionar o Hex.',ok:()=>!!(M.hexm&&(M.hexm.placing||M.hexm.hex))},{t:'Ajuste o tamanho com a rolagem e confirme com clique ou T. Espere a concentração.',ok:()=>!!(M.hexm&&M.hexm.hex)});}
       else if(TRAIN_BLOCK.includes(id)){const t0={v:null};steps.push({t:`${TUT_SHORTCUT[id]?`Use com a tecla ${TUT_SHORTCUT[id]}. `:''}${d.ativacao==='passiva'?'Fique perto do agressor e deixe a Defesa selecionada: a proteção reage sozinha a um golpe forte.':R.como+' Fique de frente para o atirador e bloqueie um disparo.'}`,ok:()=>{if(t0.v==null)t0.v=g.combat.time;return this.blockT!=null&&this.blockT>=t0.v;}});}
       else steps.push({t:`${d.ativacao==='passiva'?'Fique perto do agressor: a defesa reage sozinha quando um golpe forte vai acertar.':TUT_SHORTCUT[id]?`Use com a tecla ${TUT_SHORTCUT[id]}. ${R.como}`:R.como} ${tgt&&d.ativacao!=='passiva'?'Use '+tgt+'.':''}`,ok:()=>this.cur.effect});
       if(d.ativacao==='passiva'){g.training.invulnerable=false;}}

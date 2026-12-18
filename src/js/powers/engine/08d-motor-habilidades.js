@@ -247,10 +247,11 @@ class AbilityManager{
   release(){for(const r of this.runs.slice()){if(!r.holding||r.byKey)continue;r.holding=false;if(r.phase==='carregamento')this.releaseCharge(r);else if(r.phase==='manutencao'||r.phase==='preparacao')this.finish(r,'voluntário');}
     if(this.pendingRelease){const D=this.def(this.pendingRelease);this.pendingRelease=null;this.start(D);}}
   releaseCharge(r){const D=r.def,cost=D.costAt?D.costAt(this,r):(this.scaled(D,r.charge).custo??D.custo??0);if(!this.pay(cost)){this.cancel(r,'energia insuficiente');this.fail(D,'energia insuficiente');return;}r.intensity=this.intensityOf(D,r.charge);this.execute(r);}
-  targetPoint(){const T=this.targeting,w=this.g.mouseWorld,o=this.o,R=T.def.alcance,d=Math.hypot(w.x-o.x,w.y-o.y),k=d>R?R/d:1;return{x:o.x+(w.x-o.x)*k,y:o.y+(w.y-o.y)*k};}
+  reach(def){return def.alcance||0;}
+  targetPoint(){const T=this.targeting,w=this.g.mouseWorld,o=this.o,R=this.reach(T.def),d=Math.hypot(w.x-o.x,w.y-o.y),k=d>R?R/d:1;return{x:o.x+(w.x-o.x)*k,y:o.y+(w.y-o.y)*k};}
   confirm(){const T=this.targeting;if(!T)return false;const D=T.def;
     if(T.mode==='area'){const p=this.targetPoint();if(this.start(D,{target:p}))this.targeting=null;return true;}
-    const w=this.g.mouseWorld,e=Targeting.pick(this.g,w.x,w.y,D.alvo);if(!e){this.fail(D,Targeting.why(this.g,w.x,w.y,D.alvo));return true;}if(Math.hypot(e.x-this.o.x,e.y-this.o.y)>D.alcance){this.fail(D,`alvo fora do alcance (máximo ${D.alcance})`);return true;}if(this.start(D,{target:e}))this.targeting=null;return true;}
+    const w=this.g.mouseWorld,e=Targeting.pick(this.g,w.x,w.y,D.alvo);if(!e){this.fail(D,Targeting.why(this.g,w.x,w.y,D.alvo));return true;}const RR=this.reach(D);if(Math.hypot(e.x-this.o.x,e.y-this.o.y)>RR){this.fail(D,`alvo fora do alcance (máximo ${Math.round(RR)})`);return true;}if(this.start(D,{target:e}))this.targeting=null;return true;}
   // Interrupções
   focusLost(reason){if(this.targeting){this.targeting=null;}this.pendingRelease=null;for(const r of this.runs.slice())if(r.def.cancelaEm.includes('foco')&&(r.holding||r.phase==='carregamento'||r.phase==='preparacao'))this.cancel(r,reason);
     for(const r of this.runs)r.holding=false;}
@@ -326,7 +327,7 @@ const AbilityFx={
   draw(c,g,v,cam,t){const cs=g.combat,M=g.abilities,lw=1/cam.zoom;
     for(const z of cs.zones){if(!inRect(expand(v,z.r),z.x,z.y))continue;if(z.custom){const f=ZONE_DRAW[z.custom];if(f)f(c,z,t,lw);continue;}const u=z.age/z.dur,a=(1-u)*(0.35+0.15*Math.sin(t*12));c.fillStyle=`rgba(${z.col},${a*0.35})`;ell(c,z.x,z.y,z.r,z.r*0.6);c.fill();c.strokeStyle=`rgba(${z.col},${a})`;c.lineWidth=lw*1.5;c.stroke();}
     if(M){const T=M.targeting;
-      if(T){const o=M.o,D=T.def;c.setLineDash([4*lw,4*lw]);c.strokeStyle='rgba(230,220,255,.35)';c.lineWidth=lw;ell(c,o.x,o.y,D.alcance,D.alcance*0.6);c.stroke();c.setLineDash([]);
+      if(T){const o=M.o,D=T.def,RR=M.reach(D);c.setLineDash([4*lw,4*lw]);c.strokeStyle='rgba(230,220,255,.35)';c.lineWidth=lw;ell(c,o.x,o.y,RR,RR*0.6);c.stroke();c.setLineDash([]);
         if(T.mode==='area'){const p=M.targetPoint(),R=M.areaOf(D)*M.power(),pulse=0.5+0.5*Math.sin(t*6);c.fillStyle=`rgba(230,220,255,${0.08+pulse*0.05})`;ell(c,p.x,p.y,R,R*0.6);c.fill();c.strokeStyle='rgba(240,232,255,.85)';c.lineWidth=lw*1.4;c.stroke();
           ell(c,p.x,p.y,R*0.55,R*0.33);c.strokeStyle='rgba(240,232,255,.35)';c.stroke();
           const Q=Targeting.query(g,{type:'circle',x:p.x,y:p.y,r:R},{exclude:[o],visible:true,origin:p,max:D.maxAlvos});for(const e of Q.actors.concat(Q.bodies)){c.strokeStyle=e.enemy?'rgba(255,120,110,.9)':'rgba(255,230,160,.9)';c.lineWidth=lw*1.2;ell(c,e.x,e.y,(e.radius||e.r||Math.max(e.hw||4,e.hd||4))+3,((e.radius||e.r||4)+3)*0.6);c.stroke();}

@@ -157,3 +157,20 @@ body:not(.ready) .hud,body:not(.ready) #hint{display:none!important}
 #loadScr .ld-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,rgba(var(--lc),.6),rgb(var(--lc)));box-shadow:0 0 12px rgba(var(--lc),.8);transition:width .15s}
 #loadScr .ld-row{display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink)}#loadScr .ld-pct{font-variant-numeric:tabular-nums}
 #loadScr .ld-tip{margin-top:18px;font-size:12px;color:rgba(225,220,235,.7);min-height:34px}
+/* Seletor de manifestações (V) — etapa 15A */
+#manifSel{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(8,2,6,.55),rgba(4,1,3,.82));font-family:"Segoe UI",system-ui,sans-serif;color:#f4e8ea}
+#manifSel.open{display:flex}
+#manifSel .mf-box{width:min(860px,94vw);padding:16px 18px 18px;border-radius:14px;background:rgba(18,6,11,.92);border:1px solid rgba(var(--mf),.45);box-shadow:0 0 40px rgba(var(--mf),.18)}
+#manifSel .mf-h{font-size:17px;font-weight:600;letter-spacing:.3px;margin-bottom:12px}
+#manifSel .mf-h span{display:block;font-size:12px;font-weight:400;opacity:.7;margin-top:2px}
+#manifSel .mf-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+#manifSel .mf-card{position:relative;padding:12px 12px 10px;border-radius:10px;cursor:pointer;background:linear-gradient(160deg,rgba(var(--c),.16),rgba(20,6,12,.9) 60%);border:1px solid rgba(var(--c),.35);transition:transform .12s,border-color .12s}
+#manifSel .mf-card:hover{transform:translateY(-2px);border-color:rgba(var(--c),.9)}
+#manifSel .mf-card.cur{border-color:rgba(var(--c),1);box-shadow:0 0 18px rgba(var(--c),.3) inset}
+#manifSel .mf-card.off{opacity:.5;cursor:not-allowed}
+#manifSel .mf-k{position:absolute;top:8px;right:10px;font:600 12px/18px monospace;width:20px;text-align:center;border-radius:5px;background:rgba(var(--c),.25)}
+#manifSel .mf-n{font-size:15px;font-weight:600;color:rgb(var(--c))}
+#manifSel .mf-s{font-size:12px;opacity:.75;margin-bottom:6px}
+#manifSel ul{margin:0;padding-left:16px;font-size:12px;line-height:1.4;opacity:.92}
+#manifSel li{margin-bottom:3px}
+#manifSel .mf-st{margin-top:8px;font-size:12px;font-weight:600;color:rgb(var(--c))}
