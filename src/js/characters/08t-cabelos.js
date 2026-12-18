@@ -1,7 +1,7 @@
 /* ---------- 8T. CABELOS ANCORADOS EM 3D (ETAPA 14.1A) ----------
    Substitui, para Mira, Mira Darkhold e Nara (e futuras manifestações com orient16), a cadeia de pontos desenhada na tela por mechas
    simuladas no espaço da pose: cada mecha nasce num ponto do couro cabeludo, cai com gravidade, colide com a cabeça e com o tronco, não
-   passa na frente do rosto e é desenhada atrás ou na frente do corpo conforme a sua profundidade real. A tabela HAIR16 dá a cada uma das
+   passa na frente do rosto e é desenhada atrás ou na frente do corpo conforme a sua profundidade real. A tabela HAIR16 (ou a tabela própria da forma, 'hair16'/'hairStates', como no Caos Absoluto) dá a cada uma das
    16 vistas o seu caimento, volume e abertura. Os estados (repouso, caminhada, corrida, levitação, voo lento/rápido, subida, descida,
    conjuração e transformação) mudam a forma de repouso das mechas; a física limita distância, rotação e elasticidade. NPCs não mudam. */
 
@@ -48,7 +48,7 @@ class HairRig{
   update(ch,dt,pose){this.t+=dt;const F=this.frame(ch,pose),H=ch.look.hair,ya=Math.atan2(F.f.y,F.f.x);if(this.ry==null)this.ry=ya;this.ry+=clamp(angDiff(this.ry,ya),-6*dt,6*dt);
     const Fr={H:F.H,r:F.r,f:{x:Math.cos(this.ry),y:Math.sin(this.ry)}};Fr.R={x:-Fr.f.y,y:Fr.f.x};
     // estado e vista (transições suaves dos parâmetros)
-    this.state=hairState(ch);const Pt=HAIR_STATE_P[this.state],Vt=HAIR16[orientIndex(ch.dir16?ch.dir16.disp.headYaw:ch.headYaw)],kp=1-Math.exp(-6*dt);
+    this.state=hairState(ch);const FD=ch.def.forms&&ch.def.forms[ch.form],Pt=((FD&&FD.hairStates)||HAIR_STATE_P)[this.state]||HAIR_STATE_P[this.state],Vt=((FD&&FD.hair16)||HAIR16)[orientIndex(ch.dir16?ch.dir16.disp.headYaw:ch.headYaw)],kp=1-Math.exp(-6*dt);
     for(const key in Pt)this.P[key]+=(Pt[key]-this.P[key])*kp;for(const key of['drape','volume','spread','back'])this.view[key]+=(Vt[key]-this.view[key])*kp;this.view.k=Vt.k;
     if(ch.anim&&ch.anim.layers.upper&&this.state!=='conjuracao')this.P.drape+=(0-this.P.drape)*kp; // braços em ação: mechas vão para as costas
     // movimento: o cabelo fica para trás da velocidade (limitado), e reage à subida e à descida

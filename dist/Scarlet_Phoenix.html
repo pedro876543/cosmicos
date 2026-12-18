@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Scarlet Witch & Phoenix — V0.15.5A | Mystic Atmosphere</title>
+<title>Scarlet Witch & Phoenix — V0.15A | Absolute Chaos</title>
 <meta name="claude:search" content="Protótipo jogável de um RPG de ação top-down 2.5D feito em Canvas, com tela inicial animada e seleção entre duas heroínas originais: uma tecelã de runas carmesim e uma telepata de energia rosa e violeta, cada uma com visual, animações, efeitos, interface e círculo de habilidades próprios. O jogador explora uma cidade moderna com centro comercial, bairro residencial, praça, parque com lago, área industrial, região abandonada, ruínas místicas e uma área de testes física; dá para pegar, carregar, empurrar e quebrar objetos, abrir portões e conversar com moradores que têm rotinas e reagem ao que acontece, guiando um personagem provisório com teclado e mouse. Tem um motor de habilidades experimentais (projétil, esfera carregada, barreira, feixe contínuo, onda de repulsão e recuperação) com barra de dez espaços, círculo rúnico de seleção e catálogo, combate básico de teste (golpes em sequência, defesa e esquiva), inimigos provisórios corpo a corpo, de longa distância e resistentes numa zona de treinamento, estados como atordoado e derrubado, efeitos sonoros procedurais, tela de derrota com reaparecimento, minimapa, barras de vida e energia, inspeção de objetos, menu de pausa com modo de treinamento e painel de desempenho.">
 <style>
 :root{--panel:rgba(17,15,24,.8);--line:rgba(255,255,255,.09);--ink:#efedf5;--muted:#a39fb3;--acc:#ff5a76;--en1:#7b47e0;--en2:#e9a84a;--acc2:#ffd27a}
@@ -165,6 +165,24 @@ body:not(.ready) .hud,body:not(.ready) #hint{display:none!important}
 #loadScr .ld-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,rgba(var(--lc),.6),rgb(var(--lc)));box-shadow:0 0 12px rgba(var(--lc),.8);transition:width .15s}
 #loadScr .ld-row{display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink)}#loadScr .ld-pct{font-variant-numeric:tabular-nums}
 #loadScr .ld-tip{margin-top:18px;font-size:12px;color:rgba(225,220,235,.7);min-height:34px}
+/* Seletor de manifestações (V) — etapa 15A */
+#manifSel{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(8,2,6,.55),rgba(4,1,3,.82));font-family:"Segoe UI",system-ui,sans-serif;color:#f4e8ea}
+#manifSel.open{display:flex}
+#manifSel .mf-box{width:min(860px,94vw);padding:16px 18px 18px;border-radius:14px;background:rgba(18,6,11,.92);border:1px solid rgba(var(--mf),.45);box-shadow:0 0 40px rgba(var(--mf),.18)}
+#manifSel .mf-h{font-size:17px;font-weight:600;letter-spacing:.3px;margin-bottom:12px}
+#manifSel .mf-h span{display:block;font-size:12px;font-weight:400;opacity:.7;margin-top:2px}
+#manifSel .mf-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+#manifSel .mf-card{position:relative;padding:12px 12px 10px;border-radius:10px;cursor:pointer;background:linear-gradient(160deg,rgba(var(--c),.16),rgba(20,6,12,.9) 60%);border:1px solid rgba(var(--c),.35);transition:transform .12s,border-color .12s}
+#manifSel .mf-card:hover{transform:translateY(-2px);border-color:rgba(var(--c),.9)}
+#manifSel .mf-card.cur{border-color:rgba(var(--c),1);box-shadow:0 0 18px rgba(var(--c),.3) inset}
+#manifSel .mf-card.off{opacity:.5;cursor:not-allowed}
+#manifSel .mf-k{position:absolute;top:8px;right:10px;font:600 12px/18px monospace;width:20px;text-align:center;border-radius:5px;background:rgba(var(--c),.25)}
+#manifSel .mf-n{font-size:15px;font-weight:600;color:rgb(var(--c))}
+#manifSel .mf-s{font-size:12px;opacity:.75;margin-bottom:6px}
+#manifSel ul{margin:0;padding-left:16px;font-size:12px;line-height:1.4;opacity:.92}
+#manifSel li{margin-bottom:3px}
+#manifSel .mf-st{margin-top:8px;font-size:12px;font-weight:600;color:rgb(var(--c))}
+
 </style>
 </head>
 <body>
@@ -207,7 +225,7 @@ body:not(.ready) .hud,body:not(.ready) #hint{display:none!important}
     <span class="sub" id="loadTxt" style="display:none"></span>
   </div>
   <div class="panel2" id="setPanel"><b>Configurações</b>
-    <div class="row"><label class="tog"><input type="checkbox" id="optSound" checked> Som</label><label class="tog">Volume <input type="range" id="optVol" min="0" max="100" value="30"></label><label class="tog"><input type="checkbox" id="optFps"> Contador de FPS</label></div>
+    <div class="row"><label class="tog"><input type="checkbox" id="optSound" checked> Som</label><label class="tog">Volume <input type="range" id="optVol" min="0" max="100" value="30"></label><label class="tog"><input type="checkbox" id="optFps"> Contador de FPS</label><label class="tog"><input type="checkbox" id="optAnimLongas" checked> Animações longas de transformação</label></div>
     <select id="optUi" style="display:none"><option value="ambos">-</option></select>
     <b style="display:block;margin-top:12px">Controles</b><div class="controls" id="ctlStart" style="margin-top:8px;max-height:34vh;overflow:auto"></div>
   </div>
@@ -238,6 +256,7 @@ body:not(.ready) .hud,body:not(.ready) #hint{display:none!important}
     <label class="tog"><input type="checkbox" id="chkPerf"> Desempenho (F2)</label>
     <label class="tog"><input type="checkbox" id="chkNpc"> Diagnóstico de NPCs</label>
     <label class="tog"><input type="checkbox" id="chkSound" checked> Som</label>
+    <label class="tog"><input type="checkbox" id="chkAnimLongas" checked> Animações longas de transformação</label>
     <label class="tog"><input type="checkbox" id="chkTrain"> Modo de treinamento</label>
     <label class="tog">Interface: <select id="uiMode" style="font:inherit;background:#221d2c;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:3px 6px"><option value="ambos">Barra e círculo</option><option value="linear">Barra linear</option><option value="circular">Círculo rúnico</option></select></label>
   </div>
@@ -287,7 +306,7 @@ body:not(.ready) .hud,body:not(.ready) #hint{display:none!important}
    ===================================================================== */
 
 /* ---------- 0. VERSÃO E CONFIGURAÇÃO ---------- */
-const VERSION = { id:'0.15.5a', label:'V0.15.5A', stage:'Mystic Atmosphere' };
+const VERSION = { id:'0.15a', label:'V0.15A', stage:'Absolute Chaos' };
 const CONFIG = {
   world:  { width:2400, height:2200, seed:1306, edge:8 },
   sim:    { step:1/120, maxSteps:12 },
@@ -3539,10 +3558,11 @@ class AbilityManager{
   release(){for(const r of this.runs.slice()){if(!r.holding||r.byKey)continue;r.holding=false;if(r.phase==='carregamento')this.releaseCharge(r);else if(r.phase==='manutencao'||r.phase==='preparacao')this.finish(r,'voluntário');}
     if(this.pendingRelease){const D=this.def(this.pendingRelease);this.pendingRelease=null;this.start(D);}}
   releaseCharge(r){const D=r.def,cost=D.costAt?D.costAt(this,r):(this.scaled(D,r.charge).custo??D.custo??0);if(!this.pay(cost)){this.cancel(r,'energia insuficiente');this.fail(D,'energia insuficiente');return;}r.intensity=this.intensityOf(D,r.charge);this.execute(r);}
-  targetPoint(){const T=this.targeting,w=this.g.mouseWorld,o=this.o,R=T.def.alcance,d=Math.hypot(w.x-o.x,w.y-o.y),k=d>R?R/d:1;return{x:o.x+(w.x-o.x)*k,y:o.y+(w.y-o.y)*k};}
+  reach(def){return def.alcance||0;}
+  targetPoint(){const T=this.targeting,w=this.g.mouseWorld,o=this.o,R=this.reach(T.def),d=Math.hypot(w.x-o.x,w.y-o.y),k=d>R?R/d:1;return{x:o.x+(w.x-o.x)*k,y:o.y+(w.y-o.y)*k};}
   confirm(){const T=this.targeting;if(!T)return false;const D=T.def;
     if(T.mode==='area'){const p=this.targetPoint();if(this.start(D,{target:p}))this.targeting=null;return true;}
-    const w=this.g.mouseWorld,e=Targeting.pick(this.g,w.x,w.y,D.alvo);if(!e){this.fail(D,Targeting.why(this.g,w.x,w.y,D.alvo));return true;}if(Math.hypot(e.x-this.o.x,e.y-this.o.y)>D.alcance){this.fail(D,`alvo fora do alcance (máximo ${D.alcance})`);return true;}if(this.start(D,{target:e}))this.targeting=null;return true;}
+    const w=this.g.mouseWorld,e=Targeting.pick(this.g,w.x,w.y,D.alvo);if(!e){this.fail(D,Targeting.why(this.g,w.x,w.y,D.alvo));return true;}const RR=this.reach(D);if(Math.hypot(e.x-this.o.x,e.y-this.o.y)>RR){this.fail(D,`alvo fora do alcance (máximo ${Math.round(RR)})`);return true;}if(this.start(D,{target:e}))this.targeting=null;return true;}
   // Interrupções
   focusLost(reason){if(this.targeting){this.targeting=null;}this.pendingRelease=null;for(const r of this.runs.slice())if(r.def.cancelaEm.includes('foco')&&(r.holding||r.phase==='carregamento'||r.phase==='preparacao'))this.cancel(r,reason);
     for(const r of this.runs)r.holding=false;}
@@ -3618,7 +3638,7 @@ const AbilityFx={
   draw(c,g,v,cam,t){const cs=g.combat,M=g.abilities,lw=1/cam.zoom;
     for(const z of cs.zones){if(!inRect(expand(v,z.r),z.x,z.y))continue;if(z.custom){const f=ZONE_DRAW[z.custom];if(f)f(c,z,t,lw);continue;}const u=z.age/z.dur,a=(1-u)*(0.35+0.15*Math.sin(t*12));c.fillStyle=`rgba(${z.col},${a*0.35})`;ell(c,z.x,z.y,z.r,z.r*0.6);c.fill();c.strokeStyle=`rgba(${z.col},${a})`;c.lineWidth=lw*1.5;c.stroke();}
     if(M){const T=M.targeting;
-      if(T){const o=M.o,D=T.def;c.setLineDash([4*lw,4*lw]);c.strokeStyle='rgba(230,220,255,.35)';c.lineWidth=lw;ell(c,o.x,o.y,D.alcance,D.alcance*0.6);c.stroke();c.setLineDash([]);
+      if(T){const o=M.o,D=T.def,RR=M.reach(D);c.setLineDash([4*lw,4*lw]);c.strokeStyle='rgba(230,220,255,.35)';c.lineWidth=lw;ell(c,o.x,o.y,RR,RR*0.6);c.stroke();c.setLineDash([]);
         if(T.mode==='area'){const p=M.targetPoint(),R=M.areaOf(D)*M.power(),pulse=0.5+0.5*Math.sin(t*6);c.fillStyle=`rgba(230,220,255,${0.08+pulse*0.05})`;ell(c,p.x,p.y,R,R*0.6);c.fill();c.strokeStyle='rgba(240,232,255,.85)';c.lineWidth=lw*1.4;c.stroke();
           ell(c,p.x,p.y,R*0.55,R*0.33);c.strokeStyle='rgba(240,232,255,.35)';c.stroke();
           const Q=Targeting.query(g,{type:'circle',x:p.x,y:p.y,r:R},{exclude:[o],visible:true,origin:p,max:D.maxAlvos});for(const e of Q.actors.concat(Q.bodies)){c.strokeStyle=e.enemy?'rgba(255,120,110,.9)':'rgba(255,230,160,.9)';c.lineWidth=lw*1.2;ell(c,e.x,e.y,(e.radius||e.r||Math.max(e.hw||4,e.hd||4))+3,((e.radius||e.r||4)+3)*0.6);c.stroke();}
@@ -7664,6 +7684,296 @@ drawTK=function(c,g,t,lw){const M=g.abilities,T=M&&M.tk,o=M&&M.o,cs=g.combat,TR=
     const p=g.player;for(const b of g.physics.bodies){if(Math.abs(b.x-p.x)>300||Math.abs(b.y-p.y)>220)continue;arr(b.x,b.y-b.z,b.vx,b.vy,'rgba(120,220,255,.9)');}
     for(const a of cs.allActors()){if(Math.abs(a.x-p.x)>300||Math.abs(a.y-p.y)>220||!a.kv)continue;arr(a.x,a.y-(a.z||0)-10,a.kv.x+(a.vx||0),a.kv.y+(a.vy||0),'rgba(255,200,120,.9)');}c.restore();}};
 
+/* ---------- 8RB. CAOS ABSOLUTO — TERCEIRA MANIFESTAÇÃO DA MIRA (ETAPA 15A) ----------
+   Adaptação original do jogo: um estado extraordinário de domínio da Magia do Caos. Não é uma transformação canônica única; reúne
+   ideias de vários momentos de amplificação da personagem (House of M, Children's Crusade, WandaVision, Multiverso da Loucura) sem
+   depender do Darkhold. Inclui: modelo próprio (regalia escarlate com filigrana dourada, capa longa em duas camadas, coroa do caos,
+   olhos luminosos), cabelo com tabela própria de 16 vistas e estados, aura com estrelas, fragmentos da realidade e runas em órbita,
+   transformação em 9 momentos, retorno à forma normal, seletor de manifestações (V) e amplificação dos poderes por modificadores.
+   As habilidades extraordinárias (01–30) chegam nas etapas 15B–15D. */
+
+// 8RB.1 Registro da manifestação e forma visual
+MANIFESTATIONS.mira.absoluto={nome:'Caos Absoluto',impl:true,
+  camadas:{corpo:'base',roupa:'regalia do caos: corpete escarlate com filigrana dourada, capa longa em duas camadas, saia em painéis assimétricos, costuras rúnicas luminosas',
+    cabelo:'flow carregado de energia, flutuante',acessorios:'coroa do caos (espira central, chifres laterais, fragmentos flutuantes, halo rúnico)',olhos:'luminosos dourados',
+    aura:'escarlate intensa com estrelas, fragmentos da realidade e runas em órbita',energia:'caos absoluto (escarlate, branco e dourado)'},
+  nota:'Adaptação original do jogo (não é uma transformação canônica). Ativação pelo seletor de manifestações (V).'};
+// Cabelo: 16 vistas próprias (mais volume, menos caimento sobre os ombros, a massa se abre para trás) e estados com flutuação
+const HAIR16_ABS=ORIENT16.map(v=>{const sy=Math.sin(v.yaw),sx=Math.cos(v.yaw),fr=Math.max(0,sy),bk=Math.max(0,-sy),sd=Math.abs(sx);
+  return{k:v.k,nome:v.nome,view:v.view,drape:+(0.3*fr*fr+0.05*sd*fr).toFixed(3),volume:+(1.04+0.1*bk+0.1*sd).toFixed(3),spread:+(0.95+0.2*fr+0.1*bk).toFixed(3),back:+(0.45+0.42*sd+0.3*bk).toFixed(3)};});
+const HAIR_STATE_ABS={
+  repouso:{lift:0.42,drop:0.8,wind:0.012,sway:0.55,drape:0.5,stiff:0.85},caminhada:{lift:0.36,drop:0.82,wind:0.016,sway:0.45,drape:0.45,stiff:0.85},
+  corrida:{lift:0.25,drop:0.8,wind:0.018,sway:0.25,drape:0.3,stiff:0.85},levitacao:{lift:0.7,drop:0.6,wind:0.014,sway:0.65,drape:0.2,stiff:0.75},
+  vooLento:{lift:0.45,drop:0.7,wind:0.022,sway:0.35,drape:0.15,stiff:0.8},vooRapido:{lift:0.2,drop:0.5,wind:0.03,sway:0.15,drape:0.05,stiff:0.88},
+  subida:{lift:0.2,drop:0.95,wind:0.016,sway:0.2,drape:0.2,stiff:0.85},descida:{lift:0.8,drop:0.5,wind:0.016,sway:0.3,drape:0.1,stiff:0.8},
+  conjuracao:{lift:0.85,drop:0.7,wind:0.014,sway:0.7,drape:0,stiff:0.72},transformacao:{lift:1.2,drop:0.5,wind:0.01,sway:0.95,drape:0,stiff:0.65},
+};
+{const B=CHARACTER_DEFS.mira.look;
+ CHARACTER_DEFS.mira.formas.absoluto={
+  look:{eyes:'#ffe2a0',brows:'#4a1410',lips:'#a01a32',
+    hair:Object.assign({},B.hair,{color:'#6e1c1a',light:'#c8503e',dark:'#3a0c0c',len:18,strands:10,wave:1.8,width:1.12,float:0.8}),
+    outfit:{style:'chaosregalia',bodice:'#7e0c22',bodiceDark:'#480614',bodiceLight:'#b81c38',inset:'#14070b',gold:'#e8b858',goldDark:'#8e6424',glow:'255,214,150',
+      cape:'#8a0c22',capeDark:'#4a0614',lining:'#2a0a12',skirt:'#900e26',skirtDark:'#56081a',top:'#14070b',armUpper:'#7e0c22',armLower:'#5c0818',glove:'#16070b',gloveFingers:true,
+      pants:'#16070b',pantsDark:'#0c0306',pantsLight:'#2c1018',boots:'#5c0a1a',bootsLight:'#b02234',belt:'#e8b858',buckle:'#fff2c8',shoes:'#2c0810',soles:'#0a0204',trim:'#e8b858',rune:'255,214,150'},
+    accessory:'chaosCrown',accColor:'#e8b858'},
+  posture:{stance:2.3,armOut:1.7,shoulderRaise:-0.55,idleSway:0.45,lean:-0.15},
+  motion:{strideWalk:5.0,armSwingWalk:1.4,armSwingRun:3.2,bob:0.45,liftWalk:1.4},
+  hair16:HAIR16_ABS,hairStates:HAIR_STATE_ABS};}
+
+// 8RB.2 Roupa: regalia do caos (corpete, gola dourada, ombreiras curvas, saia em painéis assimétricos, capa longa com três pontas)
+Object.assign(OutfitStyles,{
+  chaosregalia:{
+    // capa: atrás do corpo de frente; por cima vista de costas. Acompanha a direção do corpo e a velocidade.
+    hood(c,o){const O=o.O,{S,C,cf,Hp,a,t}=o,hy=(Hp[0].y+Hp[1].y)/2,vx=a?a.vx:0,vy=a?a.vy:0,sp=Math.min(1,Math.hypot(vx,vy)/220),bx=-cf.x*5-vx*0.03,lift=sp*7,top=Math.min(S[0].y,S[1].y);
+      const L=22-lift*0.6,bot=hy+L-lift,w0=Math.abs(S[1].x-S[0].x)/2+1.4,cx=(S[0].x+S[1].x)/2,sw=k=>Math.sin(t*2.2+k*1.7)*1.1*(0.5+sp);
+      const edge=s=>[cx+s*w0,top+0.8,cx+s*(w0+2)+bx*0.5+sw(s),hy+3,cx+s*(w0+2.8)+bx+sw(s+2),bot-2];
+      const path=()=>{const l=edge(-1),r=edge(1);c.beginPath();c.moveTo(l[0],l[1]);c.quadraticCurveTo(l[2],l[3],l[4],l[5]);
+        // três pontas na barra
+        const xs=[l[4],cx-w0*0.55+bx+sw(4),cx+bx*1.1+sw(5),cx+w0*0.55+bx+sw(6),r[4]],ys=[l[5],bot+1.5,bot+4.5,bot+1.5,r[5]];
+        for(let k=1;k<5;k++){const mx=(xs[k-1]+xs[k])/2,my=(ys[k-1]+ys[k])/2-(k%2?3.2:-0.5);c.quadraticCurveTo(mx,my+(k%2?0:2.5),xs[k],ys[k]);}
+        c.quadraticCurveTo(r[2],r[3],r[0],r[1]);c.closePath();};
+      path();c.fillStyle=o.back>0.2?O.cape:O.capeDark;c.fill();
+      if(o.front>0.2){c.save();path();c.clip();c.fillStyle=O.lining;c.globalAlpha=0.45;c.fillRect(cx-w0*0.8,top,w0*1.6,bot-top+6);c.restore();}
+      c.save();path();c.clip();c.strokeStyle='rgba(20,0,6,.35)';c.lineWidth=0.7;for(const f of[-0.5,0,0.5]){c.beginPath();c.moveTo(cx+f*w0*0.8,top+3);c.quadraticCurveTo(cx+f*w0+bx*0.4+sw(f*3),hy+4,cx+f*w0*1.3+bx+sw(f*3+1),bot+2);c.stroke();}c.restore();
+      path();c.strokeStyle=O.gold;c.lineWidth=0.55;c.stroke();
+      if(o.back>0.3){const ey=top+7,er=2.6;c.strokeStyle=O.gold;c.lineWidth=0.45;c.beginPath();c.arc(cx+bx*0.15,ey,er,0,TAU);c.stroke();
+        c.save();c.globalCompositeOperation='lighter';const gp=0.55+0.35*Math.sin(t*2.6);c.fillStyle=`rgba(${O.glow},${gp})`;c.beginPath();for(let k=0;k<8;k++){const an=k*Math.PI/4-Math.PI/2,rr=k%2?0.7:2.2;k?c.lineTo(cx+bx*0.15+Math.cos(an)*rr,ey+Math.sin(an)*rr):c.moveTo(cx+bx*0.15+Math.cos(an)*rr,ey+Math.sin(an)*rr);}c.closePath();c.fill();
+        c.strokeStyle=`rgba(${O.glow},${gp*0.7})`;c.lineWidth=0.35;for(const f of[-0.45,0.45]){c.beginPath();c.moveTo(cx+f*w0,ey+er+1.5);c.quadraticCurveTo(cx+f*w0*1.05+bx*0.4,hy+4,cx+f*w0*1.15+bx*0.8,bot-5);c.stroke();}c.restore();}
+      // runas luminosas ao longo da barra
+      c.save();c.globalCompositeOperation='lighter';const gl=0.45+0.3*Math.sin(t*3.1);c.fillStyle=`rgba(${O.glow},${gl})`;
+      for(let k=0;k<7;k++){const u=(k+0.5)/7,x=lerp(cx-w0-3,cx+w0+3,u)+bx*0.9+sw(k),y=bot-3.2+Math.sin(u*Math.PI)*2.2;c.fillRect(x-0.35,y-0.35,0.7,0.7);}c.restore();},
+    torso(c,o){const O=o.O,{Hp,S,C,cf,front,back,a,t}=o,hy=(Hp[0].y+Hp[1].y)/2,L=19,hm=o.hemX,sp=a?Math.min(1,Math.hypot(a.vx,a.vy)/200):0,flx=a?-a.vx*0.022:0,fly=sp*2.2;
+      // saia em painéis: curvos (não rasgados), assimétricos, abertos na frente sobre as pernas escuras
+      const pan=(x0,x1,o0,o1,col,len,glow)=>{c.fillStyle=col;c.beginPath();c.moveTo(x0,hy-1);c.lineTo(x1,hy-1);
+        const ex1=x1+o1+hm*1.4+flx,ex0=x0+o0+hm*1.4+flx,ey=hy+len-fly+Math.sin(t*2.4+x1)*0.5;c.lineTo(ex1,ey);c.quadraticCurveTo((ex0+ex1)/2,ey+2.4,ex0,ey-1.2);c.closePath();c.fill();
+        c.strokeStyle=O.gold;c.lineWidth=0.5;c.beginPath();c.moveTo(ex1,ey-0.5);c.quadraticCurveTo((ex0+ex1)/2,ey+1.6,ex0,ey-1.7);c.stroke();
+        if(glow){c.save();c.globalCompositeOperation='lighter';c.strokeStyle=`rgba(${O.glow},${0.35+0.25*Math.sin(t*3+x0)})`;c.lineWidth=0.35;c.beginPath();c.moveTo(lerp(x0,ex0,0.15),hy+2);c.lineTo(lerp(x0,ex0,0.85),ey-3);c.stroke();c.restore();}};
+      const xl=Hp[0].x-2,xr=Hp[1].x+2,mid=(Hp[0].x+Hp[1].x)/2+cf.x*1.4;
+      if(back>0.3)pan(xl-0.4,xr+0.4,-3.8,3.8,O.skirtDark,L+3,false);
+      if(front>0.25){pan(xl,mid-1.6,-4.2,-1.4,O.skirt,L-1,true);pan(mid+1.6,xr,1.4,4.2,O.skirt,L+1.5,true);
+        c.fillStyle=O.skirtDark;c.beginPath();c.moveTo(xl+0.6,hy);c.lineTo(xl-2.6+hm+flx,hy+L*0.55);c.lineTo(xl+1.2,hy+L*0.35);c.closePath();c.fill();}
+      else pan(xl,xr,-3.8,3.8,back>0.2?O.skirt:O.skirtDark,L,true);
+      const T=torsoBase(c,o,O.bodice);
+      // costuras rúnicas luminosas dos ombros à cintura
+      c.save();c.globalCompositeOperation='lighter';const gl=0.4+0.3*Math.sin(t*2.8);c.strokeStyle=`rgba(${O.glow},${gl})`;c.lineWidth=0.4;
+      for(const k of[0,1]){c.beginPath();c.moveTo(S[k].x+(k?-1.2:1.2),S[k].y+1.2);c.quadraticCurveTo(lerp(S[k].x,T.fx,0.5),lerp(T.top,T.bot,0.5),T.fx+(k?0.8:-0.8),T.bot-0.4);c.stroke();}c.restore();
+      if(front>0.15){const w=0.9+front*1.2;
+        // inserto escuro em V com filigrana dourada
+        c.fillStyle=O.inset;c.beginPath();c.moveTo(T.fx-w-1.3,T.top+0.3);c.lineTo(T.fx+w+1.3,T.top+0.3);c.lineTo(T.fx,T.bot-0.6);c.closePath();c.fill();
+        c.strokeStyle=O.gold;c.lineWidth=0.45;c.beginPath();c.moveTo(T.fx-w-1.5,T.top+0.1);c.lineTo(T.fx,T.bot-0.3);c.lineTo(T.fx+w+1.5,T.top+0.1);c.stroke();
+        c.lineWidth=0.3;for(const s of[-1,1]){c.beginPath();c.moveTo(T.fx+s*(w+0.6),T.top+2.2);c.quadraticCurveTo(T.fx+s*(w+2.4),T.top+4.2,T.fx+s*(w+0.9),T.top+6.4);c.quadraticCurveTo(T.fx+s*(w-0.4),T.top+7.6,T.fx+s*1.1,T.bot-1.6);c.stroke();}
+        // emblema no peito: estrela de quatro pontas dentro de um anel
+        const ey=T.top+4.8,pu=0.6+0.4*Math.sin(t*3.3);c.strokeStyle=O.gold;c.lineWidth=0.35;c.beginPath();c.arc(T.fx,ey,1.6,0,TAU);c.stroke();
+        c.save();c.globalCompositeOperation='lighter';c.fillStyle=`rgba(${O.glow},${0.55+0.4*pu})`;c.beginPath();for(let k=0;k<8;k++){const an=k*Math.PI/4-Math.PI/2,rr=k%2?0.45:1.5;k?c.lineTo(T.fx+Math.cos(an)*rr,ey+Math.sin(an)*rr):c.moveTo(T.fx+Math.cos(an)*rr,ey+Math.sin(an)*rr);}c.closePath();c.fill();
+        c.globalAlpha=0.5*pu;c.drawImage(glowSprite(O.glow),T.fx-3.5,ey-3.5,7,7);c.restore();}
+      if(back>0.3){c.strokeStyle=O.gold;c.lineWidth=0.4;c.globalAlpha=0.8;c.beginPath();c.arc(C.x,T.top+5,1.9,0,TAU);c.stroke();c.beginPath();for(let k=0;k<4;k++){const an=k*Math.PI/2+t*0.3;c.moveTo(C.x,T.top+5);c.lineTo(C.x+Math.cos(an)*2.6,T.top+5+Math.sin(an)*2.6);}c.stroke();c.globalAlpha=1;}
+      // cinto dourado largo com joia
+      beltLine(c,o,O.gold,1.9);if(front>0.25){c.fillStyle=O.goldDark;c.beginPath();c.arc(T.fx,T.bot+2.2,1.15,0,TAU);c.fill();c.fillStyle=O.buckle;c.beginPath();c.arc(T.fx,T.bot+2.2,0.65,0,TAU);c.fill();}
+      // gola dourada alta (à frente do pescoço quando de frente)
+      const top=Math.min(S[0].y,S[1].y),nx=C.x+cf.x*1.2;c.strokeStyle=O.gold;c.lineWidth=0.75;c.beginPath();c.moveTo(S[0].x+1.4,top+0.3);c.quadraticCurveTo(nx,top+(front>0.2?2.4:-1.2),S[1].x-1.4,top+0.3);c.stroke();
+      if(back>0.2){c.fillStyle=O.bodiceDark;c.beginPath();c.moveTo(nx-3,top+0.4);c.lineTo(nx-2.2,top-3.6);c.lineTo(nx,top-2.6);c.lineTo(nx+2.2,top-3.6);c.lineTo(nx+3,top+0.4);c.closePath();c.fill();c.strokeStyle=O.gold;c.lineWidth=0.35;c.stroke();}
+      // ombreiras curvas com borda dourada e uma pequena chama dourada
+      for(let k=0;k<2;k++){const s=S[k],dx=s.x-C.x,sg=dx>=0?1:-1;c.fillStyle=O.bodiceLight;c.beginPath();c.ellipse(s.x+sg*0.9,s.y-0.2,2.7,1.7,sg*0.35,0,TAU);c.fill();
+        c.strokeStyle=O.gold;c.lineWidth=0.4;c.stroke();c.fillStyle=O.gold;c.beginPath();c.moveTo(s.x+sg*1.6,s.y-1.2);c.quadraticCurveTo(s.x+sg*3.4,s.y-3.2,s.x+sg*2.8,s.y-4.4);c.quadraticCurveTo(s.x+sg*2.4,s.y-2.6,s.x+sg*0.6,s.y-1.3);c.closePath();c.fill();}}},
+});
+
+// 8RB.3 Coroa do caos: aro dourado, espira central alta, dois chifres laterais curvos, pontas menores e fragmentos flutuando
+Object.assign(Accessories,{
+  chaosCrown(c,o){const{h,hd,r}=o,t=performance.now()/1000,yaw=Math.atan2(hd.y,hd.x),cy=h.y-r*0.6,sp=[];
+    const H={0:9.2,1:4.2,2:7.4,3:2.8,4:2};
+    for(let k=-4;k<=4;k++){const az=yaw+k*0.36,dy=Math.sin(az);sp.push({k,x:h.x+Math.cos(az)*r*0.94,y:cy+dy*r*0.3,d:dy,hg:H[Math.abs(k)]});}
+    for(let k=0;k<5;k++){const az=yaw+Math.PI+(k-2)*0.42,dy=Math.sin(az);sp.push({k:9,x:h.x+Math.cos(az)*r*0.94,y:cy+dy*r*0.3,d:dy,hg:1.6});}
+    sp.sort((p,q)=>p.d-q.d);
+    for(const s of sp){const fr=s.d>-0.15,ak=Math.abs(s.k),side=Math.sign(s.k)||0;
+      if(ak===2){ // chifres laterais: curvam para fora e para trás
+        const ox=side*2.6,c1x=s.x+side*0.6,tipx=s.x+ox+side*0.8,tipy=s.y-s.hg;c.fillStyle=fr?'#a8122c':'#5a0a18';c.beginPath();c.moveTo(s.x-0.9,s.y);c.quadraticCurveTo(c1x-side*0.4,s.y-s.hg*0.6,tipx,tipy);c.quadraticCurveTo(c1x+side*1.2,s.y-s.hg*0.45,s.x+0.9,s.y);c.closePath();c.fill();
+        c.strokeStyle=fr?'#f0c46a':'#7a5420';c.lineWidth=0.35;c.stroke();continue;}
+      const w=s.k===0?1.15:s.k===9?0.6:0.8,col=s.k===0?(fr?'#c01830':'#600a1a'):(fr?'#e2b050':'#7a5420');c.fillStyle=col;c.beginPath();c.moveTo(s.x-w,s.y);c.lineTo(s.x,s.y-s.hg);c.lineTo(s.x+w,s.y);c.closePath();c.fill();
+      if(s.k===0){c.strokeStyle=fr?'#f0c46a':'#7a5420';c.lineWidth=0.4;c.stroke();if(fr){c.fillStyle='#fff0c8';c.beginPath();c.moveTo(s.x,s.y-s.hg*0.62);c.lineTo(s.x+0.55,s.y-s.hg*0.45);c.lineTo(s.x,s.y-s.hg*0.28);c.lineTo(s.x-0.55,s.y-s.hg*0.45);c.closePath();c.fill();}}}
+    c.strokeStyle='#e8b858';c.lineWidth=0.8;c.beginPath();c.ellipse(h.x,cy,r*0.94,r*0.3,0,0,Math.PI);c.stroke();
+    // joia central e fragmentos flutuando sobre a coroa
+    const c0=sp.find(s=>s.k===0);c.save();c.globalCompositeOperation='lighter';
+    if(c0&&c0.d>-0.15){c.globalAlpha=0.55+0.3*Math.sin(t*3);c.drawImage(glowSprite('255,214,150'),c0.x-4,c0.y-c0.hg*0.45-4,8,8);}
+    for(let j=0;j<3;j++){const an=t*0.8+j*TAU/3,fx=h.x+Math.cos(an)*r*0.75,fy=cy-r*1.75+Math.sin(an)*r*0.22+Math.sin(t*2+j)*0.6,front=Math.sin(an)>-0.2;c.globalAlpha=front?0.9:0.4;
+      c.fillStyle='rgba(255,226,170,.9)';c.beginPath();c.moveTo(fx,fy-1.1);c.lineTo(fx+0.5,fy);c.lineTo(fx,fy+1.1);c.lineTo(fx-0.5,fy);c.closePath();c.fill();c.globalAlpha*=0.6;c.drawImage(glowSprite('255,90,110'),fx-2.4,fy-2.4,4.8,4.8);}
+    c.restore();},
+});
+
+// 8RB.4 Animações próprias: transformação (braços sobem abertos, palmas para cima) e retorno (braços descem); mãos abertas na forma
+MIRA_POSES.absRise=function(ch,i,S,C,cf,cr,shZ,L){const u=clamp(L.u??0.6,0,1),a=smooth01(clamp(u/0.45,0,1)),b=smooth01(clamp((u-0.45)/0.4,0,1)),tr=Math.sin(ch.time*15+i)*0.2*b;
+  return V3(S.x+cr.x*i*(4+a*5-b*1.5)+cf.x*(1.2-a),S.y+cr.y*i*(4+a*5-b*1.5)+cf.y*(1.2-a),shZ-3+a*4+b*7+tr);};
+MIRA_POSES.absReturn=function(ch,i,S,C,cf,cr,shZ,L){const u=smooth01(clamp(L.u??0.5,0,1));return V3(S.x+cr.x*i*(7.5-u*4.5)+cf.x*(0.6+u),S.y+cr.y*i*(7.5-u*4.5)+cf.y*(0.6+u),shZ+8-u*12);};
+const _hsAbs=Character.prototype.handSpreadFor;Character.prototype.handSpreadFor=function(){const U=this.anim.layers.upper,n=U&&U.name;if(n==='absRise'||n==='absReturn')return[0.85,0.85];if(!n&&this.form==='absoluto')return[0.62,0.62];return _hsAbs.call(this);};
+const _cpAbs=Character.prototype.computePose;Character.prototype.computePose=function(a,t){const P=_cpAbs.call(this,a,t);if(this.form==='absoluto'&&P)P.abs=true;return P;};
+
+// 8RB.5 Gerenciador da manifestação (ativação, retorno, manutenção, amplificação e efeitos)
+const ABS_MOD={power:1.3,cost:0.8,reach:1.2,dom:{alcance:1.2,tamanho:1.25,duracao:1.25,forca:1.2},alvos:1,tk:{n:2,range:1.2,throw:1.2,mass:1.25,res:0.15,eff:0.85},
+  attrs:[{id:'absResM',key:'resMagica',add:0.2},{id:'absResN',key:'resMental',add:0.2},{id:'absResP',key:'resPsiquica',add:0.1}],upkeep:1.5,cd:8,ativar:35};
+class AbsoluteManager{
+  constructor(M){this.M=M;this.g=M.g;this.o=M.o;this.active=false;this.flashT=0;this.retT=0;this.cd=0;this.waveT=0;this.hoverZ=0;this.vib=new Set();}
+  long(){const S=this.g.settings;return !S||S.animLongas!==false;}
+  // inicia o ritual de transformação (ou volta à forma normal com a animação de retorno)
+  start(){const M=this.M;if(this.active){this.note('Caos Absoluto já está ativo');return false;}if(this.cd>0){M.fail(M.def('mira_absoluto'),`recarga (${this.cd.toFixed(1)} s)`);return false;}
+    if(M.find('mira_abs_ativar')||M.find('mira_dk_ativar'))return false;const D=M.def('mira_abs_ativar'),r=M.start(this.long()?D:Object.assign({},D,{preparo:0.6}),{});if(r)this.note('Caos Absoluto: concentrando energia...');return !!r;}
+  leave(){const M=this.M;if(!this.active)return false;if(M.find('mira_abs_retorno'))return false;if(!this.long()){this.deactivate();return true;}const r=M.start(M.def('mira_abs_retorno'),{});if(!r)this.deactivate();return true;}
+  activate(){const M=this.M,o=this.o,cs=this.g.combat;if(M.dk&&M.dk.active)M.dk.deactivate(true);const why=o.setManifestation('absoluto');if(why){M.note(why);return false;}
+    this.active=true;this.flashT=1;this.waveT=1.1;for(const m of ABS_MOD.attrs)o.combat.attrs.addMod(m);
+    // onda de energia que se expande: empurra objetos e pessoas próximas (sem dano) e assusta os NPCs
+    Mech.radial(this.g,o,o.x,o.y,110,120,{});const fx=cs.fx;VFX.impact(fx,o.x,o.y,(o.z||0)+12,{pal:'absoluto',r:26,smoke:6,embers:14,frag:10,rem:true,w:2.4,dist:true},1.2);
+    this.g.camera.addTrauma(0.35);cs.sfx.play('flyUp',o,1.4);cs.sfx.play('chaosShot2',o,1);cs.noise&&cs.noise(o.x,o.y,o,1,'Uma explosão de energia escarlate');
+    M.note('Caos Absoluto ativo — poderes amplificados (V abre o seletor)');M.emit('absoluto:ativo',{});return true;}
+  deactivate(quiet){if(!this.active)return;const M=this.M,o=this.o;this.active=false;for(const m of ABS_MOD.attrs)o.combat.attrs.removeMod(m.id);o.setManifestation('base');this.retT=0.9;this.cd=ABS_MOD.cd;
+    if(!quiet){VFX.dissipate(this.g.combat.fx,o.x,o.y,(o.z||0)+14,6,VFX_PAL.absoluto,null);M.note('Caos Absoluto encerrado');}M.emit('absoluto:inativo',{});}
+  note(t){this.M.note(t);}
+  update(dt){const o=this.o,M=this.M;if(this.flashT>0)this.flashT=Math.max(0,this.flashT-dt*1.1);if(this.retT>0)this.retT=Math.max(0,this.retT-dt);if(this.waveT>0)this.waveT=Math.max(0,this.waveT-dt);
+    if(this.cd>0&&!this.active)this.cd=Math.max(0,this.cd-dt);
+    if(this.active){if(!o.combat.alive){this.deactivate(true);return;}if(!M.infinite()&&!o.combat.spend(ABS_MOD.upkeep*dt)){this.deactivate();M.note('Caos Absoluto: energia esgotada — retorno à forma normal');}}
+    // descida suave depois da levitação da transformação (só se não estiver voando)
+    if(this.hoverZ>0&&!(M.fly&&M.fly.active)&&!M.find('mira_abs_ativar')){this.hoverZ=Math.max(0,this.hoverZ-dt*16);if(o.z<=this.hoverZ+1.5){o.z=this.hoverZ;o.vz=0;}}}
+  clear(){this.deactivate(true);this.cd=0;this.retT=0;this.flashT=0;this.waveT=0;this.hoverZ=0;}
+}
+Object.defineProperty(AbilityManager.prototype,'abs',{get(){if(this._abs===undefined)this._abs=this.dk?new AbsoluteManager(this):null;return this._abs;},configurable:true});
+{const UP=AbilityManager.prototype.update;AbilityManager.prototype.update=function(dt){UP.call(this,dt);if(this._abs)this._abs.update(dt);};}
+// Manifestações incompatíveis: o Darkhold encerra o Caos Absoluto (e vice-versa, em AbsoluteManager.activate)
+{const AC=DarkholdManager.prototype.activate;DarkholdManager.prototype.activate=function(){const A=this.M._abs;if(A&&A.active)A.deactivate(true);return AC.call(this);};
+ const CL=DarkholdManager.prototype.clear;DarkholdManager.prototype.clear=function(){CL.call(this);if(this.M._abs)this.M._abs.clear();};}
+
+// 8RB.6 Amplificação dos poderes existentes por modificadores da manifestação (sem cópias de habilidades)
+{const on=M=>!!(M._abs&&M._abs.active);
+ const PW=AbilityManager.prototype.power;AbilityManager.prototype.power=function(){return PW.call(this)*(on(this)?ABS_MOD.power:1);};
+ const CO=AbilityManager.prototype.cost;AbilityManager.prototype.cost=function(def){const c=CO.call(this,def);return on(this)&&def&&def.id!=='mira_abs_ativar'?Math.round(c*ABS_MOD.cost*10)/10:c;};
+ const DM=AbilityManager.prototype.dom;AbilityManager.prototype.dom=function(id,key){const v=DM.call(this,id,key);if(!on(this))return v;if(key==='alvos')return v+ABS_MOD.alvos;return v*(ABS_MOD.dom[key]||1);};
+ const RC=AbilityManager.prototype.reach;AbilityManager.prototype.reach=function(def){return RC.call(this,def)*(on(this)?ABS_MOD.reach:1);};
+ // telecinese: mais alvos, alcance, força de arremesso, massa e resistência — sem permitir edifícios (só entidades manipuláveis)
+ const LV=Object.getOwnPropertyDescriptor(Telekinesis.prototype,'lvl');Object.defineProperty(Telekinesis.prototype,'lvl',{configurable:true,get(){const b=LV.get.call(this);if(!(this.M&&on(this.M)))return b;
+   if(this._absB!==b){const K=ABS_MOD.tk;this._absB=b;this._absL=Object.assign({},b,{n:b.n+K.n,range:Math.round(b.range*K.range),throw:b.throw*K.throw,mass:Math.round(b.mass*K.mass),res:Math.min(0.9,b.res+K.res),eff:b.eff*K.eff,label:b.label+' (Caos Absoluto)'});}return this._absL;}});}
+
+// 8RB.7 Habilidades: manifestação (visível), ritual de transformação e retorno (ocultas)
+ABILITY_CATEGORIES.absoluto={label:'Caos Absoluto',color:'#f0c46a'};
+const ABS_ORIGEM={canonico:false,tipo:'Adaptação original do jogo: estado extraordinário de domínio da Magia do Caos, inspirado em momentos de amplificação da personagem (House of M, The Children\'s Crusade, WandaVision, Multiverso da Loucura); não é uma transformação canônica única',ref:'quadrinhos, série e filme; nome e visual originais'};
+Object.assign(ABILITY_DEFS,{
+  mira_absoluto:Object.assign({},REAL_BASE,{id:'mira_absoluto',nome:'Caos Absoluto',nomeEn:'Absolute Chaos',icone:'mira_absoluto',categoria:'absoluto',sub:'Manifestação',ativacao:'toque',alvo:'proprio',alcance:0,custo:0,recarga:1,preparo:0,recuperacao:0,anim:null,canais:[],
+    desc:'Terceira manifestação da Mira, escolhida no seletor (V). Sequência: energia nas mãos, objetos vibrando, runas, convergência, levitação, distorção e uma onda que empurra o que está perto; então traje, coroa e aura mudam. Enquanto ativa: poderes ×1,3, custo −20%, alcance de mira +20%, áreas +25%, duração +25%, +1 alvo onde há limite de alvos, telecinese com +2 alvos e mais força, resistências mágica e mental maiores. Mantê-la gasta 1,5 de energia por segundo; ao sair, 8 s de recarga. Os feitiços proibidos continuam exigindo o Darkhold.',
+    ctrlTxt:'V abre o seletor de manifestações (ou botão direito com esta habilidade): ativar/voltar à forma normal',vfx:'Runas convergentes, levitação, onda escarlate e dourada, aura com estrelas, fragmentos e runas em órbita',sfx:'Ressonância grave crescente e explosão',evolucao:'Preparado para as habilidades extraordinárias das etapas 15B–15D.',origem:ABS_ORIGEM}),
+  mira_abs_ativar:Object.assign({},REAL_BASE,{id:'mira_abs_ativar',nome:'Transformação: Caos Absoluto',icone:'mira_absoluto',categoria:'absoluto',sub:'Manifestação',oculta:true,ativacao:'toque',alvo:'proprio',alcance:0,custo:ABS_MOD.ativar,recarga:1,preparo:2.8,recuperacao:0.5,anim:'absRise',moveMul:0.15,canais:['maos','concentracao'],cancelaEm:['derrota'],desc:'Fase de transformação.',vfx:'',sfx:'',evolucao:'',origem:ABS_ORIGEM}),
+  mira_abs_retorno:Object.assign({},REAL_BASE,{id:'mira_abs_retorno',nome:'Retorno à forma normal',icone:'mira_absoluto',categoria:'absoluto',sub:'Manifestação',oculta:true,ativacao:'toque',alvo:'proprio',alcance:0,custo:0,recarga:0.5,preparo:0.6,recuperacao:0.3,anim:'absReturn',moveMul:0.5,canais:['maos'],cancelaEm:['derrota'],desc:'Fase de retorno.',vfx:'',sfx:'',evolucao:'',origem:ABS_ORIGEM}),
+});
+Object.assign(ABILITY_BEHAVIORS,{
+  mira_absoluto:{execute(m){const A=m.abs;if(!A)return;if(A.active)A.leave();else A.start();}},
+  mira_abs_ativar:{prepTick(m,r){const A=m.abs,o=m.o,g=m.g,cs=g.combat,u=clamp(r.t/Math.max(r.def.preparo,0.01),0,1),fx=cs.fx;
+      // 1) energia nas mãos e 4) convergência: partículas vindo de longe para a personagem
+      if(Math.random()<0.5+u*0.5)fxConverge(fx,o.x,o.y,(o.z||0)+16,36+u*30,1+Math.floor(u*2),['255,77,105','247,199,128','255,241,221'],{dur:0.5,dz:10});
+      // 2) objetos próximos vibram (pequenos saltos e tremor; nada sai voando)
+      if(u>0.1&&Math.random()<0.35){for(const b of g.physics.bodies){if(b.sleeping&&Math.random()<0.5)continue;const d=Math.hypot(b.x-o.x,b.y-o.y);if(d>95||b.mass>1600)continue;const k=1-d/95;b.sleeping=false;b.vx+=(Math.random()-0.5)*28*k;b.vy+=(Math.random()-0.5)*28*k;if(b.z<=0.5)b.vz=Math.max(b.vz||0,(18+Math.random()*22)*k);}}
+      // 5) levitação (se não estiver voando); a altitude de voo é preservada
+      if(u>0.45&&!(m.fly&&m.fly.active)){const zt=12*smooth01((u-0.45)/0.35);if(o.z<zt){o.z=zt;}o.vz=0;A.hoverZ=Math.max(A.hoverZ,o.z);}
+      g.camera.addTrauma(0.002+u*0.004);},
+    execute(m){m.abs.activate();m.gainXp('mira_absoluto',5);}},
+  mira_abs_retorno:{prepTick(m,r){const o=m.o;if(Math.random()<0.4)m.g.combat.fx.burst('cWisp',o.x,o.y,(o.z||0)+18,{});},execute(m){m.abs.deactivate();}},
+});
+{const A=CHARACTER_DEFS.mira.abilities;A.disponiveis=A.disponiveis.concat(['mira_absoluto','mira_abs_ativar','mira_abs_retorno'].filter(i=>!A.disponiveis.includes(i)));}
+Object.assign(ICON_COLORS,{mira_absoluto:'#f0c46a'});
+Object.assign(ICON_DRAW,{mira_absoluto:tkIcon((c,s)=>{c.beginPath();c.moveTo(s*0.5,s*0.14);c.lineTo(s*0.58,s*0.42);c.lineTo(s*0.86,s*0.5);c.lineTo(s*0.58,s*0.58);c.lineTo(s*0.5,s*0.86);c.lineTo(s*0.42,s*0.58);c.lineTo(s*0.14,s*0.5);c.lineTo(s*0.42,s*0.42);c.closePath();c.stroke();
+  c.beginPath();c.arc(s*0.5,s*0.5,s*0.38,0,TAU);c.stroke();c.beginPath();c.moveTo(s*0.3,s*0.2);c.lineTo(s*0.36,s*0.08);c.lineTo(s*0.42,s*0.18);c.moveTo(s*0.58,s*0.18);c.lineTo(s*0.64,s*0.08);c.lineTo(s*0.7,s*0.2);c.stroke();})});
+
+// 8RB.8 Desenho: aura (atrás), halo rúnico, runas em órbita, estrelas e fragmentos da realidade (atrás e na frente pela profundidade),
+// distorção sutil perto do corpo, olhos luminosos, brilho da transformação e dissolução no retorno
+const ABS_C={sc:'255,60,90',gold:'247,199,128',white:'255,241,221',deep:'206,23,68'};
+function absOrbit(a,t,z0){const L=[];const n=7;for(let j=0;j<n;j++){const an=t*0.55+j*TAU/n,R=12.5+Math.sin(t*1.3+j)*0.8;L.push({x:a.x+Math.cos(an)*R,y:a.y-z0-14+Math.sin(an)*R*0.32+Math.sin(t*2+j)*0.8,d:Math.sin(an),an,j});}return L;}
+function absFrags(a,t,z0){const L=[];for(let j=0;j<5;j++){const an=t*0.32+j*2.513,R=15+3*Math.sin(t*0.7+j*1.3),h=6+fract(j*0.37)*22+Math.sin(t*0.9+j)*2;L.push({x:a.x+Math.cos(an)*R,y:a.y-z0-h+Math.sin(an)*R*0.3,d:Math.sin(an),rot:t*0.6+j,s:1.4+fract(j*0.61)*1.4,j});}return L;}
+function drawAbsGlyphs(c,L,front,t){c.save();c.globalCompositeOperation='lighter';c.lineWidth=0.45;for(const p of L){if((p.d>0)!==front)continue;const k=front?1:0.45;
+  c.strokeStyle=`rgba(${ABS_C.gold},${0.75*k})`;drawGlyph(c,p.x,p.y,1.7,p.an+Math.PI/2,p.j+11);c.globalAlpha=0.35*k;c.drawImage(glowSprite(ABS_C.sc),p.x-3,p.y-3,6,6);c.globalAlpha=1;}c.restore();}
+function drawAbsFrags(c,L,front){for(const f of L){if((f.d>0)!==front)continue;const k=front?1:0.5,s=f.s,pts=[0,1,2,3].map(q=>{const an=f.rot+q*1.7+(q%2)*0.4,rr=s*(q%2?0.6:1);return[f.x+Math.cos(an)*rr,f.y+Math.sin(an)*rr];});
+  c.fillStyle=`rgba(30,4,14,${0.55*k})`;c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.fill();
+  c.save();c.globalCompositeOperation='lighter';c.strokeStyle=`rgba(${ABS_C.gold},${0.7*k})`;c.lineWidth=0.3;c.stroke();c.restore();}}
+function drawAbsStars(c,a,t,z0,front){c.save();c.globalCompositeOperation='lighter';for(let j=0;j<9;j++){const u=fract(t*0.18+j*0.137),an=j*2.399+t*0.2,R=8+u*14,d=Math.sin(an);if((d>0)!==front)continue;
+  const x=a.x+Math.cos(an)*R,y=a.y-z0-4-u*30+d*R*0.25,tw=Math.max(0,Math.sin(t*5+j*1.9)),s=0.6+tw*1.1,al=(1-u)*(0.4+0.6*tw)*(front?1:0.5);
+  c.strokeStyle=`rgba(${ABS_C.white},${al})`;c.lineWidth=0.3;c.beginPath();c.moveTo(x-s,y);c.lineTo(x+s,y);c.moveTo(x,y-s);c.lineTo(x,y+s);c.stroke();}c.restore();}
+function drawAbsBehind(c,a,t,alpha){const p=a.pos(alpha),z=a.z||0,M=a.abilities,A=M&&M._abs,fl=A?A.flashT:0;
+  // distorção real (cópia da imagem) só no clarão da transformação; no resto do tempo, ondulações leves e baratas no ar em volta
+  if(fl>0.05)VFX.distort(c,p.x,p.y-z-14,17,0.03+fl*0.04,0);
+  else{c.save();c.globalCompositeOperation='lighter';c.lineWidth=0.35;for(let j=0;j<4;j++){const x0=p.x+(j-1.5)*7.5,ph=t*2.2+j*1.7;c.strokeStyle=`rgba(${ABS_C.white},${0.09+0.05*Math.sin(t*3+j)})`;c.beginPath();
+    for(let k=0;k<=8;k++){const u=k/8,x=x0+Math.sin(ph+u*6)*1.2*(1-u*0.4),y=p.y-z-2-u*30;k?c.lineTo(x,y):c.moveTo(x,y);}c.stroke();}c.restore();}
+  c.save();c.globalCompositeOperation='lighter';const k=0.75+0.2*Math.sin(t*2.6)+fl*0.6,s=27;c.globalAlpha=Math.min(1,k);c.drawImage(glowSprite(ABS_C.sc),p.x-s,p.y-z-17-s*1.15,s*2,s*2.3);
+  c.globalAlpha=0.5;c.drawImage(glowSprite(ABS_C.gold),p.x-9,p.y-z-22,18,18);
+  // círculo rúnico no chão, com dois anéis girando em sentidos opostos
+  c.globalAlpha=1;c.strokeStyle=`rgba(${ABS_C.gold},.45)`;c.lineWidth=0.45;c.beginPath();c.ellipse(p.x,p.y,15,9,0,0,TAU);c.stroke();c.strokeStyle=`rgba(${ABS_C.sc},.55)`;c.beginPath();c.ellipse(p.x,p.y,12,7.2,0,0,TAU);c.stroke();
+  c.strokeStyle=`rgba(${ABS_C.gold},.55)`;for(let j=0;j<10;j++){const an=j*TAU/10+t*0.35;drawGlyph(c,p.x+Math.cos(an)*13.5,p.y+Math.sin(an)*8.1,1.1,an,j+30);}
+  // halo rúnico atrás da cabeça
+  const P=a.lastPose;if(P){const h=VFX.proj(P,P.Hc);c.strokeStyle=`rgba(${ABS_C.gold},.5)`;c.lineWidth=0.4;c.beginPath();c.ellipse(h.x,h.y-1.5,7.2,7.2,0,0,TAU);c.stroke();
+    for(let j=0;j<8;j++){const an=j*TAU/8-t*0.5;drawGlyph(c,h.x+Math.cos(an)*7.2,h.y-1.5+Math.sin(an)*7.2,0.9,an,j+50);}}
+  c.restore();const O=absOrbit(p,t,z),F=absFrags(p,t,z);drawAbsFrags(c,F,false);drawAbsGlyphs(c,O,false,t);drawAbsStars(c,p,t,z,false);a._absFx={O,F,p,z};}
+function drawAbsFront(c,a,t){const S=a._absFx;if(!S)return;drawAbsFrags(c,S.F,true);drawAbsGlyphs(c,S.O,true,t);drawAbsStars(c,S.p,t,S.z,true);
+  // olhos luminosos (mesma posição usada no desenho do rosto)
+  const P=a.lastPose;if(P&&P.hd.y>-0.3){const h=VFX.proj(P,P.Hc),hd=P.hd,r=a.def.body.headR,hrx=-hd.y,hry=hd.x;c.save();c.globalCompositeOperation='lighter';
+    for(const sg of[-1,1]){const dx=hd.x*0.75+hrx*sg*0.42,dy=hd.y*0.75+hry*sg*0.42;if(dy<-0.12)continue;const ex=h.x+dx*r*0.95,ey=h.y+0.5,fl=0.75+0.25*Math.sin(t*4+sg);
+      c.globalAlpha=0.8*fl;c.drawImage(glowSprite(ABS_C.gold),ex-2.2,ey-2.2,4.4,4.4);c.globalAlpha=1;c.fillStyle='rgba(255,246,220,.95)';c.fillRect(ex-0.5,ey-0.55,1,1.1);}c.restore();}
+  const A=a.abilities&&a.abilities._abs;if(A&&A.flashT>0){const p=S.p;c.save();c.globalCompositeOperation='lighter';c.globalAlpha=A.flashT*0.9;const s=22*(1.4-A.flashT*0.4);c.drawImage(glowSprite(ABS_C.white),p.x-s,p.y-S.z-16-s,s*2,s*2);c.restore();}}
+{const D0=Character.prototype.draw;Character.prototype.draw=function(c,t,alpha){if(this.form!=='absoluto'){const A=this.abilities&&this.abilities._abs;if(A&&A.retT>0)drawAbsReturn(c,this,t,alpha,A.retT);return D0.call(this,c,t,alpha);}
+  drawAbsBehind(c,this,t,alpha);const r=D0.call(this,c,t,alpha);drawAbsFront(c,this,t);return r;};}
+function drawAbsReturn(c,a,t,alpha,k){const p=a.pos(alpha),z=a.z||0,u=1-k/0.9;c.save();c.globalCompositeOperation='lighter';
+  for(let j=0;j<10;j++){const an=j*TAU/10+u*1.5,R=10+u*20;c.strokeStyle=`rgba(${ABS_C.gold},${0.7*(1-u)})`;c.lineWidth=0.45;drawGlyph(c,p.x+Math.cos(an)*R,p.y-z-14-u*14+Math.sin(an)*R*0.3,1.6,an,j+30);}
+  c.globalAlpha=0.6*(1-u);const s=20+u*10;c.drawImage(glowSprite(ABS_C.sc),p.x-s,p.y-z-16-s,s*2,s*2);c.restore();}
+// Sequência visual da transformação (runas que surgem aos poucos, colunas de energia, levitação, distorção, escurecimento discreto)
+PREP_DRAW.mira_abs_ativar=function(c,M,r,t,lw){const o=M.o,u=clamp(r.t/Math.max(r.def.preparo,0.01),0,1),z=o.z||0,y0=o.y;
+  // escurecimento discreto do ambiente em volta (sem esconder NPCs)
+  c.save();c.globalAlpha=0.22*smooth01(u/0.6);c.fillStyle='#10030a';c.beginPath();c.ellipse(o.x,y0,90,54,0,0,TAU);c.fill();c.restore();
+  if(u>0.55)VFX.distort(c,o.x,o.y-z-14,26+u*18,0.03+0.05*(u-0.55),0.4);
+  c.save();c.globalCompositeOperation='lighter';
+  // 3) runas surgindo uma a uma no chão e subindo em colunas
+  const n=Math.floor(clamp((u-0.15)/0.55,0,1)*16);for(let j=0;j<n;j++){const an=j*TAU/16+t*(0.4+u),R=24-u*6;c.strokeStyle=`rgba(${j%3?ABS_C.gold:ABS_C.sc},${0.45+0.45*u})`;c.lineWidth=0.6;drawGlyph(c,o.x+Math.cos(an)*R,y0+Math.sin(an)*R*0.6,1.8,an,j+30);
+    if(j%4===0){const h=u*40;c.strokeStyle=`rgba(${ABS_C.sc},${0.25*u})`;c.lineWidth=lw*1.2;c.beginPath();c.moveTo(o.x+Math.cos(an)*R,y0+Math.sin(an)*R*0.6);c.lineTo(o.x+Math.cos(an)*R*0.8,y0+Math.sin(an)*R*0.48-h);c.stroke();}}
+  c.strokeStyle=`rgba(${ABS_C.gold},${0.3+0.5*u})`;c.lineWidth=lw*1.3;c.beginPath();c.ellipse(o.x,y0,26-u*6,(26-u*6)*0.6,0,0,TAU);c.stroke();c.strokeStyle=`rgba(${ABS_C.sc},${0.3+0.4*u})`;c.beginPath();c.ellipse(o.x,y0,20-u*4,(20-u*4)*0.6,0,-t,-t+TAU*0.8);c.stroke();
+  // energia convergindo para o corpo
+  c.globalAlpha=0.2+0.35*u;const s=12+22*u;c.drawImage(glowSprite(ABS_C.sc),o.x-s,o.y-z-18-s,s*2,s*2);c.globalAlpha=0.3*u;c.drawImage(glowSprite(ABS_C.gold),o.x-s*0.5,o.y-z-18-s*0.5,s,s);c.globalAlpha=1;
+  for(let j=0;j<6;j++){const an=j*TAU/6+t*2,R=(1-fract(t*0.9+j/6))*30;c.strokeStyle=`rgba(${ABS_C.white},${0.5*u})`;c.lineWidth=0.4;c.beginPath();c.moveTo(o.x+Math.cos(an)*R,o.y-z-16+Math.sin(an)*R*0.5);c.lineTo(o.x+Math.cos(an)*(R+4),o.y-z-16+Math.sin(an)*(R+4)*0.5);c.stroke();}
+  c.restore();};
+PREP_DRAW.mira_abs_retorno=function(c,M,r,t,lw){const o=M.o,u=clamp(r.t/Math.max(r.def.preparo,0.01),0,1),z=o.z||0;c.save();c.globalCompositeOperation='lighter';
+  for(let j=0;j<8;j++){const an=j*TAU/8-t,R=14-u*8;c.strokeStyle=`rgba(${ABS_C.gold},${0.6*(1-u)})`;c.lineWidth=0.5;drawGlyph(c,o.x+Math.cos(an)*R,o.y-z-14+u*10+Math.sin(an)*R*0.3,1.4,an,j+30);}c.restore();};
+// onda expansiva da transformação (anel duplo dourado e escarlate que percorre ~120 px)
+{const D=AbilityFx.draw;AbilityFx.draw=function(c,g,v,cam,t){D.call(this,c,g,v,cam,t);const M=g.abilities,A=M&&M._abs;if(!A||A.waveT<=0)return;const o=M.o,u=1-A.waveT/1.1,R=12+smooth01(u)*125,lw=1/cam.zoom;
+  c.save();c.globalCompositeOperation='lighter';c.strokeStyle=`rgba(${ABS_C.gold},${0.8*(1-u)})`;c.lineWidth=lw*3*(1-u*0.6);c.beginPath();c.ellipse(o.x,o.y,R,R*0.6,0,0,TAU);c.stroke();
+  c.strokeStyle=`rgba(${ABS_C.sc},${0.6*(1-u)})`;c.lineWidth=lw*6*(1-u*0.6);c.beginPath();c.ellipse(o.x,o.y,R*0.9,R*0.54,0,0,TAU);c.stroke();
+  for(let j=0;j<18;j++){const an=j*TAU/18+u;c.strokeStyle=`rgba(${ABS_C.white},${0.6*(1-u)})`;c.lineWidth=0.6;drawGlyph(c,o.x+Math.cos(an)*R*0.95,o.y+Math.sin(an)*R*0.57,2.2,an,j+30);}c.restore();};}
+// paleta da energia (mãos, projéteis, telecinese) segue a manifestação
+{const MP=miraPal;miraPal=function(o){const M=o&&o.abilities;return M&&M._abs&&M._abs.active?VFX_PAL.absoluto:MP(o);};}
+
+// 8RB.9 Círculo de categorias com identidade própria durante o Caos Absoluto (dourado e escarlate, estrelas e anel de runas)
+const ABS_RING={style:'absoluto',c1:'247,199,128',c2:'255,77,105',bg:'14,3,8'};
+{const RT=ringTheme;ringTheme=function(M){return M._abs&&M._abs.active?ABS_RING:RT(M);};
+ const RD=drawRingDecor;drawRingDecor=function(c,T,R,inner,outer,t){if(T.style!=='absoluto')return RD(c,T,R,inner,outer,t);
+   c.save();c.rotate(t*0.05);c.strokeStyle='rgba(247,199,128,.55)';c.lineWidth=0.8;for(let k=0;k<24;k++){const a=k/24*TAU;drawGlyph(c,Math.cos(a)*R*0.93,Math.sin(a)*R*0.93,R*0.028,a+Math.PI/2,k+30);}c.restore();
+   c.save();c.globalCompositeOperation='lighter';for(let k=0;k<14;k++){const a=k*2.399+t*0.1,rr=R*(0.98+0.04*Math.sin(t+k)),s=R*0.012*(1+Math.sin(t*3+k));c.strokeStyle=`rgba(255,241,221,${0.5+0.4*Math.sin(t*4+k)})`;c.lineWidth=0.6;
+     const x=Math.cos(a)*rr,y=Math.sin(a)*rr;c.beginPath();c.moveTo(x-s,y);c.lineTo(x+s,y);c.moveTo(x,y-s);c.lineTo(x,y+s);c.stroke();}c.restore();};}
+
+// 8RB.10 Seletor de manifestações (V): pausa a simulação; 1–3 ou clique escolhem; V ou Esc fecham
+const MANIF_LIST=[
+  {id:'base',nome:'Feiticeira Escarlate',sub:'Forma normal',cor:'255,70,90',desc:['Magia do Caos, feitiçaria, telecinese, Hex e manipulação da matéria e da realidade.','Sem custo de manutenção.']},
+  {id:'darkhold',nome:'Darkhold',sub:'Feitiçaria proibida',cor:'217,76,100',desc:['Libera os feitiços proibidos (invocações, correntes, maldições, selos).','Amplia a Magia do Caos (×1,15 + corrupção); a corrupção sobe com o uso.']},
+  {id:'absoluto',nome:'Caos Absoluto',sub:'Poder primordial',cor:'247,199,128',desc:['Poderes ×1,3, custo −20%, alcance +20%, áreas e duração +25%, telecinese com +2 alvos, resistências maiores.','Gasta 1,5 de energia por segundo; ao sair, 8 s de recarga. Não libera os feitiços proibidos.']},
+];
+class ManifestSelector{
+  constructor(g){this.g=g;this.open=false;let el=document.getElementById('manifSel');if(!el){el=document.createElement('div');el.id='manifSel';document.body.appendChild(el);}this.el=el;
+    el.addEventListener('click',e=>{const b=e.target.closest('[data-mf]');if(b&&!b.classList.contains('off'))this.pick(+b.dataset.mf);else if(e.target===el)this.close();});}
+  cur(){const M=this.g.abilities;return M._abs&&M._abs.active?2:M.dk&&M.dk.active?1:0;}
+  why(i){const M=this.g.abilities,cur=this.cur();if(i===cur)return'ativa';if(i===2&&M.abs&&M.abs.cd>0)return`recarga ${M.abs.cd.toFixed(1)} s`;
+    if(M.find('mira_dk_ativar')||M.find('mira_abs_ativar')||M.find('mira_abs_retorno'))return'transformação em andamento';return null;}
+  show(){const g=this.g,M=g.abilities;if(g.state!=='playing'||!g.player.combat.alive)return;if(M.targeting)M.targeting=null;for(const r of M.runs.slice())if(r.phase==='carregamento')M.cancel(r,'seletor de manifestações');
+    this.open=true;g.state='manif';g.input.mouse.buttons.fill(false);if(g.abilityHud.quick)g.abilityHud.closeQuick(false);this.render();this.el.classList.add('open');}
+  render(){const cur=this.cur(),c=MANIF_LIST[cur].cor;this.el.style.setProperty('--mf',c);
+    this.el.innerHTML=`<div class="mf-box"><div class="mf-h">Manifestações <span>a simulação está pausada · 1–3 ou clique escolhem · V ou Esc fecham</span></div><div class="mf-row">${MANIF_LIST.map((m,i)=>{const w=this.why(i);
+      return`<div class="mf-card${i===cur?' cur':''}${w&&w!=='ativa'?' off':''}" data-mf="${i}" style="--c:${m.cor}"><div class="mf-k">${i+1}</div><div class="mf-n">${m.nome}</div><div class="mf-s">${m.sub}</div><ul>${m.desc.map(d=>`<li>${d}</li>`).join('')}</ul><div class="mf-st">${w==='ativa'?'Ativa agora':w?w:i===0?'Voltar a esta forma':'Manifestar'}</div></div>`;}).join('')}</div></div>`;}
+  close(){if(!this.open)return;const g=this.g;this.open=false;this.el.classList.remove('open');if(g.state==='manif')g.state='playing';g.input.mouse.buttons.fill(false);g.input.queue=g.input.queue.filter(a=>!a.mouse);g.acc=0;g.canvas.focus();}
+  pick(i){const g=this.g,M=g.abilities,w=this.why(i);if(w==='ativa'){this.close();return;}if(w){M.note(`Manifestação: ${w}`);this.render();return;}this.close();const A=M.abs,dk=M.dk;
+    if(i===0){if(A&&A.active)A.leave();else if(dk&&dk.active)dk.deactivate();}
+    else if(i===1){if(A&&A.active)A.deactivate(true);dk.press();}
+    else if(i===2){if(dk&&dk.active)dk.deactivate(true);A.start();}}
+  update(){if(this.open&&this.g.state!=='manif'){this.open=false;this.el.classList.remove('open');}}
+}
+// V: na Mira abre o seletor; nas outras personagens segue o comportamento anterior. Possessão, sonho e forma astral continuam bloqueando.
+{const DP=AbilityManager.prototype.dkPress;AbilityManager.prototype.dkPress=function(){const g=this.g;if(!this.abs||this.o!==g.player||!g.manifSel)return DP.call(this);
+  if(this.dim&&(this.dim.dream||this.dim.possess||this.dim.astral))return DP.call(this);g.manifSel.show();};}
+
 /* ---------- 8S. NARA · TELECINESE FUNDAMENTAL (ETAPA 14A) ----------
    Impulso psíquico (ataque básico), telecinese livre (Q) e habilidades 01–10. Reaproveita o controlador telecinético (8G) numa
    subclasse própria: mais alvos, mais precisão, menor consumo e identidade rosa-violeta sem runas. A Mira não é alterada. */
@@ -7917,7 +8227,7 @@ window.initTraining14=initTraining14;window.PSI_LEVELS=PSI_LEVELS;
 /* ---------- 8T. CABELOS ANCORADOS EM 3D (ETAPA 14.1A) ----------
    Substitui, para Mira, Mira Darkhold e Nara (e futuras manifestações com orient16), a cadeia de pontos desenhada na tela por mechas
    simuladas no espaço da pose: cada mecha nasce num ponto do couro cabeludo, cai com gravidade, colide com a cabeça e com o tronco, não
-   passa na frente do rosto e é desenhada atrás ou na frente do corpo conforme a sua profundidade real. A tabela HAIR16 dá a cada uma das
+   passa na frente do rosto e é desenhada atrás ou na frente do corpo conforme a sua profundidade real. A tabela HAIR16 (ou a tabela própria da forma, 'hair16'/'hairStates', como no Caos Absoluto) dá a cada uma das
    16 vistas o seu caimento, volume e abertura. Os estados (repouso, caminhada, corrida, levitação, voo lento/rápido, subida, descida,
    conjuração e transformação) mudam a forma de repouso das mechas; a física limita distância, rotação e elasticidade. NPCs não mudam. */
 
@@ -7964,7 +8274,7 @@ class HairRig{
   update(ch,dt,pose){this.t+=dt;const F=this.frame(ch,pose),H=ch.look.hair,ya=Math.atan2(F.f.y,F.f.x);if(this.ry==null)this.ry=ya;this.ry+=clamp(angDiff(this.ry,ya),-6*dt,6*dt);
     const Fr={H:F.H,r:F.r,f:{x:Math.cos(this.ry),y:Math.sin(this.ry)}};Fr.R={x:-Fr.f.y,y:Fr.f.x};
     // estado e vista (transições suaves dos parâmetros)
-    this.state=hairState(ch);const Pt=HAIR_STATE_P[this.state],Vt=HAIR16[orientIndex(ch.dir16?ch.dir16.disp.headYaw:ch.headYaw)],kp=1-Math.exp(-6*dt);
+    this.state=hairState(ch);const FD=ch.def.forms&&ch.def.forms[ch.form],Pt=((FD&&FD.hairStates)||HAIR_STATE_P)[this.state]||HAIR_STATE_P[this.state],Vt=((FD&&FD.hair16)||HAIR16)[orientIndex(ch.dir16?ch.dir16.disp.headYaw:ch.headYaw)],kp=1-Math.exp(-6*dt);
     for(const key in Pt)this.P[key]+=(Pt[key]-this.P[key])*kp;for(const key of['drape','volume','spread','back'])this.view[key]+=(Vt[key]-this.view[key])*kp;this.view.k=Vt.k;
     if(ch.anim&&ch.anim.layers.upper&&this.state!=='conjuracao')this.P.drape+=(0-this.P.drape)*kp; // braços em ação: mechas vão para as costas
     // movimento: o cabelo fica para trás da velocidade (limitado), e reage à subida e à descida
@@ -8286,7 +8596,8 @@ TT('mira_reescrita_amb','Mudar o ambiente de uma área sem criar um Hex.','Uma �
 TT('mira_vinculo','Criar coisas que existem só enquanto o Hex durar.','O ponto escolhido dentro do Hex.',['Só funciona dentro de um Hex ativo.'],['Crie objetos dentro do Hex como cobertura.','Crie uma entidade que some quando o Hex acabar.'],['Hex + Realidade Vinculada + Expulsão.','Desfaça o Hex para tudo sumir.'],{r:'Um Hex ativo (T).'});
 TT('mira_expulsao','Tirar alguém ou algo de dentro do Hex.','Pessoas, inimigos e objetos dentro do Hex.',['Só funciona dentro de um Hex ativo.'],['Expulse um agressor do seu Hex.','Tire um carro de dentro da região.'],['Hex + Expulsão para manter a área limpa.','Expulse e depois aplique um tema ao Hex.'],{r:'Um Hex ativo (T).',t:['agressor']});
 // ----- Mira · Darkhold -----
-TT('mira_darkhold','Assumir a Manifestação Sombria, que libera os feitiços proibidos.','A própria Mira.',['Desativar e ativar de novo exige refazer o ritual.'],['Ative antes de usar as Correntes do Darkhold.','Ative para ficar com potência maior.'],['Darkhold + Ritual de Amplificação.','Use a Purificação depois para reduzir a corrupção.'],{r:'Tecla V (atalho direto). Gera corrupção enquanto ativa.'});
+TT('mira_darkhold','Assumir a Manifestação Sombria, que libera os feitiços proibidos.','A própria Mira.',['Desativar e ativar de novo exige refazer o ritual.'],['Ative antes de usar as Correntes do Darkhold.','Ative para ficar com potência maior.'],['Darkhold + Ritual de Amplificação.','Use a Purificação depois para reduzir a corrupção.'],{r:'Tecla V abre o seletor de manifestações; escolha 2 (Darkhold). Gera corrupção enquanto ativa. Encerra o Caos Absoluto, se ele estiver ativo.'});
+TT('mira_absoluto','Assumir o Caos Absoluto, a manifestação que amplia todos os poderes da Mira.','A própria Mira.',['Recarga de 8 s depois de voltar à forma normal.','Sem energia para manter (1,5 por segundo), a Mira volta à forma normal.','Não funciona durante a possessão, o sonho ou a forma astral.','Não libera os feitiços proibidos: eles continuam exigindo o Darkhold.'],['Ative antes de um combate difícil: disparos e áreas ficam mais fortes e baratos.','Ative para segurar mais alvos com a telecinese (+2).','Volte à forma normal (V, 1) para economizar energia.'],['Caos Absoluto + Esfera Instável: área e potência maiores.','Caos Absoluto + Telecinese Coletiva: mais alvos ao mesmo tempo.','Caos Absoluto encerra o Darkhold; para os feitiços proibidos, troque no seletor.'],{r:'Tecla V abre o seletor (o jogo pausa); escolha 3. Ativar custa 35 de energia. A transformação leva 2,8 s (0,6 s com as animações longas desligadas nas configurações).'});
 TT('mira_dk_invocacao','Invocar criaturas sombrias que lutam por você.','O ponto escolhido no cenário.',['As criaturas duram um tempo; usar gera corrupção.'],['Invoque um Colosso para segurar um grupo.','Invoque Espectros para atacar de longe.'],['Invocação + Correntes do Darkhold.','Dê a ordem de atacar o alvo selecionado.'],{t:['agressor']});
 TT('mira_dk_correntes','Prender um inimigo e cortar a magia dele.','Inimigos.',['Resistência mágica alta reduz o tempo.'],['Prenda um feiticeiro e impeça a magia dele.','Prenda o agressor mais forte.'],['Correntes + Maldição de Corrupção.','Correntes + Invocação Sombria.'],{t:['feiticeiro']});
 TT('mira_dk_maldicao','Corromper um inimigo aos poucos.','Inimigos.',['O efeito é progressivo: demora a ficar forte.'],['Amaldiçoe um inimigo resistente no começo da luta.','Corrompa um feiticeiro para enfraquecer a magia dele.'],['Maldição de Corrupção + Correntes.','Combine com a Runa de Enfraquecimento.'],{t:['agressor']});
@@ -8332,7 +8643,7 @@ const TUTORIAL_GERAL=[
   ['Recargas','Depois de usar, a habilidade fica em recarga: o espaço na barra escurece e mostra os segundos restantes.'],
   ['Atalhos diretos','Q telecinese livre · B precisão · E defesa · X barreira (Mira) · G voo (Mira) · Z percepção mágica (Mira) · T Hex (Mira) · V Manifestação Sombria (Mira) · C projeção astral (Mira) · R habilidade especial.'],
   ['Grimório e Arquivo Psíquico (Tab)','Tab abre o Grimório da Mira ou o Arquivo Psíquico da Nara: lista as habilidades, permite equipar, trocar de lugar e definir a especial (R). Pause o jogo com Esc para ver os tutoriais.'],
-  ['Transformações','A Mira tem a Manifestação Sombria (Darkhold), ativada com V: libera os feitiços proibidos e gera corrupção. A Purificação reduz a corrupção. Outras manifestações chegam nas próximas etapas.'],
+  ['Transformações','A Mira tem três manifestações, escolhidas no seletor da tecla V (o jogo pausa enquanto ele está aberto): 1 forma normal; 2 Darkhold, que libera os feitiços proibidos e gera corrupção (a Purificação reduz a corrupção); 3 Caos Absoluto, que amplia os poderes (mais potência, alcance, área, duração e alvos, custo menor) e gasta energia para se manter. Só uma fica ativa por vez. As animações longas de transformação podem ser desligadas nas configurações.'],
 ];
 // Os textos entram no cadastro central: Grimório, Arquivo Psíquico, círculo e tutoriais leem o mesmo ABILITY_DEFS
 // fase interna do Ritual (como as fases do Hex e da Reescrita): não é um poder escolhível
@@ -8477,7 +8788,7 @@ class Renderer{
 }
 
 /* ---------- 11. INTERFACE (HUD) ---------- */
-const CONTROLS=[['W A S D','Mover'],['Shift','Correr'],['Mouse','Mirar / olhar'],['Mouse\u00a0esq.','Ataque básico (sequência de 3; Mira: disparos, segure para manter)'],['Mouse\u00a0dir.','Habilidade selecionada'],['R','Habilidade especial (definida no Grimório)'],['Q','Telecinese livre: segure sobre o alvo (Mira)'],['Rolagem\u00a0(com\u00a0alvo)','Altura do alvo · Shift: girar'],['B','Telecinese de precisão'],['X','Barreira Projetada (Mira)'],['E\u00a0(Mira)','Escudo Escarlate voltado para o cursor'],['G\u00a0(Mira)','Voo: liga/desliga · Espaço sobe · Ctrl desce · Shift acelera'],['Z\u00a0(Mira)','Percepção mágica (liga/desliga)'],['T\u00a0(Mira)','Hex: criar (rolagem = tamanho) ou abrir o editor de realidade'],['V\u00a0(Mira)','Manifestação Sombria (Darkhold): ativar/desativar'],['C\u00a0(Mira)','Projeção astral: sair do corpo / voltar'],['Espaço\u00a0(Mira)','Em terra: Impulso Escarlate (esquiva)'],['E','Defesa (segurar)'],['Espaço','Esquiva'],['F','Interagir (segure: inspecionar)'],['Rolagem','Zoom'],['Tab','Painel de informações'],['Esc','Pausa'],['F2','Desempenho']];
+const CONTROLS=[['W A S D','Mover'],['Shift','Correr'],['Mouse','Mirar / olhar'],['Mouse\u00a0esq.','Ataque básico (sequência de 3; Mira: disparos, segure para manter)'],['Mouse\u00a0dir.','Habilidade selecionada'],['R','Habilidade especial (definida no Grimório)'],['Q','Telecinese livre: segure sobre o alvo (Mira)'],['Rolagem\u00a0(com\u00a0alvo)','Altura do alvo · Shift: girar'],['B','Telecinese de precisão'],['X','Barreira Projetada (Mira)'],['E\u00a0(Mira)','Escudo Escarlate voltado para o cursor'],['G\u00a0(Mira)','Voo: liga/desliga · Espaço sobe · Ctrl desce · Shift acelera'],['Z\u00a0(Mira)','Percepção mágica (liga/desliga)'],['T\u00a0(Mira)','Hex: criar (rolagem = tamanho) ou abrir o editor de realidade'],['V\u00a0(Mira)','Seletor de manifestações: forma normal, Darkhold, Caos Absoluto'],['C\u00a0(Mira)','Projeção astral: sair do corpo / voltar'],['Espaço\u00a0(Mira)','Em terra: Impulso Escarlate (esquiva)'],['E','Defesa (segurar)'],['Espaço','Esquiva'],['F','Interagir (segure: inspecionar)'],['Rolagem','Zoom'],['Tab','Painel de informações'],['Esc','Pausa'],['F2','Desempenho']];
 {const i=CONTROLS.findIndex(r=>r[0]==='Mouse dir.');CONTROLS.splice(i+1,0,['H','Círculo de categorias (pausa o jogo; clique para escolher)'],['1–0','Habilidade da categoria atual'],['Alt + 1–0','Categoria direta (Alt+Shift: 11 em diante) · repita para trocar de página']);}
 class HUD{
   constructor(game){
@@ -8858,7 +9169,7 @@ Game.prototype.toMainMenu=function(){try{this.save();}catch(e){}this.state='load
    desatualizados. "Praticar" leva à Zona de Treinamento, cria os alvos necessários e confirma cada passo pelo efeito real. */
 
 // 8X.1 Montagem da ficha
-const TUT_SHORTCUT={mira_telecinese:'Q',nara_telecinese:'Q',mira_escudo:'E',mira_barreira:'X',mira_voo:'G',mira_percepcao:'Z',mira_hex:'T',mira_darkhold:'V',mira_astral:'C'};
+const TUT_SHORTCUT={mira_telecinese:'Q',nara_telecinese:'Q',mira_escudo:'E',mira_barreira:'X',mira_voo:'G',mira_percepcao:'Z',mira_hex:'T',mira_darkhold:'V',mira_absoluto:'V',mira_astral:'C'};
 const TUT_COMO={
   toque:'Aperte o botão direito uma vez.',segurar:'Segure o botão direito (ou a tecla do atalho); soltar encerra.',
   carregamento:'Segure o botão direito para carregar e solte para usar: quanto mais tempo, maior a intensidade.',liberacao:'Segure e solte o botão direito: o efeito sai ao soltar.',
@@ -8950,12 +9261,14 @@ class Training14{
         {t:'Movimente o cursor para levar o carro.',ok:()=>x0&&Math.hypot(car.x-x0[0],car.y-x0[1])>40},
         {t:'Clique para arremessar ou solte Q para liberar.',ok:()=>!M.tk.grip.some(en=>en.e===car)});}
     else{
-      if(d.proibido)steps.push({t:'Ative a Manifestação Sombria: aperte V e espere o ritual.',ok:()=>!!(M.dk&&M.dk.active)});
+      if(d.proibido)steps.push({t:'Ative a Manifestação Sombria: aperte V, escolha 2 (Darkhold) e espere o ritual.',ok:()=>!!(M.dk&&M.dk.active)});
       if(id==='mira_purificar'){const npc=this.spawned.find(e=>e._train==='npc');if(npc&&npc.combat){npc.combat.status.add('amaldicoado',{dur:60,intensity:1,source:null});steps.push({t:'O civil está amaldiçoado (ícone ☍). Mire nele para purificá-lo.',ok:()=>true});}}
       if(id==='mira_impacto')steps.push({t:'Voe com G e suba com Espaço até passar de 20 de altitude.',ok:()=>!!(M.fly&&M.fly.active)&&g.player.z>20});
       if(id==='mira_vinculo'||id==='mira_expulsao')steps.push({t:'Crie um Hex: aperte T, ajuste com a rolagem e confirme com T ou clique.',ok:()=>!!(M.hexm&&M.hexm.hex)});
       if(!TUT_SHORTCUT[id]){const P=tutPlace(id,cid,g);steps.push({t:P?`Selecione: H → ${P.C.nome}${P.C.sets.length>1?` (página ${P.page+1})`:''} → tecla ${(P.slot+1)%10}.`:'Equipe a habilidade pelo Grimório (Tab).',ok:()=>M.selectedId()===id});}
-      if(id==='mira_hex'){steps.push({t:'Aperte T para começar a posicionar o Hex.',ok:()=>!!(M.hexm&&(M.hexm.placing||M.hexm.hex))},{t:'Ajuste o tamanho com a rolagem e confirme com clique ou T. Espere a concentração.',ok:()=>!!(M.hexm&&M.hexm.hex)});}
+      if(id==='mira_absoluto'){let was=false;steps.push({t:'Aperte V (o jogo pausa) e escolha 3 — Caos Absoluto. Espere a transformação.',ok:()=>{const A=M.abs;if(A&&A.active)was=true;return was;}},{t:'Aperte V e escolha 1 para voltar à forma normal.',ok:()=>was&&!(M.abs&&M.abs.active)&&!M.find('mira_abs_retorno')});}
+      else if(id==='mira_darkhold'){steps.push({t:'Aperte V (o jogo pausa) e escolha 2 — Darkhold. Espere o ritual.',ok:()=>!!(M.dk&&M.dk.active)});}
+      else if(id==='mira_hex'){steps.push({t:'Aperte T para começar a posicionar o Hex.',ok:()=>!!(M.hexm&&(M.hexm.placing||M.hexm.hex))},{t:'Ajuste o tamanho com a rolagem e confirme com clique ou T. Espere a concentração.',ok:()=>!!(M.hexm&&M.hexm.hex)});}
       else if(TRAIN_BLOCK.includes(id)){const t0={v:null};steps.push({t:`${TUT_SHORTCUT[id]?`Use com a tecla ${TUT_SHORTCUT[id]}. `:''}${d.ativacao==='passiva'?'Fique perto do agressor e deixe a Defesa selecionada: a proteção reage sozinha a um golpe forte.':R.como+' Fique de frente para o atirador e bloqueie um disparo.'}`,ok:()=>{if(t0.v==null)t0.v=g.combat.time;return this.blockT!=null&&this.blockT>=t0.v;}});}
       else steps.push({t:`${d.ativacao==='passiva'?'Fique perto do agressor: a defesa reage sozinha quando um golpe forte vai acertar.':TUT_SHORTCUT[id]?`Use com a tecla ${TUT_SHORTCUT[id]}. ${R.como}`:R.como} ${tgt&&d.ativacao!=='passiva'?'Use '+tgt+'.':''}`,ok:()=>this.cur.effect});
       if(d.ativacao==='passiva'){g.training.invulnerable=false;}}
@@ -9012,6 +9325,19 @@ class Training14{
 {const R=AbilityCatalog.prototype.render;AbilityCatalog.prototype.render=function(){R.call(this);if(this.tab!=='hab')return;const bar=this.el.querySelector('.cat-tabs');if(!bar||bar.querySelector('[data-tut]'))return;
   const b=document.createElement('button');b.className='btn sm';b.dataset.tut='1';b.textContent='Tutorial desta habilidade';b.onclick=e=>{e.stopPropagation();this.g.tutorialUI.open(null,this.sel);};const sp=[...bar.children].find(x=>x.tagName==='SPAN');bar.insertBefore(b,sp||null);};}
 window.tutorialOf=tutorialOf;
+
+/* ---------- 8Y. SELETOR DE MANIFESTAÇÕES E AJUSTE DE ANIMAÇÕES LONGAS (ETAPA 15A) ----------
+   Cria o seletor (classe em powers/mira/08rb-caos-absoluto.js), trata as teclas enquanto ele está aberto (estado 'manif', simulação
+   pausada: 1–3 escolhem, V ou Esc fecham) e liga a opção "Animações longas de transformação" do menu e da pausa. */
+{const IN=Game.prototype.bindUI;Game.prototype.bindUI=function(...a){const r=IN.apply(this,a);if(!this.manifSel)this.manifSel=new ManifestSelector(this);
+   if(this.settings.animLongas===undefined)this.settings.animLongas=true;const $=id=>document.getElementById(id);
+   for(const id of['optAnimLongas','chkAnimLongas']){const el=$(id);if(el)el.onchange=e=>{this.settings.animLongas=e.target.checked;this.applySettings();};}return r;};}
+{const A=Game.prototype.applySettings;Game.prototype.applySettings=function(){const r=A.call(this);const v=this.settings.animLongas!==false;for(const id of['optAnimLongas','chkAnimLongas']){const el=document.getElementById(id);if(el)el.checked=v;}return r;};}
+{const H=Game.prototype.handleActions;Game.prototype.handleActions=function(){if(this.state!=='manif'||!this.manifSel)return H.call(this);
+   for(const a of this.input.drain()){if(a.action==='pause'||a.action==='transform'){this.manifSel.close();continue;}
+     if(a.action&&a.action.startsWith('slot')&&!a.alt){const i=(+a.action.slice(4)+9)%10;if(i<3)this.manifSel.pick(i);}}};}
+{const F=Game.prototype.frame;Game.prototype.frame=function(...a){if(this.manifSel)this.manifSel.update();return F.apply(this,a);};}
+{const BM=Game.prototype.bindMenu;Game.prototype.bindMenu=function(...a){const r=BM.apply(this,a);const el=document.getElementById('optAnimLongas');if(el){el.checked=this.settings.animLongas!==false;el.onchange=e=>{this.settings.animLongas=e.target.checked;};}return r;};}
 
 /* ---------- 99. INÍCIO ----------
    Cria o jogo depois que todos os módulos (inclusive os que alteram a classe Game) foram carregados. Deve ser sempre o último do manifesto.

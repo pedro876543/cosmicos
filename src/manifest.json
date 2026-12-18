@@ -33,6 +33,7 @@
     "src/js/powers/mira/08q-dimensionais.js",
     "src/js/powers/mira/08r-telecinese-ampliada.js",
     "src/js/powers/mira/08ra-atmosfera-mistica.js",
+    "src/js/powers/mira/08rb-caos-absoluto.js",
     "src/js/powers/nara/08s-telecinese.js",
     "src/js/characters/08t-cabelos.js",
     "src/js/ui/08u-circulo-categorias.js",
@@ -43,6 +44,7 @@
     "src/js/core/12-jogo.js",
     "src/js/ui/08v-menu-carregamento.js",
     "src/js/ui/08x-tutoriais-tela.js",
+    "src/js/ui/08y-seletor-manifestacao.js",
     "src/js/core/99-inicio.js"
   ]
 }

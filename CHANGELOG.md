@@ -1,5 +1,28 @@
 # Changelog
 
+## V0.15A · Absolute Chaos — etapa 15A, manifestação Caos Absoluto (18/12/2026)
+- **Terceira manifestação da Mira** (`powers/mira/08rb-caos-absoluto.js`): adaptação original do jogo, independente do Darkhold.
+  Modelo próprio (não é recoloração): corpete escarlate com filigrana dourada e emblema luminoso, gola dourada, ombreiras curvas,
+  saia em painéis assimétricos, capa longa em duas camadas com três pontas e runas na barra, coroa do caos (espira central, chifres
+  laterais, fragmentos flutuando), olhos luminosos, aura com estrelas, fragmentos da realidade e runas em órbita, halo rúnico e
+  círculo no chão. As 16 vistas vêm do esqueleto 3D; o cabelo tem tabela própria de 16 vistas e estados (mais volume, flutua).
+  Postura e movimento próprios; animações de transformação (`absRise`) e de retorno (`absReturn`).
+- **Seletor de manifestações (V)**: pausa a simulação; 1 forma normal, 2 Darkhold, 3 Caos Absoluto, com descrição curta; V ou Esc
+  fecham. Só uma manifestação fica ativa: ativar uma encerra a outra. Possessão, sonho e forma astral continuam bloqueando.
+  Na Nara, V segue como antes.
+- **Transformação em 9 momentos** (2,8 s): energia nas mãos, objetos próximos vibram, runas surgem, energia converge, levitação
+  (a altitude de voo é preservada), distorção e escurecimento discreto, onda que empurra o que está perto (sem dano), troca de traje,
+  coroa e aura, poderes amplificados. Retorno à forma normal com animação própria (0,6 s).
+- Nova opção **"Animações longas de transformação"** (configurações do menu e da pausa): desligada, a transformação leva 0,6 s.
+- **Amplificação por modificadores** (sem cópias de habilidades): potência ×1,3; custo −20%; alcance de mira +20% (novo
+  `AbilityManager.reach`); área (domínio "tamanho") +25%; duração +25%; força +20%; +1 alvo onde há limite; telecinese com +2 alvos,
+  alcance e arremesso +20%, massa +25% (continua só com entidades manipuláveis); resistências mágica e mental +0,2, psíquica +0,1.
+  Custos: 35 de energia para ativar, 1,5 por segundo para manter, 8 s de recarga ao sair. Os feitiços proibidos continuam exigindo o Darkhold.
+- Energia (mãos, projéteis, telecinese) com a paleta do Caos Absoluto; círculo de categorias com identidade dourada e escarlate.
+- Habilidade **Caos Absoluto** no Grimório (categoria própria), com tutorial e treino prático de 2 passos; tutoriais do Darkhold,
+  texto geral de transformações e controles atualizados para o seletor.
+- Cabelos (`08t`): cada forma pode trazer `hair16` e `hairStates` próprios.
+
 ## V0.15.5A · Mystic Atmosphere — etapa 15.5A, identidade visual e motor de efeitos (18/12/2026)
 - **Motor de efeitos compartilhado** (`powers/engine/08da-motor-efeitos.js`): paletas por manifestação (Magia do Caos, Darkhold,
   Caos Absoluto e uma psíquica reservada para a Nara), partículas próprias reaproveitadas (fumaça, brasas, fragmentos), rastros,
