@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Scarlet Witch & Phoenix — V0.15B | Absolute Chaos</title>
+<title>Scarlet Witch & Phoenix — V0.15C | Absolute Chaos</title>
 <meta name="claude:search" content="Protótipo jogável de um RPG de ação top-down 2.5D feito em Canvas, com tela inicial animada e seleção entre duas heroínas originais: uma tecelã de runas carmesim e uma telepata de energia rosa e violeta, cada uma com visual, animações, efeitos, interface e círculo de habilidades próprios. O jogador explora uma cidade moderna com centro comercial, bairro residencial, praça, parque com lago, área industrial, região abandonada, ruínas místicas e uma área de testes física; dá para pegar, carregar, empurrar e quebrar objetos, abrir portões e conversar com moradores que têm rotinas e reagem ao que acontece, guiando um personagem provisório com teclado e mouse. Tem um motor de habilidades experimentais (projétil, esfera carregada, barreira, feixe contínuo, onda de repulsão e recuperação) com barra de dez espaços, círculo rúnico de seleção e catálogo, combate básico de teste (golpes em sequência, defesa e esquiva), inimigos provisórios corpo a corpo, de longa distância e resistentes numa zona de treinamento, estados como atordoado e derrubado, efeitos sonoros procedurais, tela de derrota com reaparecimento, minimapa, barras de vida e energia, inspeção de objetos, menu de pausa com modo de treinamento e painel de desempenho.">
 <style>
 :root{--panel:rgba(17,15,24,.8);--line:rgba(255,255,255,.09);--ink:#efedf5;--muted:#a39fb3;--acc:#ff5a76;--en1:#7b47e0;--en2:#e9a84a;--acc2:#ffd27a}
@@ -306,7 +306,7 @@ body:not(.ready) .hud,body:not(.ready) #hint{display:none!important}
    ===================================================================== */
 
 /* ---------- 0. VERSÃO E CONFIGURAÇÃO ---------- */
-const VERSION = { id:'0.15b', label:'V0.15B', stage:'Absolute Chaos' };
+const VERSION = { id:'0.15c', label:'V0.15C', stage:'Absolute Chaos' };
 const CONFIG = {
   world:  { width:2400, height:2200, seed:1306, edge:8 },
   sim:    { step:1/120, maxSteps:12 },
@@ -3897,6 +3897,166 @@ const _fxBurstV=FxSystem.prototype.burst;FxSystem.prototype.burst=function(name,
   if(P.vfx)VFX.impact(this,x,y,z,P.vfx,Math.max(0.5,o.scale||1),o);};
 const _fxDrawV=FxSystem.prototype.draw;FxSystem.prototype.draw=function(c,v){VFX.drawUnder(c,this,v);_fxDrawV.call(this,c,v);VFX.drawOver(c,this,v);};
 const _csDrawWorldV=CombatSystem.prototype.drawWorld;CombatSystem.prototype.drawWorld=function(c,v,cam){VFX.tune();return _csDrawWorldV.call(this,c,v,cam);};
+
+/* ---------- 8DB. DESTRUIÇÃO AMBIENTAL AVANÇADA (ETAPA 15C) ----------
+   Amplia o sistema de objetos (7C) sem trocar suas regras de dano:
+   - fragmentos e efeitos proporcionais ao material (estilhaços de vidro, pedaços de concreto e poeira, chapas e faíscas de metal,
+     lascas de madeira, folhas, flocos de materiais leves);
+   - deformação metálica, trincas e rachaduras nos estados danificado e quebrado;
+   - carcaças: veículos e estruturas metálicas pesadas não somem ao ser destruídos, ficam amassados e chamuscados;
+   - restos no chão por tipo (postes e semáforos caídos, tocos de árvore, cacos de vidro);
+   - marcas de impacto no chão e danos parciais nas fachadas dos prédios (janelas quebradas, reboco arrancado, fuligem), só visuais;
+   - incêndios simulados curtos em materiais inflamáveis e veículos atingidos por energia.
+   Quantidade e duração são limitadas (ENV_LIM). A estrutura do mapa (prédios, chão, colisões dos prédios) nunca é removida, e tudo
+   volta ao normal com a restauração do cenário, a Restauração coletiva ou a Reconstrução pelo Caos. */
+
+// 8DB.1 Classes de material e paletas de efeito
+const MAT_CLASS={vidro:'vidro',ceramica:'vidro',concreto:'pedra',pedra:'pedra',alvenaria:'pedra',entulho:'pedra',metal:'metal',ferrugem:'metal',
+  madeira:'madeira',papel:'leve',plastico:'leve',tecido:'leve',borracha:'leve',organico:'leve',vegetacao:'planta',agua:null};
+Object.assign(VFX_PAL,{
+  poeira:{core:'235,228,214',hot:'200,192,178',mid:'168,160,148',deep:'120,114,104',dark:'80,76,70',smoke:'150,144,134',spark:'220,214,200'},
+  faisca:{core:'255,252,235',hot:'255,214,120',mid:'255,170,60',deep:'200,100,30',dark:'90,50,20',smoke:'70,70,74',spark:'255,246,210'},
+  fogo:{core:'255,244,200',hot:'255,170,60',mid:'245,110,30',deep:'190,50,20',dark:'70,20,10',smoke:'58,52,48',spark:'255,214,120'},
+  vidro:{core:'240,252,255',hot:'200,236,248',mid:'150,206,224',deep:'100,160,180',dark:'60,90,100',smoke:'200,220,226',spark:'240,252,255'},
+  seiva:{core:'220,240,190',hot:'150,200,110',mid:'95,154,74',deep:'63,117,54',dark:'40,70,30',smoke:'120,110,90',spark:'200,230,160'},
+});
+const ENV_LIM={frag:150,marks:40,markLife:50,fires:8,facade:60,facadePer:7};
+const FRAG_SHAPE={vidro:'tri',pedra:'chunk',metal:'plate',madeira:'splinter',planta:'leaf',leve:'flake'};
+const POLE_KINDS=['lamp','trafficLight','sign','bollard','hydrant','mailbox'];
+const envOf=os=>os._env||(os._env={marks:[],fires:[],fac:[],t:0});
+
+// 8DB.2 Fragmentos por material
+ObjectSystem.prototype.burst=function(x,y,z,mat,n,size,o={}){const cl=MAT_CLASS[mat]||'pedra',cols=(MATERIALS[mat]||MATERIALS.concreto).debris||['#8a8476'],r=new RNG((x*13+y*7+this.fragments.length*31)|0);
+  const mul={vidro:1.7,pedra:1.1,metal:0.55,madeira:1,planta:1.3,leve:1}[cl]||1,m=Math.round(n*mul*Math.max(0.4,VFX.q));
+  for(let i=0;i<m;i++){if(this.fragments.length>=ENV_LIM.frag)this.fragments.shift();const a=o.dir!=null?o.dir+(r.next()-0.5)*1.6:r.next()*TAU,s=r.range(30,cl==='vidro'?150:110)*(o.spd||1);
+    const f={x,y,z:z+r.range(1,Math.max(1.5,size)),vx:Math.cos(a)*s,vy:Math.sin(a)*s*0.8,vz:r.range(60,cl==='planta'?120:200),s:r.range(0.8,2.2)*(size>8?1.4:1),col:r.pick(cols),life:r.range(1.8,3),rot:r.next()*TAU,vr:r.range(-12,12),sh:FRAG_SHAPE[cl]||'chunk'};
+    if(cl==='vidro'){f.s*=0.8;f.life*=0.8;}else if(cl==='planta'){f.gm=0.25;f.drag=2.2;f.life*=1.4;}else if(cl==='leve'){f.gm=0.5;f.drag=1.2;}else if(cl==='madeira')f.s*=1.1;
+    this.fragments.push(f);}
+  const fx=this.g.combat&&this.g.combat.fx;if(!fx||o.quiet)return;const k=Math.min(2,size/8+0.4);
+  if(cl==='pedra')VFX.smoke(fx,x,y,z+2,VFX_PAL.poeira,3*k,{size:1+k*0.6,spd:22,a:0.6,life:1.4});
+  else if(cl==='metal')VFX.embers(fx,x,y,z+size*0.5,VFX_PAL.faisca,6*k,{spd:150,up:90,grav:220});
+  else if(cl==='vidro')VFX.embers(fx,x,y,z+size*0.6,VFX_PAL.vidro,4*k,{spd:90,up:60,grav:200});
+  else if(cl==='madeira'||cl==='planta')VFX.smoke(fx,x,y,z+2,cl==='planta'?VFX_PAL.seiva:VFX_PAL.poeira,1.5*k,{size:0.8+k*0.4,spd:14,a:0.4});};
+ObjectSystem.prototype.update=function(dt){const G=PHYS.gravity;for(let i=this.fragments.length-1;i>=0;i--){const f=this.fragments[i];if(f.drag){const k=Math.exp(-f.drag*dt);f.vx*=k;f.vy*=k;if(f.vz<0)f.vz*=k;}
+    f.vz-=G*(f.gm??1)*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.z+=f.vz*dt;f.rot+=f.vr*dt;if(f.sh==='leaf')f.x+=Math.sin(f.life*5+f.rot)*8*dt;
+    if(f.z<0){f.z=0;f.vz=-f.vz*(f.sh==='tri'?0.15:0.3);f.vx*=0.55;f.vy*=0.55;f.vr*=0.5;if(Math.abs(f.vz)<20)f.vz=0;}f.life-=dt;if(f.life<=0)this.fragments.splice(i,1);}
+  envUpdate(this,dt);};
+
+// 8DB.3 Trincas, rachaduras e deformação metálica nos estados danificado e quebrado
+{const SV=ObjectSystem.prototype.staticVisual;ObjectSystem.prototype.staticVisual=function(e){SV.call(this,e);if(!e.sprite||e.state==='intacto'||e._wreck||!e._origSprite||e.sprite===e._origSprite)return;
+  const cl=MAT_CLASS[e.props&&e.props.material],cv=e.sprite.canvas,c=cv.getContext('2d'),W=cv.width,H=cv.height,rng=new RNG(e.id*31+7),br=e.state==='quebrado';c.save();c.globalCompositeOperation='source-atop';
+  if(cl==='metal'){for(let i=0;i<(br?6:3);i++){const x=rng.range(0.15,0.85)*W,y=rng.range(0.25,0.85)*H,r=rng.range(3,7)*SPR;c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(x,y,r,r*0.6,rng.next()*3,0,TAU);c.fill();
+      c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=SPR*0.6;c.beginPath();c.arc(x,y-r*0.2,r*0.8,3.6,5.6);c.stroke();}
+    if(e.kind==='car'){c.strokeStyle='rgba(235,245,255,.85)';c.lineWidth=SPR*0.45;for(let i=0;i<(br?2:1);i++){const x=rng.range(0.3,0.7)*W,y=rng.range(0.2,0.45)*H;for(let k=0;k<6;k++){const a=k*TAU/6+rng.next()*0.5,L=rng.range(3,7)*SPR;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*L,y+Math.sin(a)*L);c.stroke();}}}}
+  else if(cl==='vidro'){c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=SPR*0.5;for(let i=0;i<(br?3:1);i++){const x=rng.range(0.25,0.75)*W,y=rng.range(0.25,0.7)*H;for(let k=0;k<7;k++){const a=k*TAU/7+rng.next()*0.4,L=rng.range(5,12)*SPR;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*L,y+Math.sin(a)*L);c.stroke();}}}
+  else if(cl==='madeira'||cl==='planta'){c.strokeStyle='rgba(30,18,8,.7)';c.lineWidth=SPR*0.7;for(let i=0;i<(br?5:2);i++){const x=rng.range(0.2,0.8)*W,y=rng.range(0.15,0.85)*H;c.beginPath();c.moveTo(x,y);c.lineTo(x+rng.range(-2,2)*SPR,y+rng.range(6,12)*SPR);c.stroke();}}
+  c.restore();};}
+// carcaça amassada e chamuscada (cache por objeto)
+function wreckSprite(e){const o=e._origSprite||e.sprite,cv=makeCanvas(o.canvas.width,o.canvas.height),c=cv.getContext('2d'),W=cv.width,H=cv.height,rng=new RNG(e.id*17+3);
+  c.drawImage(o.canvas,0,Math.round(H*0.06),W,Math.round(H*0.94));c.globalCompositeOperation='source-atop';c.fillStyle='rgba(28,20,18,.55)';c.fillRect(0,0,W,H);
+  for(let i=0;i<9;i++){const x=rng.range(0.1,0.9)*W,y=rng.range(0.2,0.9)*H,r=rng.range(3,8)*SPR;c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(x,y,r,r*0.55,rng.next()*3,0,TAU);c.fill();
+    c.strokeStyle='rgba(200,190,180,.28)';c.lineWidth=SPR*0.6;c.beginPath();c.arc(x,y-r*0.25,r*0.8,3.5,5.7);c.stroke();}
+  const g=c.createRadialGradient(W*0.5,H*0.55,2,W*0.5,H*0.55,W*0.6);g.addColorStop(0,'rgba(10,6,5,.55)');g.addColorStop(1,'rgba(10,6,5,0)');c.fillStyle=g;c.fillRect(0,0,W,H);return{canvas:cv,w:o.w,h:o.h};}
+
+// 8DB.4 Destruição: carcaças, restos por tipo e incêndios
+{const DS=ObjectSystem.prototype.destroy;ObjectSystem.prototype.destroy=function(e){const P=e.props||{},mat=P.material,cl=MAT_CLASS[mat],ty=e._lastDType,cs=this.g.combat,E=envOf(this);
+  const size=Math.max(e.h||4,(e.r||e.hw||(e.fp?e.fp.w/2:4))),wreck=e.isStatic&&cl==='metal'&&(P.mass||0)>=400&&!!e.sprite&&!e._removed;
+  if(wreck){if(!e._origSprite)e._origSprite=e.sprite;e._wreck=true;e.sprite=wreckSprite(e);if(e.collider){e._top0=e.collider.top;e.collider.top=Math.round((e.collider.top||e.h||10)*0.65);}
+    this.burst(e.x,e.y,e.z||0,mat,Math.round(clamp(size*0.8,6,14)),size);if(e.kind==='car')this.burst(e.x,e.y,(e.h||8)*0.6,'vidro',8,4,{quiet:true});
+    this.debris.push({id:e.id,x:e.x,y:e.y,r:clamp(size*1.1,6,18),cols:(MATERIALS[mat]||MATERIALS.concreto).debris||['#777'],seed:e.id});this.stats.destroyed++;
+    VFX.smoke(cs.fx,e.x,e.y,(e.h||8)*0.6,VFX_PAL.fogo,4,{size:1.6,spd:12,a:0.7,life:2});}
+  else{DS.call(this,e);const d=this.debris.find(d=>d.id===e.id);if(d){d.cl=cl;if(POLE_KINDS.includes(e.kind)){d.pole=true;d.len=clamp(e.h||20,10,40);d.ang=(e.id*2.39)%TAU;d.col=e.kind==='trafficLight'?'#4c5258':e.kind==='hydrant'?'#b8402e':'#6c737a';}
+      if(e.kind==='tree'){d.stump=true;d.r=Math.max(d.r,12);}if(cl==='vidro')d.glass=true;}}
+  if(cs){cs.sfx.play(cl==='vidro'?'envGlass':cl==='metal'?'envMetal':cl==='madeira'||cl==='planta'?'envWood':'envStone',e,0.8);
+    if(e.kind==='tree'||cl==='planta')this.burst(e.x,e.y,(e.canopy?e.canopy.y:e.h||10)*0.8,'vegetacao',10,8,{quiet:true});
+    if(POLE_KINDS.includes(e.kind)&&e.kind!=='hydrant'&&e.kind!=='mailbox')VFX.embers(cs.fx,e.x,e.y,(e.h||20)*0.8,VFX_PAL.faisca,10,{spd:120,up:60,grav:200});}
+  // incêndio: materiais inflamáveis atingidos por energia ou calor; veículos podem pegar fogo
+  const fl=(MATERIALS[mat]||{}).flammability||0,hot=ty==='energetico'||ty==='termico'||ty==='magico';
+  if((fl>=0.5&&hot)||(e.kind==='car'&&(hot||Math.random()<0.3)))envIgnite(this,e.x,e.y,clamp(size*0.9,8,18),e.kind==='car'?9:6+fl*4,e.id);};}
+function envIgnite(os,x,y,r,dur,id){const E=envOf(os),g=os.g,near=E.fires.find(f=>Math.hypot(f.x-x,f.y-y)<r);if(near){near.dur=Math.max(near.dur,near.t+dur);return near;}
+  if(E.fires.length>=ENV_LIM.fires)E.fires.shift();const f={x,y,r,t:0,dur,acc:0,em:0,id,seed:Math.random()*99};E.fires.push(f);if(g.combat){g.combat.sfx.play('envFire',f,0.7);g.combat.noise(x,y,null,0.7,'Fogo por perto');}return f;}
+
+// 8DB.5 Reação aos golpes (faíscas, poeira, cacos) e tipo do último dano
+{const DM=ObjectSystem.prototype.damage;ObjectSystem.prototype.damage=function(e,amt){const st=e.state;DM.call(this,e,amt);const cs=this.g.combat;if(!cs||amt<4||e.state==='destruido'||st==='destruido')return;
+  const T=cs.time;if(T-(e._envT||-9)<0.15)return;e._envT=T;const cl=MAT_CLASS[e.props&&e.props.material],z=(e.z||0)+(e.h||8)*0.5;
+  if(cl==='metal'){VFX.embers(cs.fx,e.x,e.y,z,VFX_PAL.faisca,3+Math.min(5,amt/8),{spd:130,up:70,grav:220});cs.sfx.play('envMetal',e,0.35);}
+  else if(cl==='pedra'){this.burst(e.x,e.y,z*0.6,e.props.material,2,3,{quiet:true});VFX.smoke(cs.fx,e.x,e.y,z*0.6,VFX_PAL.poeira,1,{size:0.8,spd:12,a:0.5});}
+  else if(cl==='vidro'){this.burst(e.x,e.y,z,e.props.material,3,3,{quiet:true});cs.sfx.play('envGlass',e,0.3);}
+  else if(cl==='madeira'||cl==='planta')this.burst(e.x,e.y,z,e.props.material,2,3,{quiet:true});};}
+{const TO=DamageSystem.prototype.toObject;DamageSystem.prototype.toObject=function(e,h){if(e&&h)e._lastDType=h.type;return TO.call(this,e,h);};}
+
+// 8DB.6 Marcas de impacto no chão e danos nas fachadas dos prédios
+const SCORCH_CV=(()=>{let cv=null;return()=>{if(cv)return cv;cv=makeCanvas(64,64);const c=cv.getContext('2d'),g=c.createRadialGradient(32,32,2,32,32,31);g.addColorStop(0,'rgba(12,8,8,.75)');g.addColorStop(0.55,'rgba(26,16,14,.45)');g.addColorStop(1,'rgba(26,16,14,0)');
+  c.fillStyle=g;c.fillRect(0,0,64,64);const r=new RNG(77);c.strokeStyle='rgba(8,5,5,.7)';c.lineWidth=1.2;for(let i=0;i<9;i++){let x=32,y=32;const a=i*TAU/9+r.range(-0.3,0.3);c.beginPath();c.moveTo(x,y);for(let k=1;k<=4;k++){x=32+Math.cos(a+r.range(-0.25,0.25))*k*7;y=32+Math.sin(a+r.range(-0.25,0.25))*k*7;c.lineTo(x,y);}c.stroke();}return cv;};})();
+function envMark(os,x,y,r,a=1){const E=envOf(os),m=E.marks.find(m=>Math.hypot(m.x-x,m.y-y)<Math.max(6,m.r*0.5));if(m){m.r=Math.min(30,Math.max(m.r,r));m.a=Math.min(1,m.a+0.3*a);m.t=0;return m;}
+  if(E.marks.length>=ENV_LIM.marks)E.marks.shift();const k={x,y,r:clamp(r,4,30),a:clamp(a,0.3,1),t:0};E.marks.push(k);return k;}
+// fachada: frente (face sul visível) ou cobertura; tipo janela (vidro) ou reboco
+function envFacade(os,b,x,y,z,power){if(!b||b.kind!=='building'||power<8)return null;const E=envOf(os),fx=b.fx??b.fp.x,fy=b.fy??b.fp.y,w=b.w??b.fp.w,d=b.d??b.fp.h,H=b.h||20,L=b._fac||(b._fac=[]);
+  const front=y>=fy+d-8,mx=clamp(x,fx+4,fx+w-4),zz=front?clamp(z>2?z:6+Math.random()*(H-12),5,H-4):0,my=front?fy+d:clamp(y,fy+3,fy+d-3),r=clamp(3+power*0.12,3,11);
+  const near=L.find(m=>m.front===front&&Math.hypot(m.x-mx,(m.y-m.zz)-(my-zz))<r+3);if(near){near.r=Math.min(13,near.r+1.5);near.k=Math.min(1,near.k+0.25);}
+  else{if(L.length>=ENV_LIM.facadePer){L[0].r=Math.min(13,L[0].r+1);}else{const m={x:mx,y:my,zz,front,r,k:0.6,win:front&&Math.random()<0.55,seed:Math.random()*999};L.push(m);E.fac.push({b,m});
+      if(E.fac.length>ENV_LIM.facade){const o=E.fac.shift(),i=o.b._fac?o.b._fac.indexOf(o.m):-1;if(i>=0)o.b._fac.splice(i,1);}
+      os.burst(mx,my,zz,m.win?'vidro':(b.material||'alvenaria'),m.win?6:5,3,{quiet:true});}}
+  const cs=os.g.combat;if(cs){VFX.smoke(cs.fx,mx,my,zz,VFX_PAL.poeira,2,{size:1,spd:14,a:0.55});cs.sfx.play('envStone',{x:mx,y:my},0.4);}return true;}
+// desenho das marcas na fachada (sobre o próprio prédio)
+const _bldDraw15c=Building.prototype.draw;Building.prototype.draw=function(c,t){_bldDraw15c.call(this,c,t);const L=this._fac;if(!L||!L.length)return;const H=this.h||20;
+  for(const m of L){const cx=m.x,cy=m.front?m.y-m.zz:m.y-H,r=m.r,rng=new RNG(m.seed|0);if(!m.front){c.globalAlpha=0.3*m.k;c.drawImage(SCORCH_CV(),cx-r,cy-r*0.6,r*2,r*1.2);c.globalAlpha=1;continue;}c.globalAlpha=0.55*m.k;c.drawImage(SCORCH_CV(),cx-r*1.8,cy-r*1.4,r*3.6,r*2.8);c.globalAlpha=1;
+    c.fillStyle=m.win?'rgba(22,26,34,.9)':'rgba(70,58,52,.85)';c.beginPath();const n=7;for(let i=0;i<n;i++){const a=i*TAU/n,rr=r*(m.win?0.55:0.45)*rng.range(0.6,1.1),px=cx+Math.cos(a)*rr,py=cy+Math.sin(a)*rr*(m.front?1:0.6);i?c.lineTo(px,py):c.moveTo(px,py);}c.closePath();c.fill();
+    if(m.win){c.strokeStyle='rgba(200,232,245,.75)';c.lineWidth=0.5;for(let i=0;i<5;i++){const a=rng.next()*TAU;c.beginPath();c.moveTo(cx+Math.cos(a)*r*0.5,cy+Math.sin(a)*r*0.5);c.lineTo(cx+Math.cos(a)*r*0.9,cy+Math.sin(a)*r*0.9);c.stroke();}}
+    c.strokeStyle='rgba(20,15,14,.7)';c.lineWidth=0.6;for(let i=0;i<4;i++){let x=cx,y=cy;const a=rng.next()*TAU;c.beginPath();c.moveTo(x,y);for(let k=0;k<3;k++){x+=Math.cos(a+rng.range(-0.5,0.5))*r*0.45;y+=Math.sin(a+rng.range(-0.5,0.5))*r*0.45;c.lineTo(x,y);}c.stroke();}}};
+// explosões marcam o chão e atingem as fachadas próximas; projéteis que acertam prédios deixam marcas no ponto exato
+{const EX=Mech.explosion;Mech.explosion=function(g,src,x,y,r,dmg,o={}){const Q=EX.call(this,g,src,x,y,r,dmg,o);try{const os=g.objects;if(dmg>=10&&!(o.z>30))envMark(os,x,y,Math.min(r*0.45,26),Math.min(1,dmg/40));
+    if(dmg>=12){const seen=new Set();for(const b of g.world.colHash.query({x:x-r,y:y-r,w:r*2,h:r*2},[]))if(b.kind==='building'&&!seen.has(b)){seen.add(b);const C=b.collider;if(!C||C.type!=='rect')continue;
+      const cx=clamp(x,C.x,C.x+C.w),cy=clamp(y,C.y,C.y+C.h),dd=Math.hypot(cx-x,cy-y);if(dd<=r)envFacade(os,b,cx,cy,(o.z||0)+6+Math.random()*14,dmg*(1-dd/(r+1)));}}}catch(err){}return Q;};}
+{const EN=ProjectileSystem.prototype.end;ProjectileSystem.prototype.end=function(p,why){if(why==='wall'&&!p.dead&&p.damage*(p.intensity??1)>=12){try{for(const b of this.g.world.colHash.query({x:p.x-6,y:p.y-6,w:12,h:12},[]))if(b.kind==='building'){envFacade(this.g.objects,b,p.x,p.y,p.z,p.damage*(p.intensity??1));break;}}catch(err){}}return EN.call(this,p,why);};}
+// objetos arremessados com muita força contra prédios também marcam a fachada
+{const SH=ObjectSystem.prototype.onStaticHit;ObjectSystem.prototype.onStaticHit=function(o,body,j){if(o&&o.kind==='building'&&body){const dv=j/Math.max(body.mass||1,1);if(dv>200)envFacade(this,o,body.x,body.y,(body.z||0)+(body.h||6)*0.5,dv*0.15);}return SH.call(this,o,body,j);};}
+
+// 8DB.7 Incêndios simulados (curtos, limitados, ferem quem fica dentro) e envelhecimento das marcas
+function envUpdate(os,dt){const E=os._env;if(!E)return;const g=os.g,cs=g.combat;E.t+=dt;
+  for(const m of E.marks){m.t+=dt;}if(E.marks.length&&E.marks[0].t>ENV_LIM.markLife)E.marks=E.marks.filter(m=>m.t<ENV_LIM.markLife);
+  for(let i=E.fires.length-1;i>=0;i--){const f=E.fires[i];f.t+=dt;if(f.t>=f.dur){if(cs)VFX.smoke(cs.fx,f.x,f.y,4,VFX_PAL.fogo,3,{size:1.4,spd:10,a:0.6,life:2});E.fires.splice(i,1);continue;}if(!cs)continue;
+    f.em-=dt;if(f.em<=0){f.em=0.09;const k=Math.min(1,(f.dur-f.t)/1.5,f.t/0.4);VFX.embers(cs.fx,f.x+(Math.random()-0.5)*f.r,f.y+(Math.random()-0.5)*f.r*0.5,3,VFX_PAL.fogo,1.4*k,{spd:14,min:2,up0:30,up:70,grav:-30,life:1.4});if(Math.random()<0.3)VFX.smoke(cs.fx,f.x,f.y,f.r,VFX_PAL.fogo,1,{size:1.2,spd:8,a:0.5*k,life:1.8});}
+    f.acc+=dt;if(f.acc>=0.5){f.acc=0;for(const a of cs.actorsNear(f.x,f.y,f.r+8)){if(!a.combat||!a.combat.alive||(a.z||0)>12)continue;if(Math.hypot(a.x-f.x,(a.y-f.y)*1.4)>f.r+a.radius*0.5)continue;
+      cs.damage.apply(a,{type:'termico',amount:2,dir:norm(a.x-f.x,a.y-f.y),knock:30,label:'Fogo',source:null});}}}}
+function drawFires(os,c,v){const E=os._env;if(!E||!E.fires.length)return;const t=performance.now()/1000,vv=expand(v,30);c.save();
+  for(const f of E.fires){if(!inRect(vv,f.x,f.y))continue;const k=Math.min(1,(f.dur-f.t)/1.5,f.t/0.4);VFX.ground(c,f.x,f.y,f.r*2.2,VFX_PAL.fogo.hot,0.45*k);c.globalCompositeOperation='lighter';
+    for(let j=0;j<5;j++){const sx=f.x+Math.sin(f.seed+j*2.1)*f.r*0.55,sy=f.y+Math.cos(f.seed+j*1.7)*f.r*0.25,h=f.r*(1+0.9*k)*(0.55+0.45*Math.abs(Math.sin(t*(7+j)+f.seed+j))),w=f.r*0.28,sw=Math.sin(t*5+j)*w*0.6;
+      c.fillStyle=`rgba(245,110,30,${0.5*k})`;c.beginPath();c.moveTo(sx-w,sy);c.quadraticCurveTo(sx-w*0.6+sw,sy-h*0.6,sx+sw*1.4,sy-h);c.quadraticCurveTo(sx+w*0.6+sw,sy-h*0.6,sx+w,sy);c.closePath();c.fill();
+      c.fillStyle=`rgba(255,226,150,${0.55*k})`;c.beginPath();c.moveTo(sx-w*0.45,sy);c.quadraticCurveTo(sx-w*0.3+sw,sy-h*0.4,sx+sw,sy-h*0.62);c.quadraticCurveTo(sx+w*0.3+sw,sy-h*0.4,sx+w*0.45,sy);c.closePath();c.fill();}
+    VFX.glow(c,f.x,f.y-f.r*0.6,f.r*1.6,VFX_PAL.fogo.hot,0.35*k);c.globalCompositeOperation='source-over';}c.restore();}
+ObjectSystem.prototype.drawFragments=function(c,v){const vv=expand(v,20);for(const f of this.fragments){if(!inRect(vv,f.x,f.y))continue;const a=Math.min(1,f.life*1.5),s=f.s;c.globalAlpha=a*0.3;c.fillStyle='#000';c.fillRect(f.x-s*0.5+1,f.y-s*0.3,s,s*0.6);
+    c.globalAlpha=a;c.save();c.translate(f.x,f.y-f.z);c.rotate(f.rot);c.fillStyle=f.col;
+    switch(f.sh){case'tri':c.beginPath();c.moveTo(-s*0.6,s*0.4);c.lineTo(s*0.1,-s*0.7);c.lineTo(s*0.6,s*0.5);c.closePath();c.fill();if(Math.sin(f.life*20+f.rot*3)>0.6){c.fillStyle='rgba(255,255,255,.9)';c.fillRect(-0.3,-0.3,0.6,0.6);}break;
+      case'splinter':c.fillRect(-s,-s*0.18,s*2,s*0.36);break;case'leaf':c.beginPath();c.ellipse(0,0,s*0.7,s*0.35,0,0,TAU);c.fill();break;
+      case'plate':c.fillRect(-s*0.7,-s*0.25,s*1.4,s*0.5);c.fillStyle='rgba(255,255,255,.35)';c.fillRect(-s*0.7,-s*0.25,s*1.4,s*0.12);break;
+      case'flake':c.fillRect(-s*0.5,-s*0.3,s,s*0.6);break;
+      default:c.beginPath();c.moveTo(-s*0.5,-s*0.3);c.lineTo(s*0.2,-s*0.55);c.lineTo(s*0.55,s*0.1);c.lineTo(0,s*0.5);c.lineTo(-s*0.5,s*0.3);c.closePath();c.fill();}
+    c.restore();}c.globalAlpha=1;drawFires(this,c,v);};
+{const DG=ObjectSystem.prototype.drawGround;ObjectSystem.prototype.drawGround=function(c,v){const E=this._env,vv=expand(v,40);
+  if(E)for(const m of E.marks){if(!inRect(vv,m.x,m.y))continue;const k=m.a*Math.min(1,(ENV_LIM.markLife-m.t)/8);if(k<=0.02)continue;c.globalAlpha=k*0.85;c.drawImage(SCORCH_CV(),m.x-m.r,m.y-m.r*0.62,m.r*2,m.r*1.24);}c.globalAlpha=1;
+  DG.call(this,c,v);
+  for(const d of this.debris){if(!inRect(vv,d.x,d.y))continue;if(d.pole){const ex=d.x+Math.cos(d.ang)*d.len,ey=d.y+Math.sin(d.ang)*d.len*0.6;c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=3.2;c.beginPath();c.moveTo(d.x+1,d.y+1.5);c.lineTo(ex+1,ey+1.5);c.stroke();
+      c.strokeStyle=d.col||'#6c737a';c.lineWidth=2.2;c.beginPath();c.moveTo(d.x,d.y);c.lineTo(ex,ey);c.stroke();c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=0.6;c.beginPath();c.moveTo(d.x,d.y-0.6);c.lineTo(ex,ey-0.6);c.stroke();}
+    if(d.stump){c.fillStyle='#4a3424';ell(c,d.x,d.y-1,3.4,2.2);c.fill();c.fillStyle='#8a6a48';ell(c,d.x,d.y-2.6,3,1.6);c.fill();}
+    if(d.glass){const r=new RNG(d.seed+5),t=performance.now()/1000;for(let i=0;i<5;i++){const a=r.next()*TAU,rr=r.next()*d.r;if(Math.sin(t*3+i*1.7+d.seed)>0.7){c.fillStyle='rgba(235,250,255,.85)';c.fillRect(d.x+Math.cos(a)*rr,d.y+Math.sin(a)*rr*0.6,0.8,0.8);}}}}};}
+
+// 8DB.8 Restauração do cenário: carcaças, marcas, fachadas e incêndios também voltam ao normal
+function envClear(os,rect){const E=os._env;if(!E)return 0;let n=0;const inR=(x,y)=>!rect||inRect(rect,x,y);
+  const m0=E.marks.length;E.marks=E.marks.filter(m=>!inR(m.x,m.y));n+=m0-E.marks.length;const f0=E.fires.length;E.fires=E.fires.filter(f=>!inR(f.x,f.y));n+=f0-E.fires.length;
+  E.fac=E.fac.filter(o=>{if(inR(o.m.x,o.m.y)){const L=o.b._fac,i=L?L.indexOf(o.m):-1;if(i>=0)L.splice(i,1);n++;return false;}return true;});return n;}
+{const RS=ObjectSystem.prototype.restore;ObjectSystem.prototype.restore=function(e){if(e&&e._wreck){e._wreck=false;if(e.collider&&e._top0!=null)e.collider.top=e._top0;}const E=this._env;if(E&&e)E.fires=E.fires.filter(f=>f.id!==e.id);return RS.call(this,e);};
+ const RA=ObjectSystem.prototype.restoreAll;ObjectSystem.prototype.restoreAll=function(){const n=RA.call(this);envClear(this,null);return n;};
+ const RR=ObjectSystem.prototype.restoreRegion;ObjectSystem.prototype.restoreRegion=function(rect){const n=RR.call(this,rect);envClear(this,rect);return n;};}
+
+// 8DB.9 Sons dos materiais (procedurais)
+Object.assign(SFX,{
+  envGlass:(S,o,t,g)=>{S.hiss(o,t,{dur:0.35,g:0.1*g,type:'highpass',f:4200});S.tone(o,t,{type:'triangle',f0:3200,f1:2600,dur:0.12,g:0.04*g});S.tone(o,t+0.05,{type:'triangle',f0:4100,f1:3500,dur:0.1,g:0.03*g});},
+  envMetal:(S,o,t,g)=>{S.tone(o,t,{type:'square',f0:420,f1:180,dur:0.25,g:0.05*g});S.tone(o,t,{type:'sine',f0:1260,f1:1100,dur:0.4,g:0.03*g});S.hiss(o,t,{dur:0.12,g:0.05*g,type:'bandpass',f:2500});},
+  envStone:(S,o,t,g)=>{S.hiss(o,t,{dur:0.45,g:0.11*g,type:'lowpass',f:700,f1:200});S.tone(o,t,{type:'sine',f0:90,f1:45,dur:0.3,g:0.08*g});},
+  envWood:(S,o,t,g)=>{S.tone(o,t,{type:'sawtooth',f0:240,f1:90,dur:0.18,g:0.05*g});S.hiss(o,t,{dur:0.25,g:0.07*g,type:'bandpass',f:900});},
+  envFire:(S,o,t,g)=>{S.hiss(o,t,{dur:0.9,g:0.08*g,type:'lowpass',f:900,f1:300,a:0.15});S.tone(o,t,{type:'sine',f0:70,f1:120,dur:0.6,g:0.05*g});},
+});
 
 /* ---------- 8E. PERSONAGENS JOGÁVEIS (ETAPA 09) ----------
    Heroínas originais do jogo, definidas em dados: identificação, aparência, atributos, animações, habilidades, conjuntos,
@@ -8380,6 +8540,285 @@ Object.assign(SFX,{
   xAmp:(S,o,t,g)=>{S.tone(o,t,{type:'sine',f0:330,f1:660,dur:0.6,g:0.07*g});S.tone(o,t,{type:'sine',f0:495,f1:990,dur:0.6,g:0.05*g});},
 });
 
+/* ---------- 8RD. CAOS ABSOLUTO — DEFESA E RESTAURAÇÃO EXTRAORDINÁRIAS (ETAPA 15C) ----------
+   Habilidades 17–25 da Etapa 15. Só funcionam com o Caos Absoluto ativo (def.reqAbs, regra de 8RC). Reaproveitam zonas, o campo de
+   projéteis da defesa (Ward.projCheck), os segmentos de barreira com colisão real (como a Barreira Projetada), estados, a
+   restauração do sistema de objetos (registro dos estados originais) e o motor de efeitos com a paleta do Caos Absoluto.
+   Fontes (resumo; cada habilidade guarda a sua em "origem"):
+   - Naturais/amplificadas: campos e cúpulas de proteção, barreiras e reflexão de energia (quadrinhos em geral, WandaVision,
+     Multiverso da Loucura), cura e reconstrução pela magia do caos (quadrinhos; a reconstrução de Westview em WandaVision é a
+     referência extrema), purificação de feitiços e maldições (Scarlet Witch 2015–2017).
+   - Adaptações originais do jogo: Proteção dimensional e Resistência à alteração da realidade como estados com potência comparada,
+     a Regeneração com custo contínuo, a Restauração coletiva e a Reconstrução limitadas por área e quantidade.
+   XGuard é o sistema genérico de proteção contra efeitos dimensionais e alterações da realidade impostos por outras entidades.
+   Ele já vale para estados, banimento, possessão e telecinese, e fica pronto para os confrontos futuros entre Mira e Nara. */
+
+// 8RD.1 Estados
+Object.assign(STATUS_DEFS,{
+  santuario:{label:'Santuário Escarlate',icon:'⌂',color:'#f7c780',dmgTakenMul:0.3,stack:'refresh',cancelOn:['derrotado']},
+  protDimensional:{label:'Proteção dimensional',icon:'◎',color:'#f0c46a',stack:'refresh',cancelOn:['derrotado'],magic:true},
+  resRealidade:{label:'Resistência à alteração da realidade',icon:'◇',color:'#ffe2a0',stack:'refresh',cancelOn:['derrotado'],magic:true},
+});
+ABILITY_CATEGORIES.restauracao={label:'Restauração',color:'#9fe2b8'};
+
+// 8RD.2 XGuard: proteção contra efeitos dimensionais e alterações da realidade impostos por outras entidades
+const XGUARD_KIND={banido:'dimensional',hexRotina:'realidade',hexFlutua:'realidade',semDefesa:'realidade',azar:'realidade',contido:'realidade',suspenso:'realidade'};
+const XGuard={
+  st:{dimensional:'protDimensional',realidade:'resRealidade'},label:{dimensional:'efeitos dimensionais',realidade:'alterações da realidade'},
+  powerOf(src){if(!src)return 1;const M=src.abilities;if(M&&typeof M.power==='function')return M.power();const T=src.typeKey&&ENEMY_TYPES[src.typeKey];return T&&T.magic?1+0.3*T.magic:1;},
+  // 'bloqueado' (potência do atacante até a da proteção), 'reduzido' (acima dela) ou null (sem proteção, ou efeito da própria fonte)
+  test(t,kind,src,P){if(!t||!t.combat||!src||src===t)return null;const s=t.combat.status.list.get(this.st[kind]);if(!s||s.source===src)return null;return(P??this.powerOf(src))<=(s.power||1)?'bloqueado':'reduzido';},
+  feedback(g,t,kind,res){const cs=g.combat;cs.fx.text(t.x,t.y,44,res==='bloqueado'?'protegida':'resistência parcial','#ffe2a0',9,0.9);VFX.impact(cs.fx,t.x,t.y,14,{pal:'absoluto',r:7,embers:6,dist:false},0.8);cs.sfx.play('xGuard',t,0.7);
+    const M=t.abilities;if(M&&M.emit)M.emit(kind==='dimensional'?'defesa:dimensional':'defesa:realidade',{res});if(M&&M.note&&t===g.player)M.note(res==='bloqueado'?`Protegida contra ${this.label[kind]}`:`Resistência parcial: ${this.label[kind]} enfraquecidos`);},
+  // para inimigos e personagens futuros: tenta impor um estado respeitando as proteções (power opcional = potência do efeito)
+  impose(g,src,t,key,o={}){if(!t||!t.combat)return null;return t.combat.status.add(key,Object.assign({dur:1},o,{source:src,_power:o.power}));},
+};
+{const SA=StatusSet.prototype.add;StatusSet.prototype.add=function(key,o){const kind=XGUARD_KIND[key],cb=this.o,t=cb&&cb.o;
+  if(kind&&o&&o.source&&t&&!this.list.has(key)){const res=XGuard.test(t,kind,o.source,o._power);if(res==='bloqueado'){XGuard.feedback(cb.g,t,kind,res);return null;}if(res==='reduzido'){XGuard.feedback(cb.g,t,kind,res);o=Object.assign({},o,{dur:(o.dur||1)*0.5});}}
+  return SA.call(this,key,o);};}
+// banimento e possessão (poderes dimensionais) respeitam a proteção do alvo
+for(const id of['mira_banimento','mira_possessao']){const B=ABILITY_BEHAVIORS[id];if(!B||!B.execute)continue;const EX=B.execute;B.execute=function(m,r){const t=r.target;
+  if(t&&t.combat){const res=XGuard.test(t,'dimensional',m.o,m.power());if(res==='bloqueado'){XGuard.feedback(m.g,t,'dimensional',res);m.note(`${t.name||'O alvo'} está protegido(a) contra efeitos dimensionais`);return;}}return EX.call(this,m,r);};}
+// a telecinese (da Mira ou da Nara) não captura quem resiste à alteração da realidade
+{const CAN=Telekinesis.prototype.can;Telekinesis.prototype.can=function(e,o2){if(e&&e.combat&&XGuard.test(e,'realidade',this.o,this.M&&this.M.power?this.M.power():1)==='bloqueado')return'alvo protegido contra alteração da realidade';return CAN.call(this,e,o2);};}
+// alteração física: dano molecular pela metade e empurrões psíquicos reduzidos
+{const AP=DamageSystem.prototype.apply;DamageSystem.prototype.apply=function(t,h){if(t&&t.combat&&h&&h.source&&h.source!==t){const s=t.combat.status.list.get('resRealidade');
+  if(s&&s.source!==h.source&&(h.type==='molecular'||h.type==='psiquico'))h=Object.assign({},h,h.type==='molecular'?{amount:h.amount*0.5}:{knock:(h.knock||0)*0.4});}return AP.call(this,t,h);};}
+
+// 8RD.3 Cadastro das habilidades 17–25
+const XR_ORIG=(tipo,canon)=>X_ORIG(tipo,canon);
+Object.assign(ABILITY_DEFS,{
+  mira_x_santuario:XD('mira_x_santuario',{nome:'Santuário Escarlate',nomeEn:'Scarlet Sanctuary',categoria:'defensiva',sub:'Defesa extraordinária',ativacao:'selecaoArea',alvo:'circulo',alcance:220,area:72,duracao:14,
+    custo:45,recarga:30,preparo:0.8,recuperacao:0.3,anim:'tklift2',moveMul:0.4,
+    desc:'Escolha um lugar: ergue-se uma grande cúpula que protege tudo o que está dentro — a Mira, civis, aliados e objetos. Disparos vindos de fora param na cúpula, inimigos são empurrados para fora, quem está dentro recebe 30% do dano e os objetos quase não se danificam. A cúpula tem resistência própria e cai quando ela acaba.',
+    vfx:'Cúpula dourada e escarlate com meridianos de runas, ondulações onde é atingida',sfx:'Acorde grave que se abre',ambiente:'Objetos dentro recebem 15% do dano e quase não são empurrados',
+    evolucao:'Resistência, área e duração crescem com o domínio.',origem:XR_ORIG('Inspirada nas cúpulas de proteção da personagem (quadrinhos, Multiverso da Loucura)',true)}),
+  mira_x_barreira:XD('mira_x_barreira',{nome:'Barreira do Caos',nomeEn:'Chaos Bulwark',categoria:'defensiva',sub:'Defesa extraordinária',ativacao:'toque',alvo:'direcao',alcance:0,duracao:14,
+    custo:30,recarga:16,preparo:0.35,recuperacao:0.2,anim:'tkpush',moveMul:0.5,
+    desc:'Ergue um grande arco de energia diante da Mira, na direção do cursor. Tem resistência muito alta, bloqueia passagem e ataques (os disparos da Mira atravessam) e reage a cada golpe: ondas maiores e brilho mais quente nos impactos fortes, rachaduras quando enfraquece, tremulação perto de romper.',
+    vfx:'Arco de energia com núcleo dourado; ondulações proporcionais ao dano, rachaduras e estilhaços ao romper',sfx:'Impacto grave, estalo ao romper',ambiente:'Colisão real com pessoas, objetos e projéteis; explosões próximas também a desgastam',
+    evolucao:'Resistência e duração crescem com o domínio.',origem:XR_ORIG('Inspirada nas barreiras de energia da personagem (quadrinhos e filmes)',true)}),
+  mira_x_reflexao:XD('mira_x_reflexao',{nome:'Reflexão Extraordinária',nomeEn:'Grand Reflection',categoria:'defensiva',sub:'Defesa extraordinária',ativacao:'segurar',alvo:'proprio',alcance:36,
+    custo:10,custoPorSeg:7,recarga:6,preparo:0.1,recuperacao:0.2,anim:'tklift2',moveMul:0.5,
+    desc:'Segure para manter um campo facetado em volta da Mira que devolve vários ataques ao mesmo tempo, vindos de qualquer direção, para quem os disparou (ou para outro inimigo): energia volta 20% mais forte, magia 10% e ataques psíquicos mais fracos. Ataques físicos passam. Cada ataque acima da capacidade atravessa enfraquecido.',
+    vfx:'Esfera de facetas hexagonais que acendem onde algo é refletido',sfx:'Tom cristalino a cada reflexão',ambiente:'Reflete projéteis de energia, magia e psíquicos',
+    evolucao:'Capacidade por ataque e reserva de reflexão crescem com o domínio.',origem:XR_ORIG('Inspirada na devolução de ataques energéticos (quadrinhos)',true)}),
+  mira_x_protdim:XD('mira_x_protdim',{nome:'Proteção Dimensional',nomeEn:'Dimensional Ward',categoria:'defensiva',sub:'Defesa extraordinária',ativacao:'toque',alvo:'proprio',alcance:0,area:60,duracao:20,
+    custo:25,recarga:24,preparo:0.5,recuperacao:0.2,anim:'conjure',moveMul:0.5,
+    desc:'Por 20 s, a Mira e os aliados e civis a até 60 px ficam protegidos contra efeitos dimensionais impostos por outros: banimentos, possessões e deslocamentos para outras dimensões. Efeitos com potência até a da proteção falham; os mais fortes duram metade.',
+    vfx:'Anel de runas girando aos pés e linhas de contenção verticais',sfx:'Ressonância metálica',ambiente:'—',
+    evolucao:'A potência e a duração crescem com o domínio.',origem:XR_ORIG('Adaptação original do jogo (proteções contra o Darkhold e banimentos no Multiverso da Loucura servem de referência)')}),
+  mira_x_resreal:XD('mira_x_resreal',{nome:'Resistência à Alteração da Realidade',nomeEn:'Reality Anchor',categoria:'defensiva',sub:'Defesa extraordinária',ativacao:'alternancia',alvo:'proprio',alcance:0,
+    custo:15,custoPorSeg:3,recarga:10,preparo:0.4,recuperacao:0.2,anim:'conjure',moveMul:0.8,
+    desc:'Liga e desliga uma âncora de realidade: alterações impostas por outras entidades — rotinas e gravidade do Hex, infortúnio, contenções, suspensão e captura telecinética — falham se a potência for até a da Mira, ou duram metade se for maior. Também reduz à metade o dano molecular e a 40% os empurrões psíquicos.',
+    vfx:'Contorno dourado estável e losangos girando ao redor',sfx:'Zumbido grave contínuo',ambiente:'—',
+    evolucao:'A potência cresce com o domínio. Preparada para confrontos com outros alteradores da realidade e telecinéticos (como a Nara).',origem:XR_ORIG('Adaptação original do jogo')}),
+  mira_x_regen:XD('mira_x_regen',{nome:'Regeneração Mágica',nomeEn:'Chaos Mending',categoria:'restauracao',sub:'Restauração',ativacao:'alternancia',alvo:'proprio',alcance:0,
+    custo:8,custoPorSeg:6,recarga:4,preparo:0.3,recuperacao:0.1,anim:null,moveMul:0.9,
+    desc:'Liga e desliga a regeneração: a magia recompõe o corpo da Mira aos poucos, gastando energia enquanto houver vida a recuperar. Golpes recebidos atrapalham a concentração e reduzem o ritmo por 1,5 s. Desliga sozinha com a vida completa.',
+    vfx:'Fios dourados entrelaçando o corpo e partículas subindo',sfx:'Pulso suave',ambiente:'—',
+    evolucao:'O ritmo cresce com o domínio.',origem:XR_ORIG('Inspirada na cura pela magia do caos (quadrinhos)',true)}),
+  mira_x_restaura:XD('mira_x_restaura',{nome:'Restauração Coletiva',nomeEn:'Mass Restoration',categoria:'restauracao',sub:'Restauração',ativacao:'selecaoArea',alvo:'circulo',alcance:240,area:90,
+    custo:40,recarga:26,preparo:1,recuperacao:0.3,anim:'absRise',moveMul:0.3,
+    desc:'Escolha uma área: aliados e civis dentro recuperam vida, e objetos danificados voltam ao estado intacto no lugar onde estão (trincas, amassados, fachadas, marcas no chão e incêndios também). Objetos destruídos precisam da Reconstrução pelo Caos.',
+    vfx:'Onda dourada expandindo, fios de luz até cada alvo restaurado',sfx:'Acorde ascendente',ambiente:'Repara objetos danificados, fachadas e marcas; apaga incêndios',
+    evolucao:'Cura e área crescem com o domínio.',origem:XR_ORIG('Inspirada na restauração pela magia do caos (quadrinhos, WandaVision)',true)}),
+  mira_x_purifica:XD('mira_x_purifica',{nome:'Purificação Extraordinária',nomeEn:'Grand Purification',categoria:'restauracao',sub:'Restauração',ativacao:'selecaoArea',alvo:'circulo',alcance:240,area:70,
+    custo:30,recarga:18,preparo:0.6,recuperacao:0.3,anim:'conjure',moveMul:0.4,
+    desc:'Escolha uma área: a Mira, os aliados e os civis dentro perdem efeitos negativos — corrupção, maldições, infortúnio, enfraquecimento, atordoamento, contenções, prisões e controles mentais — com potência até 60% acima da magia da Mira. Inimigos na área não são afetados.',
+    vfx:'Anel branco-dourado se fechando e colunas de luz sobre quem foi purificado',sfx:'Acorde límpido',ambiente:'—',
+    evolucao:'Área e potência crescem com o domínio.',origem:XR_ORIG('Inspirada na remoção de maldições e influências da série Scarlet Witch (2015–2017)',true)}),
+  mira_x_reconstroi:XD('mira_x_reconstroi',{nome:'Reconstrução pelo Caos',nomeEn:'Chaos Rebuilding',categoria:'restauracao',sub:'Restauração',ativacao:'selecaoArea',alvo:'circulo',alcance:260,area:110,
+    custo:45,recarga:30,preparo:1.2,recuperacao:0.4,anim:'absRise',moveMul:0.2,
+    desc:'Escolha uma área: objetos destruídos ali são reconstruídos um a um no lugar e no estado originais, a partir do registro de cada um — os destroços voltam voando e se encaixam. Nunca cria cópias: só refaz o que foi destruído. Um lugar ocupado por alguém ou por outro objeto fica para depois.',
+    vfx:'Destroços convergindo em espiral e um clarão dourado a cada objeto refeito',sfx:'Estalos subindo de tom',ambiente:'Até 4 + nível objetos por uso; carcaças de veículos também voltam',
+    evolucao:'Quantidade e área crescem com o domínio.',origem:XR_ORIG('Inspirada na reconstrução da realidade (WandaVision) e na Força Vital; limitada a objetos registrados',true)}),
+});
+const XR_IDS=['mira_x_santuario','mira_x_barreira','mira_x_reflexao','mira_x_protdim','mira_x_resreal','mira_x_regen','mira_x_restaura','mira_x_purifica','mira_x_reconstroi'];
+{const A=CHARACTER_DEFS.mira.abilities;A.disponiveis=A.disponiveis.concat(XR_IDS.filter(i=>!A.disponiveis.includes(i)));
+ ABILITY_SETS.push({id:'defesaX',nome:'Defesa extraordinária',slots:Array(10).fill(null)},{id:'restauraX',nome:'Restauração',slots:Array(10).fill(null)});
+ const n=ABILITY_SETS.length;A.sets[n-2]=XR_IDS.slice(0,5);A.sets[n-1]=XR_IDS.slice(5);}
+const XR_SET_IDX=[ABILITY_SETS.length-2,ABILITY_SETS.length-1];
+
+// 8RD.4 Comportamentos
+const XRB={};
+const xAlly=(g,o,a)=>a===o||(a.combat&&a.combat.team===o.combat.team)||!!a.npc;
+const xSancts=g=>g.combat.zones.filter(z=>z.custom==='xsanct'&&z.age<z.dur);
+function xRip(z,x,y,zz,r,hot){(z.rip||(z.rip=[])).push({x,y,z:zz,r,age:0,hot});if(z.rip.length>14)z.rip.shift();}
+// 17 Santuário Escarlate
+XRB.mira_x_santuario={prepTick(m,r){if(Math.random()<0.4){const p=m.targeting?m.targetPoint():r.target;if(p)VFX.embers(m.g.combat.fx,p.x,p.y,4,XPAL,1,{spd:20,up:60,grav:-20});}},
+  execute(m,r){const g=m.g,o=m.o,D=r.def,id=D.id,p=r.target,R=m.areaOf(D),dur=D.duracao*m.dom(id,'duracao'),pool=(220+30*m.lv(id))*m.power();
+    for(const z of xSancts(g))if(z.src===o)z.dur=Math.min(z.dur,z.age+0.4);
+    Mech.zone(g,{x:p.x,y:p.y,r:R,dur,interval:0,src:o,team:o.combat.team,custom:'xsanct',pool,max:pool,last:0,acc2:0,rip:[],def:D,label:D.nome,tick:z=>this.tick(m,z)});
+    VFX.impact(g.combat.fx,p.x,p.y,6,{pal:'absoluto',r:14,embers:12,dist:false,smoke:2},1);g.combat.sfx.play('xSanct',p);m.note(`Santuário Escarlate erguido (${Math.round(pool)} de resistência, ${dur.toFixed(0)} s)`);m.gainXp(id,2);},
+  tick(m,z){const g=m.g,o=m.o,cs=g.combat,dt=Math.max(0,z.age-z.last);z.last=z.age;for(const q of z.rip)q.age+=dt;z.rip=z.rip.filter(q=>q.age<0.6);
+    if(z.pool<=0&&z.dur-z.age>0.5){z.dur=z.age+0.5;z.broken=true;VFX.frags(cs.fx,z.x,z.y,30,XPAL,14,{spd:120,up:90});cs.sfx.play('xBreak',z);m.note('Santuário Escarlate rompido: resistência esgotada');}
+    if(z.broken||z.dur-z.age<0.3)return;
+    for(const a of cs.allActors()){if(!a.combat||!a.combat.alive)continue;const d=Math.hypot(a.x-z.x,a.y-z.y);
+      if(xAlly(g,o,a)){if(d<z.r)a.combat.status.add('santuario',{dur:0.35,source:o});}
+      else if(d<z.r+a.radius){const n=norm(a.x-z.x,a.y-z.y);a.kv=a.kv||{x:0,y:0};a.kv.x+=n.x*900*dt;a.kv.y+=n.y*900*dt;if(d<z.r-2){a.x=z.x+n.x*(z.r+a.radius);a.y=z.y+n.y*(z.r+a.radius);}}}},
+  hit(z,p,amt,cs){z.pool-=amt;xRip(z,p.x,p.y,p.z,6+Math.min(14,amt*0.4),amt>=18);cs.sfx.play('shieldHit',p,0.6);const M=z.src&&z.src.abilities;if(M)M.emit('barreira:absorveu',{amt});}};
+{const CO=ProjectileSystem.prototype.collide;ProjectileSystem.prototype.collide=function(p){if(!p.dead&&!p.frozen&&this.cs.zones.length){for(const z of this.cs.zones){if(z.custom!=='xsanct'||z.broken||z.age>=z.dur||p.team===z.team)continue;
+    if(Math.hypot(p.x-z.x,p.y-z.y)<z.r&&Math.hypot(p.origin.x-z.x,p.origin.y-z.y)>z.r){XRB.mira_x_santuario.hit(z,p,p.damage*(p.intensity??1),this.cs);this.end(p,'block');return;}}}return CO.call(this,p);};}
+{const TO=DamageSystem.prototype.toObject;DamageSystem.prototype.toObject=function(e,h){if(e&&h&&!e.combat&&this.cs.zones.length){for(const z of this.cs.zones)if(z.custom==='xsanct'&&!z.broken&&z.age<z.dur&&Math.hypot(e.x-z.x,e.y-z.y)<z.r){h=Object.assign({},h,{amount:h.amount*0.15,objForce:(h.objForce??(h.knock||0)*8)*0.3,lift:(h.lift||0)*0.3});break;}}return TO.call(this,e,h);};}
+// 18 Barreira do Caos: arco com segmentos de colisão real
+const XWALL={wallHit(W,p){const amt=p.damage*(p.intensity??1);xWallHurt(W,p.x,p.y,p.z,amt);}};
+function xWallHurt(W,x,y,zz,amt){if(W.dead)return;const g=W.g,cs=g.combat,f0=W.pool/W.max;W.pool-=amt;W.heat=Math.min(2,W.heat+amt/30);(W.rip).push({x,y,z:zz,r:5+Math.min(16,amt*0.35),age:0,hot:amt>=20});if(W.rip.length>16)W.rip.shift();
+  const f1=W.pool/W.max;for(const th of[0.66,0.33])if(f0>th&&f1<=th){W.cracks.push({u:Math.random(),seed:Math.random()*99});cs.sfx.play('xBreak',{x,y},0.4);}
+  cs.sfx.play('shieldHit',{x,y},Math.min(1,0.4+amt/40));if(amt>=25)VFX.embers(cs.fx,x,y,zz,XPAL,4,{spd:90,up:50});const M=W.o.abilities;if(M){M.emit('barreira:absorveu',{amt});M.gainXp('mira_x_barreira',0.3);}
+  if(W.pool<=0)xWallRemove(W,'resistência esgotada');}
+function xWallRemove(W,reason){if(W.dead)return;W.dead=true;const g=W.g,cs=g.combat;for(const s of W.segs){s._removed=true;g.world.colHash.remove(s,colAABB(s.collider));}
+  if(W.zone)W.zone.dur=Math.min(W.zone.dur,W.zone.age+(reason?0.5:0.01));const M=W.o.abilities;if(M&&M._xwall===W)M._xwall=null;
+  if(reason){for(let i=0;i<W.segs.length;i+=3){const s=W.segs[i];VFX.frags(cs.fx,s.x,s.y,18,XPAL,2,{spd:70,up:60});}cs.sfx.play('xBreak',W,0.9);if(M)M.note(`Barreira do Caos rompida: ${reason}`);}}
+XRB.mira_x_barreira={execute(m,r){const g=m.g,o=m.o,D=r.def,id=D.id,ang=m.aim(),R=30,span=2.6,dur=D.duracao*m.dom(id,'duracao'),pool=(320+45*m.lv(id))*m.power(),cs=g.combat;
+    if(m._xwall)xWallRemove(m._xwall,null);const W={g,o,cx:o.x,cy:o.y,R,ang,span,pool,max:pool,heat:0,rip:[],cracks:[],segs:[],t:0,team:o.combat.team};const n=Math.ceil(R*span/4.5);
+    for(let i=0;i<=n;i++){const a=ang-span/2+span*i/n,sx=o.x+Math.cos(a)*R,sy=o.y+Math.sin(a)*R,seg={kind:'chaosWall',collider:{type:'circle',x:sx,y:sy,r:3.4,top:42},x:sx,y:sy,wall:W,ward:XWALL,passTeam:W.team,name:'Barreira do Caos'};
+      g.world.colHash.insert(seg,colAABB(seg.collider));W.segs.push(seg);}
+    for(const a of cs.allActors()){if(a===o)continue;for(const s of W.segs){const d=Math.hypot(a.x-s.x,a.y-s.y);if(d<a.radius+4){const n2=norm(a.x-o.x,a.y-o.y);a.x+=n2.x*(a.radius+6-d);a.y+=n2.y*(a.radius+6-d);}}}
+    W.zone=Mech.zone(g,{x:o.x,y:o.y,r:R+10,dur,interval:0,src:o,custom:'xwall',W,last:0,label:D.nome,tick:z=>{const dt=Math.max(0,z.age-z.last);z.last=z.age;W.t+=dt;W.heat=Math.max(0,W.heat-dt*1.2);for(const q of W.rip)q.age+=dt;W.rip=W.rip.filter(q=>q.age<0.55);if(!W.dead&&z.dur-z.age<0.05)xWallRemove(W,null);}});
+    m._xwall=W;VFX.impact(cs.fx,o.x+Math.cos(ang)*R,o.y+Math.sin(ang)*R,10,{pal:'absoluto',r:10,embers:10,dist:false},1);cs.sfx.play('xWall',o);m.note(`Barreira do Caos erguida (${Math.round(pool)} de resistência, ${dur.toFixed(0)} s)`);m.gainXp(id,2);}};
+// explosões próximas desgastam a barreira
+{const EX=Mech.explosion;Mech.explosion=function(g,src,x,y,r,dmg,o={}){const Q=EX.call(this,g,src,x,y,r,dmg,o);try{const M=g.abilities,W=M&&M._xwall;if(W&&!W.dead&&src!==W.o&&!(src&&src.combat&&src.combat.team===W.team)){let best=null,bd=r;for(const s of W.segs){const d=Math.hypot(s.x-x,s.y-y);if(d<bd){bd=d;best=s;}}
+  if(best)xWallHurt(W,best.x,best.y,12,dmg*0.6*(1-bd/(r+1)));}}catch(err){}return Q;};}
+// 19 Reflexão Extraordinária (campo em volta da Mira; vários ataques ao mesmo tempo)
+XRB.mira_x_reflexao={start(m,r){const W=wardOf(m);W.xrefl={bud:this.budMax(m),fl:[]};m.note('Reflexão Extraordinária ligada');},end(m,r){wardOf(m).xrefl=null;},
+  budMax(m){return(90+15*m.lv('mira_x_reflexao'))*m.power();},cap(m){return(36+6*m.lv('mira_x_reflexao'))*m.power();},
+  tick(m,r,dt){const X=wardOf(m).xrefl;if(!X)return;const B=this.budMax(m);X.bud=Math.min(B,X.bud+B*0.5*dt);for(const f of X.fl)f.age+=dt;X.fl=X.fl.filter(f=>f.age<0.4);}};
+{const PC=Ward.prototype.projCheck;Ward.prototype.projCheck=function(p){const X=this.xrefl;if(X&&!p._xrf){const o=this.o,M=this.M,cs=this.g.combat,d=Math.hypot(p.x-o.x,p.y-o.y);
+  if(d<36){const comp=p.dtype==='energetico'?1.2:p.dtype==='magico'?1.1:p.dtype==='psiquico'?0.8:0;const amt=p.damage*(p.intensity??1);
+    if(!comp){if(!p._xinc){p._xinc=1;cs.fx.text(p.x,p.y,24,'incompatível','#c8b8a0',8,0.6);}}
+    else if(amt>XRB.mira_x_reflexao.cap(M)||X.bud<amt){p._xrf=1;p.damage*=0.5;X.fl.push({a:Math.atan2(p.y-o.y,p.x-o.x),age:0,over:true});cs.fx.text(o.x,o.y,48,'forte demais: atravessou','#ffd27a',9,0.8);cs.sfx.play('xBreak',o,0.4);}
+    else{X.bud-=amt;const src=p.owner;let t=src&&src.combat&&src.combat.alive&&src.combat.team!==o.combat.team?src:null;if(!t){const f=xFoes(this.g,o,o.x,o.y,300);t=f[0]||null;}
+      const a=t?Math.atan2(t.y-o.y,t.x-o.x):Math.atan2(p.y-o.y,p.x-o.x);p._xrf=1;p.team=o.combat.team;p.owner=o;p.dx=Math.cos(a);p.dy=Math.sin(a);p.traveled=0;p.damage*=comp;p.speed=(p.speed||250)*1.1;p.hitSet=new Set();p.hits=0;p.t=0;p.trail.length=0;
+      p.x=o.x+Math.cos(Math.atan2(p.y-o.y,p.x-o.x))*38;p.y=o.y+Math.sin(Math.atan2(p.y-o.y,p.x-o.x))*38;X.fl.push({a:Math.atan2(p.y-o.y,p.x-o.x),age:0});
+      cs.sfx.play('reflect',o,0.8);M.emit('defesa:refletido',{p});M.gainXp('mira_x_reflexao',0.6);return true;}}}
+  return PC.call(this,p);};}
+// 20 Proteção Dimensional / 21 Resistência à alteração da realidade
+function xGuardPower(m,id){return(1.5+0.25*(m.lv(id)-1))*m.power();}
+XRB.mira_x_protdim={execute(m,r){const g=m.g,o=m.o,D=r.def,id=D.id,dur=D.duracao*m.dom(id,'duracao'),P=xGuardPower(m,id),R=m.areaOf(D);let n=0;
+    for(const a of g.combat.allActors()){if(!a.combat||!a.combat.alive||!xAlly(g,o,a)||Math.hypot(a.x-o.x,a.y-o.y)>R+(a.radius||6))continue;const s=a.combat.status.add('protDimensional',{dur,source:o});if(s){s.power=P;n++;VFX.impact(g.combat.fx,a.x,a.y,10,{pal:'absoluto',r:6,embers:5,dist:false},0.7);}}
+    g.combat.sfx.play('xGuard',o);m.note(`Proteção Dimensional: ${n} protegido(s) por ${dur.toFixed(0)} s (potência ${P.toFixed(2)})`);m.gainXp(id,1+n);}};
+XRB.mira_x_resreal={start(m,r){r.data.P=xGuardPower(m,r.id);this.tick(m,r,0);m.g.combat.sfx.play('xGuard',m.o,0.6);m.note(`Âncora de realidade ligada (potência ${r.data.P.toFixed(2)})`);},
+  end(m,r){m.o.combat.status.remove('resRealidade');},
+  tick(m,r,dt){const s=m.o.combat.status.add('resRealidade',{dur:0.5,source:m.o});if(s)s.power=r.data.P=xGuardPower(m,r.id);}};
+// 22 Regeneração Mágica
+XRB.mira_x_regen={start(m,r){r.data.acc=0;r.data.slow=0;m.note('Regeneração Mágica ligada');},
+  tick(m,r,dt){const o=m.o,A=o.combat.attrs,max=A.get('hpMax');if(r.data.slow>0)r.data.slow-=dt;const rate=(6+1.2*m.lv(r.id))*m.power()*(r.data.slow>0?0.4:1);r.data.acc+=rate*dt;
+    if(r.data.acc>=4){const v=Mech.heal(m.g,o,r.data.acc);r.data.acc=0;if(v>0)m.gainXp(r.id,0.2);}
+    if(A.hp>=max-0.01){m.finish(r,'vida completa');m.note('Regeneração Mágica: vida completa');}}};
+{const OH=AbilityManager.prototype.onHurt;AbilityManager.prototype.onHurt=function(rec){if(OH)OH.call(this,rec);const r=this.find&&this.find('mira_x_regen');if(r&&rec&&rec.final>0){r.data.slow=1.5;}};}
+// 23 Restauração Coletiva
+function xRepair(os,e){if(!e||!e.props||e.state==='destruido'||e.state==='intacto'&&!(e.integrity<e.integrityMax))return false;e.integrity=e.integrityMax;e.state='intacto';e.props.state='intacto';e.props.integrity=Math.round(e.integrityMax);if(e.isStatic)os.staticVisual(e);return true;}
+XRB.mira_x_restaura={prepTick(m,r){if(Math.random()<0.5){const o=m.o;VFX.embers(m.g.combat.fx,o.x,o.y,10,XPAL,1,{spd:25,up:60,grav:-30});}},
+  execute(m,r){const g=m.g,o=m.o,cs=g.combat,D=r.def,id=D.id,p=r.target,R=m.areaOf(D),heal=(35+5*m.lv(id))*m.power(),os=g.objects;let hp=0,na=0,no=0;
+    const line=(t,col)=>VFX.timed(cs.fx,'xdrain',{x:p.x,y:p.y,z:10,to:{x:t.x,y:t.y+14,z:(t.z||0)},seed:Math.random()*9,dur:0.7,col:col||XGOLD});
+    for(const a of cs.allActors()){if(!a.combat||!a.combat.alive||!xAlly(g,o,a)||Math.hypot(a.x-p.x,a.y-p.y)>R)continue;const v=Mech.heal(g,a,heal);if(v>0){hp+=v;na++;line(a,'159,226,184');}}
+    for(const{e}of os.reg.values()){if(Math.hypot(e.x-p.x,e.y-p.y)>R)continue;if(xRepair(os,e)){no++;line({x:e.x,y:e.y-14,z:0});}}
+    for(const b of g.physics.bodies)if(!os.reg.has(b.id)&&Math.hypot(b.x-p.x,b.y-p.y)<=R&&xRepair(os,b)){no++;}
+    const env=envClear(os,{x:p.x-R,y:p.y-R,w:R*2,h:R*2});
+    Mech.zone(g,{x:p.x,y:p.y,r:R,dur:1.1,interval:0,src:o,custom:'xmend',label:D.nome});cs.sfx.play('xMend',p);
+    m.note(na||no||env?`Restauração Coletiva: ${na} pessoa(s) (+${Math.round(hp)} de vida), ${no} objeto(s) reparado(s)${env?`, ${env} marca(s)/incêndio(s) desfeito(s)`:''}`:'Restauração Coletiva: nada para restaurar na área');m.gainXp(id,1+na+no);}};
+// 24 Purificação Extraordinária
+const X_PURGE=['vulneravel','atordoado','imobilizado','enfraquecido','azar','contido','semDefesa','hexRotina','hexFlutua','supCaos','suprimido','corrompido','amaldicoado','acorrentado','aprisionado','selado','suspenso'];
+XRB.mira_x_purifica={execute(m,r){const g=m.g,o=m.o,cs=g.combat,D=r.def,id=D.id,p=r.target,R=m.areaOf(D),P=spellPower(m,id)*m.power()*1.6;let n=0,res=0;const who=new Set();
+    for(const a of cs.allActors()){if(!a.combat||!a.combat.alive||!xAlly(g,o,a)||Math.hypot(a.x-p.x,a.y-p.y)>R+(a.radius||6))continue;
+      for(const[k,s]of[...a.combat.status.list]){const SD=STATUS_DEFS[k];if(!SD||!(SD.neg||X_PURGE.includes(k)))continue;if(k==='derrotado'||k==='derrubado'||k==='banido')continue;if(a===o&&s.source===o&&SD.magic&&!SD.neg)continue;
+        if(k==='controlado'&&m.dim&&m.dim.possess&&m.dim.possess.e===a){m.dim.possessEnd('purificação');n++;who.add(a);continue;}
+        if((s.power||1)<=P){a.combat.status.remove(k);n++;who.add(a);}else res++;}}
+    for(const a of who)VFX.timed(cs.fx,'xpure',{x:a.x,y:a.y,z:0,dur:0.9});
+    Mech.zone(g,{x:p.x,y:p.y,r:R,dur:0.9,interval:0,src:o,custom:'xpur',label:D.nome});cs.sfx.play('xPurify',p);
+    m.note(n?`Purificação: ${n} efeito(s) removido(s) de ${who.size} pessoa(s)${res?` (${res} resistiram)`:''}`:res?'Purificação: os efeitos aqui são fortes demais':'Purificação: nada a purificar na área');m.gainXp(id,1+n);}};
+// 25 Reconstrução pelo Caos (só objetos destruídos com registro; nunca cria entidades novas)
+function xRebuildBlocked(g,e,o){const rec=g.objects.reg.get(e.id);if(!rec)return'sem registro';const q=rec.orig,rr=(e.r||Math.max(e.hw||0,e.hd||0)||(e.fp?Math.max(e.fp.w,e.fp.h)/2:6))+2;
+  for(const a of g.combat.allActors())if(a.combat&&a.combat.alive&&Math.hypot(a.x-q.x,a.y-q.y)<rr+(a.radius||6))return'ocupado';
+  for(const b of g.physics.bodies)if(b!==e&&!b.carried&&Math.hypot(b.x-q.x,b.y-q.y)<rr+(b.r||Math.max(b.hw||0,b.hd||0)))return'ocupado';return null;}
+XRB.mira_x_reconstroi={prepTick(m,r){const p=m.targeting?m.targetPoint():r.target;if(p&&Math.random()<0.5)VFX.frags(m.g.combat.fx,p.x+(Math.random()-0.5)*60,p.y+(Math.random()-0.5)*36,2,XPAL,1,{spd:20,up:50});},
+  execute(m,r){const g=m.g,o=m.o,cs=g.combat,D=r.def,id=D.id,p=r.target,R=m.areaOf(D),max=4+m.lv(id),os=g.objects;
+    const L=[];for(const{e,orig}of os.reg.values())if((e.state==='destruido'||e._wreck)&&Math.hypot(orig.x-p.x,orig.y-p.y)<=R)L.push({e,d:Math.hypot(orig.x-p.x,orig.y-p.y)});L.sort((a,b)=>a.d-b.d);
+    const sel=L.slice(0,max).map(q=>q.e);if(!sel.length){m.note('Reconstrução: nenhum objeto destruído registrado na área');Mech.zone(g,{x:p.x,y:p.y,r:R,dur:0.6,interval:0,src:o,custom:'xrebuild',items:[],label:D.nome});return;}
+    const items=sel.map((e,i)=>{const q=os.reg.get(e.id).orig,cols=(MATERIALS[e.props.material]||MATERIALS.concreto).debris||['#999'];return{e,x:q.x,y:q.y,T:0.35+i*0.32,done:false,anim:false,cols};});
+    Mech.zone(g,{x:p.x,y:p.y,r:R,dur:items[items.length-1].T+0.9,interval:0,src:o,custom:'xrebuild',items,last:0,ok:0,busy:0,label:D.nome,tick:z=>this.tick(m,z)});cs.sfx.play('xRebuild',p);
+    m.note(`Reconstrução pelo Caos: ${items.length} objeto(s) destruído(s) na área${L.length>max?` (mais ${L.length-max} além do limite)`:''}`);},
+  tick(m,z){const g=m.g,cs=g.combat,os=g.objects;for(const it of z.items){if(it.done)continue;
+      if(!it.anim&&z.age>=it.T-0.6){it.anim=true;VFX.timed(cs.fx,'xrebuild',{x:it.x,y:it.y,z:0,dur:0.6,cols:it.cols,seed:it.e.id});}
+      if(z.age>=it.T){it.done=true;const e=it.e;if(e.state!=='destruido'&&!e._wreck)continue;const why=xRebuildBlocked(g,e,m.o);
+        if(why){z.busy++;cs.fx.text(it.x,it.y,20,why==='ocupado'?'lugar ocupado':why,'#ffd27a',9,0.8);continue;}
+        os.restore(e);z.ok++;VFX.impact(cs.fx,it.x,it.y,(e.h||8)*0.5,{pal:'absoluto',r:8,embers:8,dist:false},0.9);cs.sfx.play('xMend',e,0.6);m.gainXp('mira_x_reconstroi',1);
+        if(z.items.every(q=>q.done))m.note(`Reconstrução concluída: ${z.ok} objeto(s) refeito(s)${z.busy?`, ${z.busy} adiado(s) (lugar ocupado)`:''}`);}}}};
+Object.assign(ABILITY_BEHAVIORS,XRB);
+
+// 8RD.5 Desenho: cúpula, barreira, restauração, purificação, reconstrução e indicadores
+VFX.TIMED_DRAW.xpure=function(c,e,u,t){const k=Math.sin(u*Math.PI),h=60;c.save();c.globalCompositeOperation='lighter';c.fillStyle=`rgba(${XWHITE},${0.25*k})`;c.fillRect(e.x-5,e.y-h,10,h);c.fillStyle=`rgba(${XGOLD},${0.35*k})`;c.fillRect(e.x-2,e.y-h,4,h);VFX.glow(c,e.x,e.y-14,16,XGOLD,0.5*k);c.restore();};
+VFX.TIMED_DRAW.xrebuild=function(c,e,u,t){const r=new RNG(e.seed|0),q=smooth01(u);c.save();for(let i=0;i<16;i++){const a=r.next()*TAU+u*2.4,rr=(26+r.next()*18)*(1-q),zz=(r.next()*30)*(1-q)+q*6;c.fillStyle=r.pick(e.cols);c.globalAlpha=0.9;c.fillRect(e.x+Math.cos(a)*rr-1,e.y+Math.sin(a)*rr*0.6-zz-1,2,1.6);}
+  c.globalAlpha=1;c.globalCompositeOperation='lighter';VFX.glow(c,e.x,e.y-6,10+12*q,XGOLD,0.5*q);c.restore();};
+Object.assign(ZONE_DRAW,{
+  xsanct(c,z,t,lw){const R=z.r,H=R*0.85,k=Math.min(1,z.age/0.35,(z.dur-z.age)/0.5),f=Math.max(0,z.pool/z.max),fl=f<0.3?0.6+0.4*Math.sin(t*30):1,A=k*fl;c.save();
+    c.fillStyle=`rgba(${XSC},${0.06*A})`;c.beginPath();c.ellipse(z.x,z.y,R,R*0.6,0,0,TAU);c.fill();c.globalCompositeOperation='lighter';
+    c.fillStyle=`rgba(${XGOLD},${0.05*A})`;c.beginPath();c.ellipse(z.x,z.y,R,H,0,Math.PI,TAU);c.fill();
+    const P=(th,ph)=>[z.x+R*Math.cos(ph)*Math.cos(th),z.y+R*0.6*Math.cos(ph)*Math.sin(th)-H*Math.sin(ph)];
+    for(let j=0;j<4;j++){const ph=j*Math.PI/8,rx=R*Math.cos(ph),cy=z.y-H*Math.sin(ph);c.strokeStyle=`rgba(${j?XGOLD:XSC},${(j?0.35:0.6)*A})`;c.lineWidth=lw*(j?1:2);c.beginPath();c.ellipse(z.x,cy,rx,rx*0.6,0,0,TAU);c.stroke();}
+    for(let j=0;j<12;j++){const th=j*TAU/12+t*0.15,front=Math.sin(th)>0;c.strokeStyle=`rgba(${front?XGOLD:XSC},${(front?0.38:0.16)*A})`;c.lineWidth=lw*(front?1.2:0.8);c.beginPath();for(let i=0;i<=8;i++){const[x,y]=P(th,i*Math.PI/16);i?c.lineTo(x,y):c.moveTo(x,y);}c.stroke();}
+    c.strokeStyle=`rgba(${XSC},${0.55*A})`;c.lineWidth=lw*1.6;c.beginPath();c.ellipse(z.x,z.y,R,H,0,Math.PI,TAU);c.stroke();
+    c.strokeStyle=`rgba(${XWHITE},${0.45*A})`;c.lineWidth=0.6;for(let j=0;j<16;j++){const th=-t*0.4+j*TAU/16,[x,y]=P(th,0.12);drawGlyph(c,x,y,2.2,th,j+80);}
+    for(const q of z.rip){const u=q.age/0.6,rr=q.r*(0.4+u);c.strokeStyle=`rgba(${q.hot?XWHITE:XGOLD},${0.85*(1-u)})`;c.lineWidth=lw*(q.hot?2.4:1.4);c.beginPath();c.ellipse(q.x,q.y-q.z,rr,rr*0.7,0,0,TAU);c.stroke();VFX.glow(c,q.x,q.y-q.z,rr*1.4,XGOLD,0.4*(1-u));}
+    c.restore();},
+  xwall(c,z,t,lw){const W=z.W;if(!W)return;const k=Math.min(1,z.age/0.25,(z.dur-z.age)/0.4),f=Math.max(0,W.pool/W.max),fl=f<0.3?0.55+0.45*Math.sin(t*28):1,A=k*fl,H=40,hot=Math.min(1,W.heat/1.5);if(A<=0.01)return;
+    const P=W.segs.map(s=>[s.x,s.y]);c.save();c.fillStyle=`rgba(${XSC},${(0.22+0.12*hot)*A})`;c.beginPath();P.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));for(let i=P.length-1;i>=0;i--)c.lineTo(P[i][0],P[i][1]-H);c.closePath();c.fill();
+    c.globalCompositeOperation='lighter';c.fillStyle=`rgba(${XGOLD},${(0.1+0.25*hot)*A})`;c.beginPath();P.forEach((p,i)=>i?c.lineTo(p[0],p[1]-H*0.2):c.moveTo(p[0],p[1]-H*0.2));for(let i=P.length-1;i>=0;i--)c.lineTo(P[i][0],P[i][1]-H*0.8);c.closePath();c.fill();
+    for(const[h,col,w]of[[H,XGOLD,2.4],[H*0.5,XWHITE,1],[0,XSC,3]]){c.strokeStyle=`rgba(${col},${(0.55+0.4*hot)*A})`;c.lineWidth=lw*w;c.beginPath();P.forEach((p,i)=>i?c.lineTo(p[0],p[1]-h):c.moveTo(p[0],p[1]-h));c.stroke();}
+    c.strokeStyle=`rgba(${XWHITE},${0.5*A})`;c.lineWidth=0.6;P.forEach((p,i)=>{if(i%3===1)drawGlyph(c,p[0],p[1]-H*0.62,2.2,W.ang+t*0.5,i+50);});
+    c.globalCompositeOperation='source-over';for(const C of W.cracks){const i=Math.floor(C.u*(P.length-1)),p=P[i],r=new RNG(C.seed|0);c.strokeStyle=`rgba(255,250,235,${0.85*A})`;c.lineWidth=0.8;c.beginPath();let x=p[0],y=p[1]-H*0.85;c.moveTo(x,y);for(let s=0;s<5;s++){x+=r.range(-3,3);y+=H*0.15;c.lineTo(x,y);}c.stroke();}
+    c.globalCompositeOperation='lighter';for(const q of W.rip){const u=q.age/0.55,rr=q.r*(0.4+u);c.strokeStyle=`rgba(${q.hot?XWHITE:XGOLD},${0.9*(1-u)})`;c.lineWidth=lw*(q.hot?2.6:1.4);c.beginPath();c.ellipse(q.x,q.y-q.z,rr*0.6,rr,0,0,TAU);c.stroke();VFX.glow(c,q.x,q.y-q.z,rr*1.5,q.hot?XWHITE:XGOLD,0.45*(1-u));}
+    c.restore();},
+  xmend(c,z,t,lw){const u=z.age/z.dur,rr=z.r*smooth01(Math.min(1,u*1.4)),k=1-u;c.save();c.globalCompositeOperation='lighter';c.strokeStyle=`rgba(${XGOLD},${0.7*k})`;c.lineWidth=lw*3;c.beginPath();c.ellipse(z.x,z.y,rr,rr*0.6,0,0,TAU);c.stroke();
+    c.strokeStyle=`rgba(159,226,184,${0.5*k})`;c.lineWidth=lw*1.4;c.beginPath();c.ellipse(z.x,z.y,rr*0.8,rr*0.48,0,0,TAU);c.stroke();VFX.ground(c,z.x,z.y,rr,XGOLD,0.25*k);
+    for(let j=0;j<14;j++){const a=j*TAU/14+u;drawGlyph(c,z.x+Math.cos(a)*rr,z.y+Math.sin(a)*rr*0.6-u*10,2.2,a,j+90);}c.restore();},
+  xpur(c,z,t,lw){const u=z.age/z.dur,rr=z.r*(1-0.6*smooth01(u)),k=1-u;c.save();c.globalCompositeOperation='lighter';c.strokeStyle=`rgba(${XWHITE},${0.8*k})`;c.lineWidth=lw*2.6;c.beginPath();c.ellipse(z.x,z.y,rr,rr*0.6,0,0,TAU);c.stroke();
+    c.strokeStyle=`rgba(${XGOLD},${0.55*k})`;c.lineWidth=0.7;for(let j=0;j<18;j++){const a=j*TAU/18-u*3;drawGlyph(c,z.x+Math.cos(a)*rr,z.y+Math.sin(a)*rr*0.6,2.4,a,j+20);}c.restore();},
+  xrebuild(c,z,t,lw){const k=Math.min(1,z.age/0.3,(z.dur-z.age)/0.4);c.save();c.globalCompositeOperation='lighter';c.strokeStyle=`rgba(${XGOLD},${0.5*k})`;c.lineWidth=lw*1.4;c.setLineDash([5*lw,4*lw]);c.beginPath();c.ellipse(z.x,z.y,z.r,z.r*0.6,0,0,TAU);c.stroke();c.setLineDash([]);
+    for(const it of z.items){if(it.done)continue;c.strokeStyle=`rgba(${XSC},${0.6*k})`;c.lineWidth=lw;c.beginPath();c.ellipse(it.x,it.y,9,5.4,0,0,TAU);c.stroke();drawGlyph(c,it.x,it.y,2.6,t,(it.e.id%9)+10);}c.restore();},
+});
+{const D0=AbilityFx.draw;AbilityFx.draw=function(c,g,v,cam,t){D0.call(this,c,g,v,cam,t);const M=g.abilities;if(!M)return;const lw=1/cam.zoom,vv=expand(v,40);c.save();c.globalCompositeOperation='lighter';
+  // proteções ativas (em quem estiver protegido)
+  for(const a of g.combat.allActors()){if(!a.combat||!inRect(vv,a.x,a.y))continue;const S=a.combat.status;
+    if(S.has('protDimensional')){for(let j=0;j<10;j++){const ang=t*1.1+j*TAU/10;c.strokeStyle=`rgba(${XGOLD},.55)`;c.lineWidth=0.6;drawGlyph(c,a.x+Math.cos(ang)*12,a.y+Math.sin(ang)*7,1.6,ang,j+100);}
+      c.strokeStyle=`rgba(${XGOLD},.22)`;c.lineWidth=lw;for(const s of[-1,1]){c.beginPath();c.moveTo(a.x+s*11,a.y);c.lineTo(a.x+s*9,a.y-34-(a.z||0));c.stroke();}}
+    if(S.has('resRealidade')){const z=a.z||0;for(let j=0;j<4;j++){const ang=-t*1.6+j*TAU/4,x=a.x+Math.cos(ang)*14,y=a.y-16-z+Math.sin(ang)*5;c.strokeStyle=`rgba(${XWHITE},.6)`;c.lineWidth=0.7;c.beginPath();c.moveTo(x,y-3);c.lineTo(x+2,y);c.lineTo(x,y+3);c.lineTo(x-2,y);c.closePath();c.stroke();}
+      c.strokeStyle=`rgba(${XGOLD},${0.25+0.1*Math.sin(t*3)})`;c.lineWidth=lw*1.2;c.beginPath();c.ellipse(a.x,a.y-16-z,10,20,0,0,TAU);c.stroke();}}
+  const o=M.o,W=M.ward;
+  if(W&&W.xrefl){const X=W.xrefl,R=36,f=X.bud/XRB.mira_x_reflexao.budMax(M);c.strokeStyle=`rgba(${XGOLD},${0.25+0.25*f})`;c.lineWidth=lw*1.2;c.beginPath();c.ellipse(o.x,o.y-12,R,R*0.75,0,0,TAU);c.stroke();
+    for(let j=0;j<12;j++){const a=j*TAU/12+t*0.3,x=o.x+Math.cos(a)*R,y=o.y-12+Math.sin(a)*R*0.75;c.beginPath();for(let s=0;s<6;s++){const b=s*TAU/6;s?c.lineTo(x+Math.cos(b)*3.2,y+Math.sin(b)*2.4):c.moveTo(x+Math.cos(b)*3.2,y+Math.sin(b)*2.4);}c.closePath();c.stroke();}
+    for(const q of X.fl){const u=q.age/0.4,x=o.x+Math.cos(q.a)*R,y=o.y-12+Math.sin(q.a)*R*0.75;VFX.glow(c,x,y,10*(1-u)+4,q.over?XSC:XWHITE,0.8*(1-u));}}
+  const rg=M.find('mira_x_regen');if(rg&&rg.phase==='manutencao'){const z=o.z||0;for(let j=0;j<3;j++){const ph=t*2+j*2.1;c.strokeStyle=`rgba(${XGOLD},.45)`;c.lineWidth=0.7;c.beginPath();for(let i=0;i<=10;i++){const u=i/10,x=o.x+Math.cos(ph+u*6)*8,y=o.y-z-u*30+Math.sin(ph+u*6)*3;i?c.lineTo(x,y):c.moveTo(x,y);}c.stroke();}
+    VFX.glow(c,o.x,o.y-z-16,14,'159,226,184',0.25+0.1*Math.sin(t*4));}
+  c.restore();};}
+// ao sair do Caos Absoluto, a barreira e a âncora se desfazem (os campos de 8RC já cancelam as habilidades em andamento)
+{const DA=AbsoluteManager.prototype.deactivate;AbsoluteManager.prototype.deactivate=function(q){const M=this.M;if(this.active&&M._xwall)xWallRemove(M._xwall,null);return DA.call(this,q);};}
+
+// 8RD.6 Ícones
+Object.assign(ICON_COLORS,Object.fromEntries(XR_IDS.map((id,i)=>[id,i<5?'#f7c780':'#9fe2b8'])));
+Object.assign(ICON_DRAW,{
+  mira_x_santuario:XI((c,s)=>{c.beginPath();c.arc(s/2,s*0.7,s*0.38,Math.PI,TAU);c.stroke();c.beginPath();c.moveTo(s*0.08,s*0.7);c.lineTo(s*0.92,s*0.7);c.stroke();c.beginPath();c.ellipse(s/2,s*0.7,s*0.16,s*0.36,0,Math.PI,TAU);c.stroke();}),
+  mira_x_barreira:XI((c,s)=>{c.beginPath();c.arc(s/2,s*0.9,s*0.5,-2.4,-0.74);c.stroke();c.beginPath();c.arc(s/2,s*0.9,s*0.36,-2.4,-0.74);c.stroke();c.beginPath();c.moveTo(s*0.45,s*0.42);c.lineTo(s*0.52,s*0.55);c.lineTo(s*0.47,s*0.62);c.stroke();}),
+  mira_x_reflexao:XI((c,s)=>{c.beginPath();c.arc(s/2,s/2,s*0.22,0,TAU);c.stroke();for(const a of[0.3,2.4,4.4]){c.beginPath();c.moveTo(s/2+Math.cos(a)*s*0.46,s/2+Math.sin(a)*s*0.46);c.lineTo(s/2+Math.cos(a)*s*0.26,s/2+Math.sin(a)*s*0.26);c.lineTo(s/2+Math.cos(a+0.6)*s*0.44,s/2+Math.sin(a+0.6)*s*0.44);c.stroke();}}),
+  mira_x_protdim:XI((c,s)=>{c.beginPath();c.ellipse(s/2,s*0.78,s*0.38,s*0.12,0,0,TAU);c.stroke();c.beginPath();c.ellipse(s/2,s*0.42,s*0.12,s*0.22,0,0,TAU);c.stroke();for(const x of[0.16,0.84]){c.beginPath();c.moveTo(s*x,s*0.74);c.lineTo(s*x,s*0.16);c.stroke();}}),
+  mira_x_resreal:XI((c,s)=>{c.beginPath();c.moveTo(s/2,s*0.1);c.lineTo(s*0.78,s/2);c.lineTo(s/2,s*0.9);c.lineTo(s*0.22,s/2);c.closePath();c.stroke();c.beginPath();c.moveTo(s/2,s*0.3);c.lineTo(s/2,s*0.7);c.moveTo(s*0.36,s*0.58);c.lineTo(s/2,s*0.7);c.lineTo(s*0.64,s*0.58);c.stroke();}),
+  mira_x_regen:XI((c,s)=>{c.beginPath();c.moveTo(s/2,s*0.18);c.lineTo(s/2,s*0.82);c.moveTo(s*0.18,s/2);c.lineTo(s*0.82,s/2);c.stroke();c.beginPath();c.arc(s/2,s/2,s*0.38,0,TAU*0.8);c.stroke();}),
+  mira_x_restaura:XI((c,s)=>{for(const r of[0.16,0.3,0.44]){c.beginPath();c.ellipse(s/2,s*0.62,s*r,s*r*0.5,0,0,TAU);c.stroke();}c.beginPath();c.moveTo(s/2,s*0.56);c.lineTo(s/2,s*0.14);c.moveTo(s*0.38,s*0.26);c.lineTo(s/2,s*0.14);c.lineTo(s*0.62,s*0.26);c.stroke();}),
+  mira_x_purifica:XI((c,s)=>{c.beginPath();c.ellipse(s/2,s*0.8,s*0.36,s*0.1,0,0,TAU);c.stroke();c.strokeRect(s*0.42,s*0.14,s*0.16,s*0.6);for(const a of[0.5,2.6]){c.beginPath();c.moveTo(s/2+Math.cos(a)*s*0.2,s*0.4);c.lineTo(s/2+Math.cos(a)*s*0.4,s*0.3);c.stroke();}}),
+  mira_x_reconstroi:XI((c,s)=>{c.strokeRect(s*0.3,s*0.42,s*0.4,s*0.4);c.beginPath();c.moveTo(s*0.3,s*0.42);c.lineTo(s/2,s*0.26);c.lineTo(s*0.7,s*0.42);c.stroke();for(const[x,y]of[[0.12,0.2],[0.86,0.18],[0.14,0.66],[0.88,0.7]]){c.beginPath();c.moveTo(s*x,s*y);c.lineTo(s*(x+(x<0.5?0.1:-0.1)),s*(y+0.05));c.stroke();}}),
+});
+
+// 8RD.7 Sons próprios (procedurais)
+Object.assign(SFX,{
+  xSanct:(S,o,t,g)=>{S.tone(o,t,{type:'sine',f0:110,f1:220,dur:1,g:0.12*g,a:0.2});S.tone(o,t,{type:'triangle',f0:440,f1:660,dur:0.9,g:0.05*g,a:0.2});S.hiss(o,t,{dur:0.6,g:0.05*g,type:'bandpass',f:1500});},
+  xWall:(S,o,t,g)=>{S.tone(o,t,{type:'sawtooth',f0:90,f1:180,dur:0.4,g:0.1*g});S.tone(o,t,{type:'sine',f0:660,f1:880,dur:0.35,g:0.05*g});},
+  xGuard:(S,o,t,g)=>{S.tone(o,t,{type:'triangle',f0:520,f1:520,dur:0.5,g:0.05*g,a:0.05});S.tone(o,t,{type:'sine',f0:780,f1:760,dur:0.6,g:0.04*g});},
+  xMend:(S,o,t,g)=>{S.tone(o,t,{type:'sine',f0:392,f1:784,dur:0.7,g:0.07*g,a:0.1});S.tone(o,t+0.12,{type:'sine',f0:523,f1:1046,dur:0.6,g:0.05*g,a:0.1});},
+  xPurify:(S,o,t,g)=>{S.tone(o,t,{type:'sine',f0:880,f1:660,dur:0.8,g:0.06*g,a:0.05});S.tone(o,t,{type:'sine',f0:1320,f1:990,dur:0.8,g:0.03*g});},
+  xRebuild:(S,o,t,g)=>{for(let i=0;i<4;i++)S.tone(o,t+i*0.18,{type:'triangle',f0:300+i*120,f1:360+i*140,dur:0.15,g:0.05*g});S.hiss(o,t,{dur:0.8,g:0.04*g,type:'bandpass',f:800,f1:2400});},
+});
+
 /* ---------- 8S. NARA · TELECINESE FUNDAMENTAL (ETAPA 14A) ----------
    Impulso psíquico (ataque básico), telecinese livre (Q) e habilidades 01–10. Reaproveita o controlador telecinético (8G) numa
    subclasse própria: mais alvos, mais precisão, menor consumo e identidade rosa-violeta sem runas. A Mira não é alterada. */
@@ -9021,6 +9460,15 @@ TT('mira_x_desencanto','Limpar uma região grande de magias.','Maldições e est
 TT('mira_x_amplificar','Deixar a magia da Mira mais forte por um tempo.','A própria Mira.',['Não acumula: usar de novo só renova os 12 s.','A potência total tem teto de ×2,6.','Termina se a Mira sair do Caos Absoluto.'],['Ative antes de uma Liberação do Caos.','Ative antes de uma sequência de ataques.'],['Amplificação + Intensificação (Conversão), dentro do teto.','Amplificação + Colunas do Caos.'],{r:'Exige o Caos Absoluto ativo (V → 3).'});
 TT('mira_x_conversao','Transformar a energia absorvida guardada no que você precisar.','A própria Mira.',['Precisa de pelo menos 5 de energia guardada.','A energia guardada se perde aos poucos se ficar parada.'],['Ferida, converta em recuperação.','Antes de um chefe, converta em intensificação.'],['Absorção Extraordinária ou Absorção de Magia enchem a energia guardada.','Reforço de barreiras + Escudo Carmesim.'],{r:'Exige o Caos Absoluto ativo (V → 3). Toque o botão direito e escolha 1–4 no menu.'});
 TT('mira_x_ruptura','Romper prisões, selos e barreiras mágicas complexas de um alvo.','Uma pessoa ou objeto: aprisionamento, correntes, selos, contenção, banimento, encantamentos, resguardos e barreiras; runas e círculos presos a ele.',['Efeitos com mais do dobro da potência da Mira resistem.','Sem nada para romper, avisa no registro.'],['Liberte um civil aprisionado.','Quebre o resguardo de um feiticeiro.'],['Ruptura + Onda de Aniquilação no alvo desprotegido.','Ruptura depois de Desencantamento para os efeitos que resistiram.'],{r:'Exige o Caos Absoluto ativo (V → 3).',t:['npc']});
+TT("mira_x_santuario","Proteger um lugar inteiro — a Mira, civis e objetos — com uma grande cúpula.","Um ponto do cenário ao alcance; protege quem estiver dentro (Mira, aliados, civis) e os objetos.",["A resistência acaba com disparos demais e a cúpula cai.", "Inimigos não ficam dentro: são empurrados para fora.", "Disparos feitos de dentro da cúpula não são barrados."],["Cubra um grupo de civis sob fogo.", "Proteja carros e vitrines de uma luta próxima."],["Santuário + Regeneração para resistir dentro da cúpula.", "Santuário + Tempestade do Caos sobre os inimigos do lado de fora."],{r:"Exige o Caos Absoluto ativo (V → 3).",t:["atirador", "npc"]});
+TT("mira_x_barreira","Erguer uma muralha curva de altíssima resistência diante da Mira.","A direção do cursor; o arco surge a 30 px da Mira.",["Some ao fim da duração ou quando a resistência acaba.", "Só uma barreira por vez: a nova substitui a anterior."],["Bloqueie um corredor de disparos.", "Separe um agressor de um civil."],["Barreira + Liberação do Caos (os disparos da Mira atravessam).", "Barreira + Reflexão para segurar o que passar pelos lados."],{r:"Exige o Caos Absoluto ativo (V → 3).",t:["atirador"]});
+TT("mira_x_reflexao","Devolver vários ataques de uma vez para quem os disparou.","Projéteis de energia, magia e psíquicos que chegam a até 36 px da Mira, de qualquer direção.",["Ataques físicos e de contenção passam (incompatíveis).", "Ataques acima da capacidade atravessam pela metade.", "A reserva de reflexão se esgota com muitos disparos seguidos e volta aos poucos."],["Fique entre dois atiradores e devolva os disparos.", "Devolva projéteis arcanos ao feiticeiro."],["Reflexão + Supressão Extraordinária (disparos mais fracos são refletidos com folga).", "Reflexão + Barreira do Caos."],{r:"Exige o Caos Absoluto ativo (V → 3).",t:["atirador"]});
+TT("mira_x_protdim","Proteger-se contra banimentos, possessões e deslocamentos dimensionais.","A Mira e aliados ou civis a até 60 px.",["Efeitos mais fortes que a proteção ainda funcionam, pela metade do tempo.", "Não bloqueia dano comum."],["Proteja-se antes de enfrentar um usuário de magia dimensional.", "Proteja um civil ao lado da Mira."],["Proteção Dimensional + Resistência à Alteração da Realidade.", "Proteção Dimensional + Santuário Escarlate."],{r:"Exige o Caos Absoluto ativo (V → 3).",t:["feiticeiro"]});
+TT("mira_x_resreal","Ancorar a Mira na realidade contra alterações impostas por outros.","A própria Mira.",["Consome energia enquanto ligada.", "Efeitos mais fortes que a âncora valem pela metade do tempo.", "Não protege contra dano comum."],["Ligue antes de enfrentar outro alterador da realidade.", "Impeça que um telecinético capture a Mira."],["Resistência + Proteção Dimensional.", "Resistência + Regeneração Mágica em combates longos."],{r:"Exige o Caos Absoluto ativo (V → 3).",t:["feiticeiro"]});
+TT("mira_x_regen","Recuperar a vida aos poucos gastando energia.","A própria Mira.",["Desliga com a vida completa ou sem energia.", "Golpes recebidos reduzem o ritmo por 1,5 s."],["Recupere-se atrás da Barreira do Caos.", "Mantenha ligada dentro do Santuário."],["Regeneração + Santuário Escarlate.", "Regeneração + Conversão Energética (reserva mágica)."],{r:"Exige o Caos Absoluto ativo (V → 3).",t:[]});
+TT("mira_x_restaura","Curar aliados e civis e reparar objetos danificados numa área.","Aliados e civis dentro da área; objetos danificados, fachadas, marcas no chão e incêndios.",["Não cura inimigos.", "Não refaz objetos destruídos (use a Reconstrução)."],["Repare os carros amassados depois de uma luta.", "Cure civis feridos por uma explosão."],["Restauração + Reconstrução para recuperar toda a rua.", "Restauração depois do Santuário cair."],{r:"Exige o Caos Absoluto ativo (V → 3).",t:["npc", "caixa"]});
+TT("mira_x_purifica","Remover maldições, corrupção, controles mentais e outros efeitos negativos.","A Mira, aliados e civis dentro da área.",["Efeitos com potência acima de 60% da magia da Mira resistem.", "Inimigos na área não são afetados."],["Liberte um civil amaldiçoado.", "Desfaça um controle mental."],["Purificação + Proteção Dimensional.", "Purificação depois de um ataque do feiticeiro."],{r:"Exige o Caos Absoluto ativo (V → 3).",t:["npc"]});
+TT("mira_x_reconstroi","Refazer objetos destruídos no lugar e no estado originais.","Objetos destruídos e registrados dentro da área (até 4 + nível).",["Lugar ocupado por alguém ou por outro objeto: o objeto fica para depois.", "Objetos sem registro não voltam; nada é duplicado."],["Reconstrua os postes e bancos de uma praça.", "Refaça um carro destruído."],["Reconstrução + Restauração Coletiva.", "Reconstrução depois da Liberação do Caos."],{r:"Exige o Caos Absoluto ativo (V → 3).",t:["caixa"]});
 TT('mira_dk_invocacao','Invocar criaturas sombrias que lutam por você.','O ponto escolhido no cenário.',['As criaturas duram um tempo; usar gera corrupção.'],['Invoque um Colosso para segurar um grupo.','Invoque Espectros para atacar de longe.'],['Invocação + Correntes do Darkhold.','Dê a ordem de atacar o alvo selecionado.'],{t:['agressor']});
 TT('mira_dk_correntes','Prender um inimigo e cortar a magia dele.','Inimigos.',['Resistência mágica alta reduz o tempo.'],['Prenda um feiticeiro e impeça a magia dele.','Prenda o agressor mais forte.'],['Correntes + Maldição de Corrupção.','Correntes + Invocação Sombria.'],{t:['feiticeiro']});
 TT('mira_dk_maldicao','Corromper um inimigo aos poucos.','Inimigos.',['O efeito é progressivo: demora a ficar forte.'],['Amaldiçoe um inimigo resistente no começo da luta.','Corrompa um feiticeiro para enfraquecer a magia dele.'],['Maldição de Corrupção + Correntes.','Combine com a Runa de Enfraquecimento.'],{t:['agressor']});
@@ -9648,7 +10096,7 @@ class TutorialUI{
 
 // 8X.3 Treinamento prático
 const TRAIN_MARKS=['_cmd','_phantom','_panT','_decoyRoll','memory','irritation','calm','stress','disarmedUntil','sealT','_diss','_removed','_bioOrig','_gone','_bioE','gravMul','_hexAmp','_dark','_phase','_frozen','_banished','_astral','_mindT','_possessed','integrityMax'];
-const TRAIN_BLOCK=['mira_escudo','mira_cupula','mira_barreira','mira_intercepta','mira_reflexao','mira_absorcao','mira_instintiva','barreira','mira_x_absorcao','mira_x_redirecionar'];
+const TRAIN_BLOCK=['mira_escudo','mira_cupula','mira_barreira','mira_intercepta','mira_reflexao','mira_absorcao','mira_instintiva','barreira','mira_x_absorcao','mira_x_redirecionar','mira_x_santuario','mira_x_barreira','mira_x_reflexao'];
 const TRAIN_DEFAULT={proprio:[],objeto:['caixa'],tk:['caixa','agressor','veiculo'],mente:['agressor','npc'],qualquer:['agressor','caixa'],inimigo:['agressor'],npc:['npc']};
 class Training14{
   constructor(g){this.g=g;this.cur=null;this.spawned=[];const p=document.createElement('div');p.id='trainPanel';p.className='hud panel';p.style.display='none';document.body.appendChild(p);this.el=p;
@@ -9659,6 +10107,8 @@ class Training14{
     M.bus.on('habilidade:executada',f);M.bus.on('habilidade:iniciada',f);
     // defesas: o efeito real é um ataque bloqueado, refletido, absorvido ou interceptado
     const blk=()=>{if(this.g.abilities===M)this.blockT=this.g.combat.time;};for(const ev of['barreira:absorveu','defesa:refletido','defesa:absorvido','defesa:instintiva','combo:redirecionado'])M.bus.on(ev,blk);
+    // 15C: proteções contra efeitos dimensionais e alterações da realidade
+    const grd=()=>{if(this.g.abilities===M)this.guardT=this.g.combat.time;};for(const ev of['defesa:dimensional','defesa:realidade'])M.bus.on(ev,grd);
     const N=M.note;M.note=function(t){if(typeof t==='string'&&/Interceptação: projétil suspenso/.test(t))blk();return N.apply(this,arguments);};
     const S=this.g.combat.sfx;if(S&&!S._tutHook){S._tutHook=true;const P=S.play;S.play=function(k){if(k==='shieldHit'||k==='absorb'||k==='reflect')blk();return P.apply(this,arguments);};}}
   pos(k,n){const p=this.g.player,a=-0.5+k*1/Math.max(1,n-1),d=70+(k%2)*35;return this.g.world.findFree(p.x+Math.cos(a)*d,p.y+Math.sin(a)*d,10);}
@@ -9688,6 +10138,12 @@ class Training14{
       if(d.reqAbs)steps.push({t:'Ative o Caos Absoluto: aperte V, escolha 3 e espere a transformação.',ok:()=>!!(M.abs&&M.abs.active)});
       if(id==='mira_x_desencanto'||id==='mira_x_absmagia'){const npc=this.spawned.find(e=>e._train==='npc');if(npc&&npc.combat)npc.combat.status.add('amaldicoado',{dur:60,intensity:1,source:null});}
       if(id==='mira_x_ruptura'){const npc=this.spawned.find(e=>e._train==='npc');if(npc&&npc.combat){npc.combat.status.add('aprisionado',{dur:60,intensity:1,source:null});steps.push({t:'O civil está aprisionado. Mire nele para romper a prisão.',ok:()=>true});}}
+      // 15C: preparação dos alvos (civil ferido ou amaldiçoado, caixa danificada ou destruída, Mira ferida)
+      {const npc=this.spawned.find(e=>e._train==='npc'),box=this.spawned.find(e=>e._train==='caixa');
+       if(id==='mira_x_regen')steps.push({t:'O treino deixa a Mira com metade da vida.',ok:()=>{const A=g.player.combat.attrs;if(A.hp>A.get('hpMax')*0.6)A.hp=A.get('hpMax')*0.5;return true;}});
+       if(id==='mira_x_restaura'){if(npc&&npc.combat)npc.combat.attrs.hp=npc.combat.attrs.get('hpMax')*0.4;if(box)g.objects.damage(box,box.integrityMax*0.5);steps.push({t:'O civil está ferido e a caixa danificada. Cubra os dois com a área.',ok:()=>true});}
+       if(id==='mira_x_purifica'&&npc&&npc.combat){npc.combat.status.add('amaldicoado',{dur:60,source:null});npc.combat.status.add('vulneravel',{dur:60,source:null});steps.push({t:'O civil está amaldiçoado e vulnerável. Cubra-o com a área.',ok:()=>true});}
+       if(id==='mira_x_reconstroi'&&box){g.objects.damage(box,1e6);steps.push({t:'A caixa do treino foi destruída. Reconstrua-a com a área sobre os destroços.',ok:()=>true});}}
       if(id==='mira_x_conversao')steps.push({t:'Guarde energia absorvida: o treino deixa 30 guardados para você.',ok:()=>{const W=wardOf(M);if(W.stored<5){W.stored=30;W.storedT=0;}return true;}});
       if(id==='mira_purificar'){const npc=this.spawned.find(e=>e._train==='npc');if(npc&&npc.combat){npc.combat.status.add('amaldicoado',{dur:60,intensity:1,source:null});steps.push({t:'O civil está amaldiçoado (ícone ☍). Mire nele para purificá-lo.',ok:()=>true});}}
       if(id==='mira_impacto')steps.push({t:'Voe com G e suba com Espaço até passar de 20 de altitude.',ok:()=>!!(M.fly&&M.fly.active)&&g.player.z>20});
@@ -9696,6 +10152,8 @@ class Training14{
       if(id==='mira_absoluto'){let was=false;steps.push({t:'Aperte V (o jogo pausa) e escolha 3 — Caos Absoluto. Espere a transformação.',ok:()=>{const A=M.abs;if(A&&A.active)was=true;return was;}},{t:'Aperte V e escolha 1 para voltar à forma normal.',ok:()=>was&&!(M.abs&&M.abs.active)&&!M.find('mira_abs_retorno')});}
       else if(id==='mira_darkhold'){steps.push({t:'Aperte V (o jogo pausa) e escolha 2 — Darkhold. Espere o ritual.',ok:()=>!!(M.dk&&M.dk.active)});}
       else if(id==='mira_hex'){steps.push({t:'Aperte T para começar a posicionar o Hex.',ok:()=>!!(M.hexm&&(M.hexm.placing||M.hexm.hex))},{t:'Ajuste o tamanho com a rolagem e confirme com clique ou T. Espere a concentração.',ok:()=>!!(M.hexm&&M.hexm.hex)});}
+      else if(id==='mira_x_protdim'||id==='mira_x_resreal'){const t0={v:null},nm=id==='mira_x_protdim'?'um banimento':'uma alteração de gravidade';this.anomT=1.5;
+        steps.push({t:`${R.como} O feiticeiro do treino tenta ${nm} de teste a cada 3 s: resista a um.`,ok:()=>{if(t0.v==null)t0.v=g.combat.time;return this.guardT!=null&&this.guardT>=t0.v;}});}
       else if(TRAIN_BLOCK.includes(id)){const t0={v:null};steps.push({t:`${TUT_SHORTCUT[id]?`Use com a tecla ${TUT_SHORTCUT[id]}. `:''}${d.ativacao==='passiva'?'Fique perto do agressor e deixe a Defesa selecionada: a proteção reage sozinha a um golpe forte.':R.como+' Fique de frente para o atirador e bloqueie um disparo.'}`,ok:()=>{if(t0.v==null)t0.v=g.combat.time;return this.blockT!=null&&this.blockT>=t0.v;}});}
       else steps.push({t:`${d.ativacao==='passiva'?'Fique perto do agressor: a defesa reage sozinha quando um golpe forte vai acertar.':TUT_SHORTCUT[id]?`Use com a tecla ${TUT_SHORTCUT[id]}. ${R.como}`:R.como} ${tgt&&d.ativacao!=='passiva'?'Use '+tgt+'.':''}`,ok:()=>this.cur.effect});
       if(d.ativacao==='passiva'){g.training.invulnerable=false;}}
@@ -9719,7 +10177,11 @@ class Training14{
       if(s.hp!=null&&n.hp<s.hp-0.5)return true;if(n.st!==s.st||n.ench!==s.ench||n.grip||n.m!==s.m||n.it!==s.it||n.k!==s.k||n.def!==s.def||n.bs!==s.bs||Math.abs(n.z-s.z)>4)return true;
       if(!ch&&Math.hypot(n.x-s.x,n.y-s.y)>8)return true;}
     return false;}
-  update(dt){const c=this.cur;if(!c)return;let ch0=false;if(c.pend){c.pend.t+=dt;if(this.effectSeen(c.pend)){c.effect=true;c.pend=null;}else if(c.pend.t>3.5&&!this.g.abilities.runs.some(r=>r.def.id===c.id||r.def.id===c.id+'_foco'))c.pend=null;}
+  update(dt){const c=this.cur;if(!c)return;
+    // 15C: pulso de teste do feiticeiro (banimento ou gravidade alterada) para treinar as proteções
+    if((c.id==='mira_x_protdim'||c.id==='mira_x_resreal')&&c.i===c.steps.length-1){this.anomT=(this.anomT??3)-dt;if(this.anomT<=0){this.anomT=3;const g=this.g,p=g.player,s=this.spawned.find(e=>e._train==='feiticeiro'&&e.combat&&e.combat.alive);
+      if(s){VFX.timed(g.combat.fx,'xdrain',{x:s.x,y:s.y,z:14,to:p,seed:Math.random()*9,dur:0.5,col:'120,230,190'});const st=XGuard.impose(g,s,p,c.id==='mira_x_protdim'?'banido':'hexFlutua',{dur:1.5,power:1});
+        if(st)g.combat.fx.text(p.x,p.y,44,'pulso de teste: sem proteção','#ff9a9a',9,0.9);}}}let ch0=false;if(c.pend){c.pend.t+=dt;if(this.effectSeen(c.pend)){c.effect=true;c.pend=null;}else if(c.pend.t>3.5&&!this.g.abilities.runs.some(r=>r.def.id===c.id||r.def.id===c.id+'_foco'))c.pend=null;}
     if(ABILITY_DEFS[c.id].ativacao==='passiva'&&!c.effect){const r=this.g.abilities.runs.find(r=>r.def.id===c.id);if(r||this.g.abilities.st.get(c.id)&&this.g.abilities.st.get(c.id).cd>0)c.effect=true;}
     const mn=!!CtxMenu.el;if(mn!==c.menu){c.menu=mn;ch0=true;}let ch=ch0;while(c.i<c.steps.length&&c.steps[c.i].ok()){c.i++;ch=true;}if(ch){this.render();if(c.i>=c.steps.length){this.g.hud.toast('Treinamento concluído',`${ABILITY_DEFS[c.id].nome}: funcionou de verdade no alvo.`);}}}
   render(){const c=this.cur;if(!c)return;const d=ABILITY_DEFS[c.id],done=c.i>=c.steps.length;
@@ -9769,6 +10231,10 @@ window.tutorialOf=tutorialOf;
 {const L=CATEGORY_DEFS.mira,i=L.findIndex(c=>c.id==='extra');L.splice(i<0?L.length:i,0,
   {id:'energiaX',nome:'Energia extraordinária',icone:'mira_x_liberacao',sets:[X_SET_IDX[0]],desc:'Caos Absoluto: liberação, tempestade, singularidade, colunas, onda, chuva, vórtice e convergência.'},
   {id:'dominioX',nome:'Absorção e domínio mágico',icone:'mira_x_absorcao',sets:[X_SET_IDX[1]],desc:'Caos Absoluto: absorção, drenagem, redirecionamento, supressão, desencantamento, amplificação, conversão e ruptura.'});}
+// Etapa 15C: Defesa extraordinária e Restauração do Caos Absoluto, logo depois das categorias da 15B
+{const L=CATEGORY_DEFS.mira,i=L.findIndex(c=>c.id==='dominioX');L.splice(i<0?L.length:i+1,0,
+  {id:'defesaX',nome:'Defesa extraordinária',icone:'mira_x_santuario',sets:[XR_SET_IDX[0]],desc:'Caos Absoluto: santuário, barreira, reflexão, proteção dimensional e resistência à alteração da realidade.'},
+  {id:'restauraX',nome:'Restauração',icone:'mira_x_restaura',sets:[XR_SET_IDX[1]],desc:'Caos Absoluto: regeneração, restauração coletiva, purificação e reconstrução.'});}
 
 /* ---------- 99. INÍCIO ----------
    Cria o jogo depois que todos os módulos (inclusive os que alteram a classe Game) foram carregados. Deve ser sempre o último do manifesto.
