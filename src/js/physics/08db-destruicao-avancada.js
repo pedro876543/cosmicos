@@ -67,8 +67,8 @@ function wreckSprite(e){const o=e._origSprite||e.sprite,cv=makeCanvas(o.canvas.w
     VFX.smoke(cs.fx,e.x,e.y,(e.h||8)*0.6,VFX_PAL.fogo,4,{size:1.6,spd:12,a:0.7,life:2});}
   else{DS.call(this,e);const d=this.debris.find(d=>d.id===e.id);if(d){d.cl=cl;if(POLE_KINDS.includes(e.kind)){d.pole=true;d.len=clamp(e.h||20,10,40);d.ang=(e.id*2.39)%TAU;d.col=e.kind==='trafficLight'?'#4c5258':e.kind==='hydrant'?'#b8402e':'#6c737a';}
       if(e.kind==='tree'){d.stump=true;d.r=Math.max(d.r,12);}if(cl==='vidro')d.glass=true;}}
-  if(cs){cs.sfx.play(cl==='vidro'?'envGlass':cl==='metal'?'envMetal':cl==='madeira'||cl==='planta'?'envWood':'envStone',e,0.8);
-    if(e.kind==='tree'||cl==='planta')this.burst(e.x,e.y,(e.canopy?e.canopy.y:e.h||10)*0.8,'vegetacao',10,8,{quiet:true});
+  if(cs&&cs.time-(this._envSfxT||-9)>0.08){this._envSfxT=cs.time;cs.sfx.play(cl==='vidro'?'envGlass':cl==='metal'?'envMetal':cl==='madeira'||cl==='planta'?'envWood':'envStone',e,0.8);}
+  if(cs){if(e.kind==='tree'||cl==='planta')this.burst(e.x,e.y,(e.canopy?e.canopy.y:e.h||10)*0.8,'vegetacao',10,8,{quiet:true});
     if(POLE_KINDS.includes(e.kind)&&e.kind!=='hydrant'&&e.kind!=='mailbox')VFX.embers(cs.fx,e.x,e.y,(e.h||20)*0.8,VFX_PAL.faisca,10,{spd:120,up:60,grav:200});}
   // incêndio: materiais inflamáveis atingidos por energia ou calor; veículos podem pegar fogo
   const fl=(MATERIALS[mat]||{}).flammability||0,hot=ty==='energetico'||ty==='termico'||ty==='magico';

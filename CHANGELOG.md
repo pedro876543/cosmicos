@@ -1,5 +1,21 @@
 # Changelog
 
+## V0.15 · Absolute Chaos — etapa 15D, manifestações supremas e fechamento da Etapa 15 (19/12/2026)
+- **5 habilidades supremas** (`powers/mira/08re-caos-supremo.js`), todas com o Caos Absoluto ativo, ícone, som, tutorial e treino:
+  26 Avatar do Caos (figura de energia que acompanha as conjurações; projéteis +25% e explosões +15% de raio/+20% de dano),
+  27 Julgamento Escarlate (runas gigantes, feixes convergentes, descargas e descarga final), 28 Domínio do Caos (região que amplia a
+  magia da Mira, as runas e a regeneração de energia e interfere nas energias hostis; diferente do Hex), 29 Probabilidade Extrema
+  (sorteios reais: golpes errados, armas travadas, desvios, escorregões, objetos tombando, postes caindo, golpes de sorte) e
+  30 Caos Absoluto: Liberação Suprema (carga com levitação, runas, objetos vibrando, convergência, luz e câmera; onda progressiva
+  pelo mapa que atinge inimigos, rompe barreiras, desfaz feitiços hostis, destrói projéteis, danifica o cenário e espalha civis).
+- Categoria **Manifestações supremas** no círculo (H).
+- **Configurações**: menos partículas, tremores de câmera reduzidos e flashes intensos reduzidos (menu e pausa).
+- **Sandbox**: alcance, duração, consumo, recarga, resistência mágica dos alvos, alvos extras, danos ambientais e amplificação da
+  manifestação; botão de energia infinita + domínio máximo e treino da Liberação Suprema.
+- **Identidade visual do Caos Absoluto** na barra de energia e no Grimório.
+- Avatar, Regeneração Mágica e Resistência à Alteração da Realidade não ocupam mais as mãos: dá para conjurar com elas ligadas.
+- Destruição ambiental: sons de material limitados por intervalo, para não acumular em ondas grandes.
+
 ## V0.15C · Absolute Chaos — etapa 15C, defesa, restauração e destruição ambiental (19/12/2026)
 - **9 habilidades novas** (`powers/mira/08rd-caos-defesa-restauracao.js`), todas exigindo o Caos Absoluto ativo, com ícone, som
   procedural, tutorial e treino prático:
