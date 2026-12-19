@@ -47,7 +47,7 @@ const stub = () => {
 };
 let REG = null;
 if (!errors.length) {
-  const js = man.js.map(rd).join('\n').replace('window.SWP=new Game();', 'globalThis.__REG={ABILITY_DEFS,ABILITY_BEHAVIORS,CHARACTER_DEFS,CATEGORY_DEFS,ICON_DRAW,ACTIVATIONS,ABILITY_CATEGORIES,BINDINGS,RESERVED_BINDINGS,PLAYABLE};');
+  const js = man.js.map(rd).join('\n').replace('window.SWP=new Game();', 'globalThis.__REG={ABILITY_DEFS,ABILITY_BEHAVIORS,CHARACTER_DEFS,CATEGORY_DEFS,ICON_DRAW,ACTIVATIONS,ABILITY_CATEGORIES,BINDINGS,RESERVED_BINDINGS,PLAYABLE,ABILITY_SETS};');
   const S = stub(), store = {};
   const ctx = { console, Math, JSON, Date, Map, Set, WeakMap, WeakSet, Array, Object, Number, String, Boolean, Symbol, Promise, Proxy, Reflect, Error, TypeError,
     Float32Array, Uint8Array, Uint8ClampedArray, Int32Array, ArrayBuffer, parseInt, parseFloat, isNaN, isFinite, Infinity, NaN, structuredClone,
@@ -85,7 +85,7 @@ if (REG) {
     (ab.sets || []).forEach((s, i) => (s || []).forEach(id => { if (id && !D[id]) err(`personagem ${cid}: conjunto ${i + 1} cita habilidade inexistente ${id}`); if (id && ab.disponiveis && !ab.disponiveis.includes(id)) warn(`personagem ${cid}: ${id} está no conjunto ${i + 1} mas não em "disponiveis"`); }));
     for (const cat of CAT[cid] || []) {
       if (cat.futuro) continue;
-      for (const si of cat.sets) if (si < 0 || si >= 16) err(`círculo ${cid}/${cat.id}: conjunto ${si} inválido`);
+      for (const si of cat.sets) if (si < 0 || si >= (REG.ABILITY_SETS ? REG.ABILITY_SETS.length : 16)) err(`círculo ${cid}/${cat.id}: conjunto ${si} inválido`);
       if (cat.icone && !I[cat.icone]) err(`círculo ${cid}/${cat.id}: ícone ausente ${cat.icone}`);
       const n = cat.sets.reduce((k, si) => k + ((ab.sets[si] || []).filter(Boolean).length), 0);
       if (!n && !cat.etapa) warn(`círculo ${cid}/${cat.id}: categoria sem habilidades e sem etapa prevista`);

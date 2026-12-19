@@ -10,3 +10,7 @@
      if(a.action&&a.action.startsWith('slot')&&!a.alt){const i=(+a.action.slice(4)+9)%10;if(i<3)this.manifSel.pick(i);}}};}
 {const F=Game.prototype.frame;Game.prototype.frame=function(...a){if(this.manifSel)this.manifSel.update();return F.apply(this,a);};}
 {const BM=Game.prototype.bindMenu;Game.prototype.bindMenu=function(...a){const r=BM.apply(this,a);const el=document.getElementById('optAnimLongas');if(el){el.checked=this.settings.animLongas!==false;el.onchange=e=>{this.settings.animLongas=e.target.checked;};}return r;};}
+// Etapa 15B: categorias novas do círculo (H) para as habilidades extraordinárias do Caos Absoluto
+{const L=CATEGORY_DEFS.mira,i=L.findIndex(c=>c.id==='extra');L.splice(i<0?L.length:i,0,
+  {id:'energiaX',nome:'Energia extraordinária',icone:'mira_x_liberacao',sets:[X_SET_IDX[0]],desc:'Caos Absoluto: liberação, tempestade, singularidade, colunas, onda, chuva, vórtice e convergência.'},
+  {id:'dominioX',nome:'Absorção e domínio mágico',icone:'mira_x_absorcao',sets:[X_SET_IDX[1]],desc:'Caos Absoluto: absorção, drenagem, redirecionamento, supressão, desencantamento, amplificação, conversão e ruptura.'});}

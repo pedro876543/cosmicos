@@ -6,7 +6,7 @@
    ===================================================================== */
 
 /* ---------- 0. VERSÃO E CONFIGURAÇÃO ---------- */
-const VERSION = { id:'0.15a', label:'V0.15A', stage:'Absolute Chaos' };
+const VERSION = { id:'0.15b', label:'V0.15B', stage:'Absolute Chaos' };
 const CONFIG = {
   world:  { width:2400, height:2200, seed:1306, edge:8 },
   sim:    { step:1/120, maxSteps:12 },

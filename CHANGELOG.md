@@ -1,5 +1,22 @@
 # Changelog
 
+## V0.15B · Absolute Chaos — etapa 15B, energia extraordinária e domínio mágico (18/12/2026)
+- **16 habilidades novas** (`powers/mira/08rc-caos-extraordinario.js`), todas exigindo o Caos Absoluto ativo (`reqAbs`), com ícone,
+  som procedural, tutorial e treino prático:
+  - Energia extraordinária: 01 Liberação do Caos (carga em 3 intensidades, ondas sucessivas), 02 Tempestade do Caos (descargas que
+    procuram alvos, em cadeia), 03 Singularidade Escarlate (atrai em espiral e explode), 04 Colunas do Caos (segure e passe o cursor
+    para marcar até 6 pontos), 05 Onda de Aniquilação (frente que para em paredes, rompe barreiras e resguardos, destrói projéteis),
+    06 Chuva Escarlate (quedas avisadas no chão, pelo eixo de altura), 07 Vórtice do Caos (segue o cursor; rolagem muda a
+    intensidade), 08 Convergência Mágica (puxa projéteis inimigos para a esfera; rolagem alterna projétil/explosão).
+  - Absorção e domínio mágico: 09 Absorção Extraordinária (campo por tipo de ataque e capacidade), 10 Absorção de Magia, 11
+    Redirecionamento Mágico (relança contra outros inimigos), 12 Supressão Extraordinária (parcial, conforme a resistência), 13
+    Desencantamento Coletivo, 14 Amplificação Arcana (não acumula; potência total com teto ×2,6), 15 Conversão Energética (menu 1–4),
+    16 Ruptura de Encantamentos.
+- Dois conjuntos e duas categorias novas no círculo (H): **Energia extraordinária** e **Absorção e domínio mágico**.
+- Novo estado **Suprimido pelo Caos** (força, precisão e velocidade menores, proporcional à resistência).
+- Ao sair do Caos Absoluto, campos contínuos, amplificação e intensificação se encerram.
+- `tools/check.mjs` passa a aceitar mais de 16 conjuntos.
+
 ## V0.15A · Absolute Chaos — etapa 15A, manifestação Caos Absoluto (18/12/2026)
 - **Terceira manifestação da Mira** (`powers/mira/08rb-caos-absoluto.js`): adaptação original do jogo, independente do Darkhold.
   Modelo próprio (não é recoloração): corpete escarlate com filigrana dourada e emblema luminoso, gola dourada, ombreiras curvas,
