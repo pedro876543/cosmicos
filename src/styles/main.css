@@ -174,3 +174,9 @@ body:not(.ready) .hud,body:not(.ready) #hint{display:none!important}
 #manifSel ul{margin:0;padding-left:16px;font-size:12px;line-height:1.4;opacity:.92}
 #manifSel li{margin-bottom:3px}
 #manifSel .mf-st{margin-top:8px;font-size:12px;font-weight:600;color:rgb(var(--c))}
+
+/* Etapa 15D: identidade visual do Caos Absoluto na energia e no Grimório */
+body.abs-on #enFill{background:linear-gradient(90deg,#7a0e1c,#e0263f 55%,#ffd27a);box-shadow:0 0 8px rgba(255,90,90,.55)}
+body.abs-on #enBar{border-color:rgba(255,210,122,.55);box-shadow:0 0 10px rgba(255,60,80,.25)}
+body.abs-on #catalog .card{background:linear-gradient(160deg,rgba(42,8,14,.97),rgba(18,4,8,.97));border:1px solid rgba(255,210,122,.45);box-shadow:0 0 40px rgba(255,60,80,.22)}
+body.abs-on #catalog h2{color:#ffd27a}
