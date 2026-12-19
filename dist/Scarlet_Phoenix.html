@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Scarlet Witch & Phoenix — V0.15.5B | Mystic Atmosphere</title>
+<title>Scarlet Witch & Phoenix — V0.15.5 | Mystic Atmosphere</title>
 <meta name="claude:search" content="Protótipo jogável de um RPG de ação top-down 2.5D feito em Canvas, com tela inicial animada e seleção entre duas heroínas originais: uma tecelã de runas carmesim e uma telepata de energia rosa e violeta, cada uma com visual, animações, efeitos, interface e círculo de habilidades próprios. O jogador explora uma cidade moderna com centro comercial, bairro residencial, praça, parque com lago, área industrial, região abandonada, ruínas místicas e uma área de testes física; dá para pegar, carregar, empurrar e quebrar objetos, abrir portões e conversar com moradores que têm rotinas e reagem ao que acontece, guiando um personagem provisório com teclado e mouse. Tem um motor de habilidades experimentais (projétil, esfera carregada, barreira, feixe contínuo, onda de repulsão e recuperação) com barra de dez espaços, círculo rúnico de seleção e catálogo, combate básico de teste (golpes em sequência, defesa e esquiva), inimigos provisórios corpo a corpo, de longa distância e resistentes numa zona de treinamento, estados como atordoado e derrubado, efeitos sonoros procedurais, tela de derrota com reaparecimento, minimapa, barras de vida e energia, inspeção de objetos, menu de pausa com modo de treinamento e painel de desempenho.">
 <style>
 :root{--panel:rgba(17,15,24,.8);--line:rgba(255,255,255,.09);--ink:#efedf5;--muted:#a39fb3;--acc:#ff5a76;--en1:#7b47e0;--en2:#e9a84a;--acc2:#ffd27a}
@@ -189,6 +189,15 @@ body.abs-on #enBar{border-color:rgba(255,210,122,.55);box-shadow:0 0 10px rgba(2
 body.abs-on #catalog .card{background:linear-gradient(160deg,rgba(42,8,14,.97),rgba(18,4,8,.97));border:1px solid rgba(255,210,122,.45);box-shadow:0 0 40px rgba(255,60,80,.22)}
 body.abs-on #catalog h2{color:#ffd27a}
 
+/* Etapa 15.5C: qualidade gráfica e galeria de poderes */
+.gfx-box{margin-top:6px}.gfx-box select{font:inherit;background:#221d2c;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:3px 6px}
+.gfx-box details{margin-top:4px}.gfx-box summary{cursor:pointer;opacity:.85;font-size:12px}
+.gfx-grid{display:grid;grid-template-columns:repeat(2,minmax(150px,1fr));gap:4px 14px;margin-top:6px;font-size:12px}
+.gfx-grid label{display:flex;align-items:center;gap:6px}.gfx-grid input{flex:1;min-width:60px}.gfx-grid b{width:34px;text-align:right;font-weight:500}
+#gallery{position:fixed;right:12px;top:80px;z-index:30;width:250px;padding:10px 12px;border-radius:12px;background:rgba(20,8,14,.92);border:1px solid rgba(255,120,140,.4);box-shadow:0 0 24px rgba(255,60,80,.15);font-size:12px;color:var(--ink)}
+#gallery.hidden{display:none}#gallery label{display:block;margin:5px 0}#gallery select{width:100%;font:inherit;background:#221d2c;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:3px 6px;margin-top:2px}
+#gallery .gal-h{display:flex;justify-content:space-between;align-items:center;font-weight:600;margin-bottom:4px}#gallery .gal-row{display:flex;gap:6px;margin-top:8px}#gallery .gal-msg{margin-top:6px;opacity:.8;min-height:14px}
+
 </style>
 </head>
 <body>
@@ -319,7 +328,7 @@ body.abs-on #catalog h2{color:#ffd27a}
    ===================================================================== */
 
 /* ---------- 0. VERSÃO E CONFIGURAÇÃO ---------- */
-const VERSION = { id:'0.15.5b', label:'V0.15.5B', stage:'Mystic Atmosphere' };
+const VERSION = { id:'0.15.5', label:'V0.15.5', stage:'Mystic Atmosphere' };
 const CONFIG = {
   world:  { width:2400, height:2200, seed:1306, edge:8 },
   sim:    { step:1/120, maxSteps:12 },
@@ -9211,6 +9220,89 @@ VFX.TIMED_DRAW.arcGhost=function(c,e,u,t){const k=1-u;c.save();c.globalComposite
   for(const B of d.banished)shards(B.x,B.y-26,16,Math.min(1,B.t/0.4)*Math.min(1,(B.dur-B.t)/0.4),B.x+B.y);
   c.restore();};}
 
+/* ---------- 8RG. ACABAMENTO VISUAL E SONORO (ETAPA 15.5C) ----------
+   Só visual e sonoro; nenhuma mecânica muda.
+   - Voo: aura que cresce com a velocidade, partículas se desprendendo, faixas de energia na aceleração, ondulação nas mudanças
+     bruscas de direção e energia junto aos pés ao pairar (sem propulsão de foguete).
+   - Escudos e barreiras: energia circulando pelas bordas, rachaduras luminosas conforme a resistência cai, partículas a cada impacto
+     e dissipação gradual quando a defesa some.
+   - Iluminação ambiental (XLIGHT): manifestações intensas iluminam o entorno com a cor da magia, projetam sombras temporárias nas
+     pessoas próximas e os rituais importantes escurecem o ambiente de leve. Respeita a opção de iluminação (8ZA).
+   - Sons de manifestação: cada habilidade executada ganha uma camada que identifica a forma — ressonância da Magia do Caos,
+     sussurros abstratos do Darkhold, cristais e reverberação do Caos Absoluto, ruído dimensional nos poderes dimensionais — e
+     cada forma tem uma atmosfera sonora discreta e espaçada. */
+
+// 8RG.1 Iluminação ambiental e sombras temporárias
+const XLIGHT={list:[],add(o){if(this.list.length>12)this.list.shift();this.list.push(Object.assign({t:0,dur:0.5,r:120,a:0.5,col:'255,60,80',dark:0,shadow:true},o));},
+  update(dt){for(const L of this.list){L.t+=dt;if(L.follow){L.x=L.follow.x;L.y=L.follow.y;}}this.list=this.list.filter(L=>L.t<L.dur);},
+  k(L){const u=L.t/L.dur;return L.hold?Math.min(1,L.t/0.2)*Math.min(1,(L.dur-L.t)/0.4):Math.sin(Math.min(1,u)*Math.PI)**0.6;}};
+function drawXLight(c,g,v){const L=XLIGHT.list;if(!L.length)return;const gl=GFX.light;if(gl<=0.01)return;let dark=0;for(const q of L)dark=Math.max(dark,q.dark*XLIGHT.k(q));
+  c.save();if(dark>0.01){c.fillStyle=`rgba(8,0,6,${0.3*dark*gl})`;c.fillRect(v.x,v.y,v.w,v.h);}
+  for(const q of L){const k=XLIGHT.k(q)*q.a;if(k<=0.01)continue;
+    if(q.shadow)for(const a of g.combat.allActors()){const d=Math.hypot(a.x-q.x,a.y-q.y);if(d<8||d>q.r||!inRect(v,a.x,a.y))continue;const n=norm(a.x-q.x,a.y-q.y),f=(1-d/q.r)*k*gl,len=10+18*(1-d/q.r);
+      c.globalCompositeOperation='source-over';c.fillStyle=`rgba(0,0,0,${0.28*f})`;c.beginPath();c.ellipse(a.x+n.x*len*0.5,a.y+n.y*len*0.3,len*0.5,3,Math.atan2(n.y,n.x),0,TAU);c.fill();}
+    c.globalCompositeOperation='lighter';VFX.ground(c,q.x,q.y,q.r,q.col,0.16*k);VFX.glow(c,q.x,q.y-12,q.r*0.3,q.col,0.1*k);}
+  c.restore();}
+const XL_COL={caos:'255,60,80',darkhold:'200,20,50',absoluto:'255,190,120'};
+const xlCol=M=>M&&M._abs&&M._abs.active?XL_COL.absoluto:M&&M.dk&&M.dk.active?XL_COL.darkhold:XL_COL.caos;
+// manifestações intensas acendem o entorno (o tamanho segue a habilidade); rituais escurecem enquanto se preparam
+const XL_BIG={mira_liberacao:[260,0.8,0.9],mira_tempestade:[220,0.6,1.2],mira_erupcao:[180,0.6,0.7],mira_x_liberacao:[300,0.9,1],mira_x_tempestade:[240,0.6,9],mira_x_singularidade:[220,0.8,4],
+  mira_x_julgamento:[260,0.7,3.2],mira_x_suprema:[520,1,1.6],mira_x_colunas:[200,0.6,1.5],mira_x_chuva:[200,0.5,3],mira_x_aniquilacao:[200,0.7,1],mira_absoluto:[220,0.8,1.2]};
+const XL_RITUAL=['mira_ritual_foco','mira_hex_foco','mira_x_julgamento','mira_x_suprema','mira_dk_invocacao','mira_abs_ativar','mira_x_dominio','mira_x_reconstroi'];
+{const UP=AbilityManager.prototype.update;AbilityManager.prototype.update=function(dt){const r=UP.call(this,dt);if(this.o!==this.g.player)return r;XLIGHT.update(dt);
+  for(const q of this.runs)if(XL_RITUAL.includes(q.id)&&(q.phase==='preparacao'||q.phase==='carregamento')&&!q._xl){q._xl=1;XLIGHT.add({x:this.o.x,y:this.o.y,follow:this.o,r:150,a:0.5,col:xlCol(this),dark:0.8,dur:Math.max(1,(q.def.preparo||q.def.carga||2)+0.3),hold:true});}
+  xSoundAtmos(this,dt);return r;};}
+{const EX=AbilityManager.prototype.execute;AbilityManager.prototype.execute=function(r){const out=EX.call(this,r);if(this.o===this.g.player&&r){const B=XL_BIG[r.id];
+    if(B){const p=r.target&&r.target.x!=null&&!r.target.combat?r.target:this.o;XLIGHT.add({x:p.x,y:p.y,r:B[0],a:B[1],dur:B[2],col:xlCol(this),dark:B[2]>2?0.35:0});}
+    xSoundLayer(this,r);}return out;};}
+{const EXP=Mech.explosion;Mech.explosion=function(g,src,x,y,r,dmg,o={}){const Q=EXP.call(this,g,src,x,y,r,dmg,o);if(dmg>=25&&src&&src===g.player)XLIGHT.add({x,y,r:Math.min(260,r*2.4),a:Math.min(0.8,dmg/80),dur:0.45,col:xlCol(g.abilities)});return Q;};}
+{const D0=AbilityFx.draw;AbilityFx.draw=function(c,g,v,cam,t){drawXLight(c,g,v);D0.call(this,c,g,v,cam,t);};}
+
+// 8RG.2 Voo e levitação
+{const DF=drawFlight;drawFlight=function(c,g,t,lw){DF(c,g,t,lw);const M=g.abilities,F=M&&M.fly;if(!F||!F.active)return;const o=M.o,cs=g.combat,sp=Math.hypot(o.vx||0,o.vy||0),k=clamp(sp/220,0,1),z=o.z||0,col=xlCol(M);
+  c.save();c.globalCompositeOperation='lighter';VFX.glow(c,o.x,o.y-z-16,16+14*k,col,0.18+0.25*k);
+  // ondulação ao mudar de direção bruscamente
+  const ang=Math.atan2(o.vy||0,o.vx||0),S=F._arc||(F._arc={ang,t:0});S.t+=1/60;if(sp>70&&Math.abs(angDiff(ang,S.ang))>0.9&&S.t>0.25){S.t=0;F.rings.push({x:o.x,y:o.y-z*0,t:0,dur:0.45,r0:6,r1:26,col});}if(sp>40)S.ang=ang;
+  // faixas de energia durante a aceleração
+  const pv=S.sp||0;S.sp=sp;if(sp-pv>6&&sp>90){const n=norm(o.vx,o.vy);for(const s of[-1,1]){c.strokeStyle=`rgba(${col},${0.35*k})`;c.lineWidth=1;c.beginPath();c.moveTo(o.x-n.y*s*6,o.y-z-14+n.x*s*3);c.lineTo(o.x-n.x*34*k-n.y*s*9,o.y-z-14-n.y*20*k+n.x*s*5);c.stroke();}}
+  // partículas se desprendendo e energia junto aos pés ao pairar
+  if(arcEmit(o,'fly',0.07-0.04*k))VFX.embers(cs.fx,o.x+(Math.random()-0.5)*8,o.y,z+8+Math.random()*16,VFX_PAL.caos||XPAL,1+Math.round(2*k),{spd:10+30*k,up:10,grav:-10,life:0.8});
+  if(sp<40&&z>2){ARC.ring(c,o.x,o.y,7+Math.sin(t*3),4.2,{col,a:0.4,rot:t*0.8,n:4,gs:1});}
+  c.restore();};}
+
+// 8RG.3 Escudos e barreiras: bordas vivas, rachaduras luminosas, partículas nos impactos e dissipação
+function xCracks(c,x,y,R,k,seed,col){if(k>0.7)return;const r=new RNG(seed|0),n=k<0.35?6:3;c.strokeStyle=`rgba(${col},${0.8})`;c.lineWidth=0.5;for(let i=0;i<n;i++){let px=x+r.range(-R,R)*0.6,py=y+r.range(-R,R)*0.4;c.beginPath();c.moveTo(px,py);for(let s=0;s<3;s++){px+=r.range(-R,R)*0.2;py+=r.range(-R,R)*0.18;c.lineTo(px,py);}c.stroke();}}
+VFX.TIMED_DRAW.arcFade=function(c,e,u,t){const k=1-u;c.save();c.globalCompositeOperation='lighter';c.strokeStyle=`rgba(255,150,170,${0.7*k})`;c.lineWidth=0.8;
+  if(e.kind==='dome'){c.beginPath();c.ellipse(e.x,e.y-e.R*0.35,e.R*(1+u*0.2),e.R*0.95*(1+u*0.2),0,0,TAU);c.stroke();}else{c.beginPath();c.moveTo(e.x0,e.y0-u*10);c.lineTo(e.x1,e.y1-u*10);c.lineTo(e.x1,e.y1-34);c.lineTo(e.x0,e.y0-34);c.closePath();c.stroke();}c.restore();};
+{const DW=drawWard;drawWard=function(c,g,t,lw){DW(c,g,t,lw);const M=g.abilities,W=M&&M.ward;if(!W)return;const o=M.o,cb=o.combat,oz=o.z||0,fx=g.combat.fx;c.save();c.globalCompositeOperation='lighter';
+  // escudo: brilho correndo pela borda e rachaduras com pouca resistência
+  if(cb.defending){const a=cb.guardYaw??o.facing,k=W.pool/W.shieldMax(),half=cb.guardArc||1.2;for(let j=0;j<2;j++){const u=fract(t*0.8+j*0.5),an=a-half*0.7+u*half*1.4;VFX.glow(c,o.x+Math.cos(an)*11,o.y+Math.sin(an)*11*0.6-14-oz,3,'255,200,210',0.7);}
+    xCracks(c,o.x+Math.cos(a)*11,o.y+Math.sin(a)*11*0.6-20-oz,12,k,o.id,'255,235,240');}
+  // cúpula: energia circulando nas bordas, rachaduras, dissipação ao desfazer
+  const D=W.dome;if(D){const k=D.pool/D.max;for(let j=0;j<4;j++){const an=t*1.2+j*TAU/4;VFX.glow(c,D.x+Math.cos(an)*D.R,D.y+Math.sin(an)*D.R*0.6,3,'255,190,200',0.6);}xCracks(c,D.x,D.y-D.R*0.5,D.R,k,7,'255,230,235');W._arcDome={x:D.x,y:D.y,R:D.R};}
+  else if(W._arcDome){const q=W._arcDome;W._arcDome=null;VFX.timed(fx,'arcFade',Object.assign({kind:'dome',z:0,dur:0.6},q));VFX.frags(fx,q.x,q.y,20,VFX_PAL.caos||XPAL,10,{spd:60,up:60});}
+  // barreiras projetadas: luz correndo no topo, rachaduras por resistência, dissipação ao sumir
+  const seen=W._arcWalls||(W._arcWalls=new Map()),now=new Set();
+  for(const Wl of W.walls){now.add(Wl);const nx=Math.cos(Wl.ang),ny=Math.sin(Wl.ang),x0=Wl.x-nx*Wl.len/2,y0=Wl.y-ny*Wl.len/2,x1=Wl.x+nx*Wl.len/2,y1=Wl.y+ny*Wl.len/2,k=Wl.pool/Wl.max;seen.set(Wl,{x0,y0,x1,y1});
+    const u=fract(t*0.6);VFX.glow(c,lerp(x0,x1,u),lerp(y0,y1,u)-34,3,'255,200,210',0.7);VFX.glow(c,lerp(x1,x0,u),lerp(y1,y0,u),2.4,'255,150,170',0.5);xCracks(c,Wl.x,Wl.y-17,Wl.len*0.5,k,Wl.x+Wl.y,'255,230,235');}
+  for(const[Wl,q]of seen)if(!now.has(Wl)){seen.delete(Wl);VFX.timed(fx,'arcFade',Object.assign({kind:'wall',x:(q.x0+q.x1)/2,y:(q.y0+q.y1)/2,z:0,dur:0.6},q));VFX.frags(fx,(q.x0+q.x1)/2,(q.y0+q.y1)/2,17,VFX_PAL.caos||XPAL,8,{spd:50,up:50});}
+  // partículas em cada novo impacto
+  const nR=W.ripples.length;if(nR>(W._arcR||0)){const r=W.ripples[nR-1];if(r)VFX.embers(fx,r.x,r.y,r.z||10,VFX_PAL.caos||XPAL,4,{spd:60,up:40});}W._arcR=nR;
+  c.restore();};}
+
+// 8RG.4 Sons de manifestação e atmosfera sonora
+Object.assign(SFX,{
+  mfChaos:(S,o,t,g)=>{S.tone(o,t,{type:'sine',f0:82,f1:70,dur:0.5,g:0.05*g,a:0.03});S.tone(o,t,{type:'triangle',f0:247,f1:240,dur:0.4,g:0.02*g,a:0.03});},
+  mfDark:(S,o,t,g)=>{for(let i=0;i<5;i++){const f=600+Math.random()*1800;S.hiss(o,t+i*0.06+Math.random()*0.03,{dur:0.12,g:0.035*g,type:'bandpass',f,f1:f*(0.7+Math.random()*0.6)});}S.tone(o,t,{type:'sawtooth',f0:55,f1:48,dur:0.6,g:0.03*g,lp:300});},
+  mfAbs:(S,o,t,g)=>{for(const[f,d]of[[1568,0],[2093,0.05],[2637,0.1]])S.tone(o,t+d,{type:'sine',f0:f,f1:f*1.002,dur:0.7,g:0.018*g,a:0.01});S.tone(o,t,{type:'sine',f0:65,f1:65,dur:0.8,g:0.05*g,a:0.05});},
+  mfDim:(S,o,t,g)=>{S.hiss(o,t,{dur:0.5,g:0.05*g,type:'bandpass',f:300,f1:3000});S.tone(o,t,{type:'sine',f0:180,f1:60,dur:0.5,g:0.04*g});},
+  amDark:(S,o,t,g)=>{for(let i=0;i<7;i++){const f=500+Math.random()*1500;S.hiss(o,t+i*0.11+Math.random()*0.05,{dur:0.16,g:0.018*g,type:'bandpass',f,f1:f*(0.8+Math.random()*0.4)});}},
+  amAbs:(S,o,t,g)=>{S.tone(o,t,{type:'sine',f0:55,f1:57,dur:2.2,g:0.035*g,a:0.6});S.tone(o,t+0.3,{type:'sine',f0:1760,f1:1764,dur:1.6,g:0.008*g,a:0.4});},
+});
+function xSoundLayer(M,r){const g=M.g,D=r.def||{},o=M.o;if(!D.id||D.oculta)return;const dim=D.categoria==='dimensional'||/portal|banim|possess|astral|dream/i.test(D.id);
+  g.sfx.play(dim?'mfDim':M._abs&&M._abs.active?'mfAbs':M.dk&&M.dk.active?'mfDark':'mfChaos',o,0.7);}
+function xSoundAtmos(M,dt){const g=M.g,o=M.o,on=M._abs&&M._abs.active?'amAbs':M.dk&&M.dk.active?'amDark':null;if(!on){M._amT=0;return;}M._amT=(M._amT||0)-dt;if(M._amT>0)return;M._amT=on==='amAbs'?7+Math.random()*4:6+Math.random()*6;g.sfx.play(on,o,0.8);}
+
 /* ---------- 8S. NARA · TELECINESE FUNDAMENTAL (ETAPA 14A) ----------
    Impulso psíquico (ataque básico), telecinese livre (Q) e habilidades 01–10. Reaproveita o controlador telecinético (8G) numa
    subclasse própria: mais alvos, mais precisão, menor consumo e identidade rosa-violeta sem runas. A Mira não é alterada. */
@@ -10676,6 +10768,103 @@ function sbxBind(g){const T=g.training;T.sbx=Object.assign({},SBX_DEF,T.sbx||{})
 // categoria Manifestações supremas no círculo, depois de Restauração
 {const L=CATEGORY_DEFS.mira,i=L.findIndex(c=>c.id==='restauraX');L.splice(i<0?L.length:i+1,0,
   {id:'supremasX',nome:'Manifestações supremas',icone:'mira_x_suprema',sets:[XS_SET_IDX],desc:'Caos Absoluto: avatar, julgamento, domínio, probabilidade extrema e Liberação Suprema.'});}
+
+/* ---------- 8ZA. QUALIDADE GRÁFICA E GALERIA DE PODERES (ETAPA 15.5C) ----------
+   - Quatro configurações (Baixa, Média, Alta, Ultra) e ajustes separados: partículas, brilho, iluminação, distorções, fumaça, rastros,
+     tremores, flashes, efeitos ambientais e resolução de renderização. A resolução é o ajuste que mais pesa em telas grandes ou de alta
+     densidade: a Baixa desenha com 60% dos pixels e sem a densidade extra da tela. As opções da 15D ("menos partículas", "reduzir
+     tremores", "reduzir flashes") continuam valendo por cima destes valores.
+   - Galeria de demonstração (modo de treinamento): escolher manifestação, categoria e habilidade, executar a habilidade real sobre
+     alvos de teste numa área controlada, ver o impacto, trocar a qualidade e repetir. Também abre pelo tutorial de cada habilidade. */
+const GFX_KEYS=[['particles','Partículas',0.2,1.4],['glow','Brilho',0,1.2],['light','Iluminação',0,1.2],['distort','Distorções',0,1],['smoke','Fumaça',0,1.4],
+  ['trails','Rastros',0,1.3],['shake','Tremores',0,1],['flash','Flashes',0,1],['env','Efeitos ambientais',0.2,1.4],['res','Resolução',0.5,1]];
+const GFX_PRESETS={
+  baixa:{particles:0.4,glow:0.6,light:0.5,distort:0,smoke:0.4,trails:0.5,shake:0.6,flash:0.6,env:0.4,res:0.6},
+  media:{particles:0.7,glow:0.85,light:0.75,distort:0,smoke:0.7,trails:0.8,shake:0.8,flash:0.85,env:0.7,res:0.8},
+  alta:{particles:1,glow:1,light:1,distort:1,smoke:1,trails:1,shake:1,flash:1,env:1,res:1},
+  ultra:{particles:1.3,glow:1.1,light:1.15,distort:1,smoke:1.2,trails:1.2,shake:1,flash:1,env:1.3,res:1}};
+const GFX_NAMES={baixa:'Baixa',media:'Média',alta:'Alta',ultra:'Ultra',custom:'Personalizada'};
+const GFX=Object.assign({preset:'alta'},GFX_PRESETS.alta);
+const ENV_BASE=Object.assign({},ENV_LIM);
+try{const s=JSON.parse(localStorage.getItem('swp_gfx')||'null');if(s&&s.preset)Object.assign(GFX,s);}catch(e){}
+function gfxApply(g){Object.assign(ENV_LIM,{frag:Math.round(ENV_BASE.frag*GFX.env),marks:Math.round(ENV_BASE.marks*GFX.env),fires:Math.max(2,Math.round(ENV_BASE.fires*GFX.env)),facade:Math.round(ENV_BASE.facade*GFX.env)});
+  if(g&&g.settings)fxoptApply(g.settings);try{localStorage.setItem('swp_gfx',JSON.stringify(GFX));}catch(e){}if(g&&g.renderer&&g.onResize)g.onResize();gfxSync();}
+// as opções da 15D passam a combinar com a qualidade escolhida
+fxoptApply=function(s){FXOPT.particles=Math.min(GFX.particles,s&&s.fxPart?0.5:9);FXOPT.shake=GFX.shake*(s&&s.fxShake?0.35:1);FXOPT.flash=GFX.flash*(s&&s.fxFlash?0.35:1);};
+{const TU=VFX.tune;VFX.tune=function(){const r=TU.apply(this,arguments);if(this.lockQ==null)this.q=Math.min(this.q,Math.min(1,FXOPT.particles));return r;};
+ const N=VFX.n;VFX.n=function(base){return N.call(this,base*Math.max(1,FXOPT.particles));};
+ const BU=FxSystem.prototype.burst;FxSystem.prototype.burst=function(name,x,y,z,o={}){if(FXOPT.particles>1)o=Object.assign({},o,{scale:(o.scale||1)*FXOPT.particles});return BU.call(this,name,x,y,z,o);};
+ const GL=VFX.glow;VFX.glow=function(c,x,y,s,col,a,...r){return GL.call(this,c,x,y,s,col,a*GFX.glow,...r);};
+ const GR=VFX.ground;VFX.ground=function(c,x,y,r,col,a,...q){return GR.call(this,c,x,y,r,col,a*GFX.light,...q);};
+ const DI=VFX.distort;VFX.distort=function(...a){if(GFX.distort<0.5)return;return DI.apply(this,a);};
+ const FD=FxSystem.prototype.distort;if(FD)FxSystem.prototype.distort=function(...a){if(GFX.distort<0.5)return;return FD.apply(this,a);};
+ const SM=VFX.smoke;VFX.smoke=function(fx,x,y,z,pal,n,o){return SM.call(this,fx,x,y,z,pal,n*GFX.smoke,o);};
+ const RB=VFX.ribbon;VFX.ribbon=function(c,T,o={}){if(GFX.trails<0.35)return;return RB.call(this,c,T,GFX.trails===1?o:Object.assign({},o,{a:(o.a??0.5)*Math.min(1.2,GFX.trails)}));};
+ const RZ=Renderer.prototype.resize;Renderer.prototype.resize=function(){const r=RZ.call(this),cap=GFX.res<0.7?1:GFX.res<0.9?1.25:CONFIG.render.maxDpr,d=Math.min(devicePixelRatio||1,cap)*GFX.res;
+   if(Math.abs(d-this.dpr)>1e-3){this.dpr=d;this.cv.width=Math.max(1,Math.floor(innerWidth*d));this.cv.height=Math.max(1,Math.floor(innerHeight*d));}return r;};}
+// interface: um seletor com os quatro níveis e "Ajustes avançados" com cada componente, no menu e na pausa
+function gfxBlock(pfx){const el=document.createElement('div');el.className='gfx-box';el.dataset.pfx=pfx;
+  el.innerHTML=`<div class="row"><label class="tog">Qualidade gráfica <select data-gfx="preset">${Object.entries(GFX_NAMES).map(([k,n])=>`<option value="${k}"${k==='custom'?' disabled':''}>${n}</option>`).join('')}</select></label></div>
+   <details><summary>Ajustes avançados</summary><div class="gfx-grid">${GFX_KEYS.map(([k,n,a,b])=>`<label>${n}<input type="range" data-gfx="${k}" min="${a}" max="${b}" step="0.05"><b data-gfxv="${k}"></b></label>`).join('')}</div></details>`;
+  el.addEventListener('input',e=>{const k=e.target.dataset.gfx;if(!k)return;const g=window.SWP;if(k==='preset'){Object.assign(GFX,GFX_PRESETS[e.target.value]||{},{preset:e.target.value});}else{GFX[k]=+e.target.value;GFX.preset='custom';}gfxApply(g);});return el;}
+function gfxSync(){for(const el of document.querySelectorAll('.gfx-box')){const s=el.querySelector('[data-gfx="preset"]');if(s)s.value=GFX.preset;for(const[k]of GFX_KEYS){const r=el.querySelector(`[data-gfx="${k}"]`),b=el.querySelector(`[data-gfxv="${k}"]`);if(r)r.value=GFX[k];if(b)b.textContent=k==='res'?Math.round(GFX[k]*100)+'%':(+GFX[k]).toFixed(2);}}}
+function gfxInsert(){const $=id=>document.getElementById(id);for(const[id,p]of[['optFxPart','opt'],['chkFxPart','chk']]){const lab=$(id)&&$(id).closest('label'),host=lab&&lab.parentElement;if(host&&!document.querySelector(`.gfx-box[data-pfx="${p}"]`))host.insertAdjacentElement('afterend',gfxBlock(p));}gfxSync();}
+{const BM=Game.prototype.bindMenu;Game.prototype.bindMenu=function(...a){const r=BM.apply(this,a);gfxInsert();return r;};}
+{const IN=Game.prototype.bindUI;Game.prototype.bindUI=function(...a){const r=IN.apply(this,a),$=id=>document.getElementById(id);gfxInsert();
+   if(!this.gallery)this.gallery=new PowerGallery(this);const sb=$('btnSbxSup');if(sb&&!$('btnGallery')){const b=document.createElement('button');b.className='btn sm';b.id='btnGallery';b.textContent='Galeria de poderes';b.onclick=()=>this.gallery.open();sb.insertAdjacentElement('afterend',b);}
+   gfxApply(this);return r;};}
+
+// Galeria de demonstração
+const GAL_SPAWN={agressor:'brawler',atirador:'shooter',feiticeiro:'sorcerer',inimigo:'brawler'};
+class PowerGallery{
+  constructor(g){this.g=g;this.spawned=[];this.last=null;this.prev=null;const el=document.createElement('div');el.id='gallery';el.className='hidden';
+    el.innerHTML=`<div class="gal-h">Galeria de poderes <button class="btn sm" data-gal="close">×</button></div>
+      <label>Manifestação <select data-gal="manif"><option value="normal">Feiticeira Escarlate</option><option value="darkhold">Darkhold</option><option value="absoluto">Caos Absoluto</option></select></label>
+      <label>Categoria <select data-gal="cat"></select></label><label>Habilidade <select data-gal="ab"></select></label>
+      <label>Qualidade <select data-gal="q">${Object.entries(GFX_NAMES).filter(([k])=>k!=='custom').map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></label>
+      <div class="gal-row"><button class="btn sm primary" data-gal="run">Executar</button><button class="btn sm" data-gal="again">Repetir</button></div><div class="gal-msg"></div>`;
+    document.body.appendChild(el);this.el=el;const $=k=>el.querySelector(`[data-gal="${k}"]`);this.$=$;
+    el.addEventListener('change',e=>{const k=e.target.dataset.gal;if(k==='manif'||k==='cat')this.fill(k);if(k==='q'){Object.assign(GFX,GFX_PRESETS[e.target.value],{preset:e.target.value});gfxApply(this.g);}});
+    el.addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.gal;if(k==='close')this.close();else if(k==='run')this.run($('ab').value);else if(k==='again'&&this.last)this.run(this.last);});}
+  get isOpen(){return!this.el.classList.contains('hidden');}
+  cats(){const M=this.g.abilities,man=this.$('manif').value;return catsOf(M).map((C,i)=>({C,i,ids:C.sets.flatMap(s=>(M.sets[s]&&M.sets[s].slots)||[]).filter(id=>id&&ABILITY_DEFS[id]&&!ABILITY_DEFS[id].oculta)}))
+    .filter(x=>x.ids.length&&(man==='absoluto'?x.ids.some(id=>ABILITY_DEFS[id].reqAbs):!x.ids.every(id=>ABILITY_DEFS[id].reqAbs)));}
+  fill(from){const cs=this.cats(),cat=this.$('cat'),ab=this.$('ab'),man=this.$('manif').value;if(from!=='cat'){cat.innerHTML=cs.map(x=>`<option value="${x.i}">${x.C.nome}</option>`).join('');}
+    const cur=cs.find(x=>String(x.i)===cat.value)||cs[0];ab.innerHTML=(cur?cur.ids:[]).filter(id=>man==='absoluto'||!ABILITY_DEFS[id].reqAbs).map(id=>`<option value="${id}">${ABILITY_DEFS[id].nome}</option>`).join('');}
+  open(id){const g=this.g;if(g.charId!=='mira'){g.hud.toast('Galeria','A galeria mostra os poderes da Mira.');return;}if(g.state==='paused')g.setPaused(false);if(g.state==='catalog')g.toggleCatalog(false);
+    this.el.classList.remove('hidden');this.$('q').value=GFX_PRESETS[GFX.preset]?GFX.preset:'alta';if(!this.prev)this.prev={inf:g.training.infiniteEnergy,inv:g.training.invulnerable};g.training.infiniteEnergy=true;g.training.invulnerable=true;
+    if(id&&ABILITY_DEFS[id]){this.$('manif').value=ABILITY_DEFS[id].reqAbs?'absoluto':ABILITY_DEFS[id].proibido?'darkhold':'normal';this.fill();const x=this.cats().find(q=>q.ids.includes(id));if(x){this.$('cat').value=x.i;this.fill('cat');}this.$('ab').value=id;}else this.fill();}
+  close(){const g=this.g;this.el.classList.add('hidden');this.clear();if(this.prev){g.training.infiniteEnergy=this.prev.inf;g.training.invulnerable=this.prev.inv;this.prev=null;}}
+  clear(){const g=this.g;for(const e of this.spawned){if(e.enemy||g.combat.enemies.includes(e))g.combat.removeEnemy(e);else if(e.npc&&g.npcs.remove)g.npcs.remove(e);else if(g.physics.bodies.includes(e)){g.physics.remove(e);e._removed=true;}}this.spawned.length=0;}
+  msg(t){this.el.querySelector('.gal-msg').textContent=t;}
+  // manifestação pedida (as transformações usam o próprio sistema de cada forma)
+  setManif(man,done){const M=this.g.abilities,A=M.abs,dk=M.dk;const ok=()=>man==='normal'?!(dk&&dk.active)&&!(M._abs&&M._abs.active):man==='darkhold'?!!(dk&&dk.active):!!(M._abs&&M._abs.active);if(ok())return done();
+    if(man!=='absoluto'&&M._abs&&M._abs.active)M._abs.deactivate(true);if(man!=='darkhold'&&dk&&dk.active)dk.deactivate();if(man==='darkhold'&&dk&&!dk.active)dk.activate();if(man==='absoluto'){M.abs;M._abs.activate();M._abs.waveT=0;}
+    let n=0;const iv=setInterval(()=>{if(ok()||++n>40){clearInterval(iv);done();}},100);}
+  spawnFor(D){const g=this.g,p=g.player,W=g.world,T=(D.tutorial&&D.tutorial.t)||[],L=T.length?T:['agressor','caixa'];this.clear();
+    L.forEach((k,i)=>{const dx=70+i*26,dy=((i%3)-1)*28,q=W.findFree(p.x+dx,p.y+dy,8);let e=null;
+      if(GAL_SPAWN[k])e=g.combat.spawnEnemy(GAL_SPAWN[k],q.x,q.y);else if(k==='caixa')e=g.objects.spawn('testCrate',q.x,q.y,{sleeping:false});else if(k==='npc'&&g.npcs.spawn)e=g.npcs.spawn('civil',{x:q.x,y:q.y},null,true);
+      if(e){e._gal=k;this.spawned.push(e);if(e.combat&&e.enemy)e.combat.status.add('imobilizado',{dur:2});}});}
+  pick(D){const L=this.spawned,a=D.alvo;if(a==='objeto')return L.find(e=>e._gal==='caixa');if(a==='inimigo')return L.find(e=>e.enemy);if(a==='pessoa'||a==='npc')return L.find(e=>e.npc)||L.find(e=>e.enemy);return L.find(e=>e.enemy)||L.find(e=>e.npc)||L[0];}
+  run(id){const g=this.g,M=g.abilities,D=ABILITY_DEFS[id];if(!D)return;this.last=id;const man=D.reqAbs?'absoluto':D.proibido?'darkhold':this.$('manif').value;this.msg(`Preparando: ${D.nome}`);
+    this.setManif(man,()=>{this.spawnFor(D);M.restoreCooldowns();for(const r of[...M.runs])M.cancel(r,'galeria');setTimeout(()=>this.cast(D),350);});}
+  // mira: o cursor acompanha o alvo durante a execução (a câmera se move e o alvo também)
+  aimAt(a,ms){const g=this.g;clearInterval(this._aimIv);const set=()=>{const s=g.camera.toScreen(a.x,a.y-(a.combat?10:0));g.input.mouse.x=s.x;g.input.mouse.y=s.y;g.mouseWorld={x:a.x,y:a.y};};set();const t0=performance.now();this._aimIv=setInterval(()=>{set();if(performance.now()-t0>ms)clearInterval(this._aimIv);},30);}
+  cast(D){const g=this.g,M=g.abilities,p=g.player,t=this.pick(D),aim=t||{x:p.x+90,y:p.y};this.aimAt(aim,(D.carga||2.6)*1000+600);
+    const tgt=D.ativacao==='selecaoAlvo'?t:D.ativacao==='selecaoArea'?{x:aim.x,y:aim.y}:null,act=D.ativacao,hold=act==='segurar'||act==='canalizacao'||act==='carregamento';
+    if(hold)g.input.mouse.buttons[2]=true;const r=M.start(D,Object.assign({},tgt?{target:tgt}:{},hold?{holding:true,charging:act==='carregamento'}:{}));
+    if(!r){g.input.mouse.buttons[2]=false;this.msg(`Não foi possível: ${M.lastFail||'veja o tutorial'}`);return;}this.msg(`${D.nome}: em execução`);
+    const menu=()=>{if(typeof CtxMenu!=='undefined'&&CtxMenu.opts)CtxMenu.pick(0);};setTimeout(menu,500);setTimeout(menu,1300);
+    if(hold)setTimeout(()=>{g.input.mouse.buttons[2]=false;},act==='carregamento'?(D.carga||1.5)*1000+200:2600);
+    if(act==='alternancia')setTimeout(()=>{const q=M.find(D.id);if(q)M.finish(q,'galeria');},3200);}
+}
+// o tutorial de cada habilidade da Mira ganha "Ver na galeria"
+{const R=TutorialUI.prototype.render;TutorialUI.prototype.render=function(...a){const out=R.apply(this,a);const b=this.el.querySelector('[data-t="train"]');
+  if(b&&this.sel&&ABILITY_DEFS[this.sel]&&this.tab==='mira'&&!this.el.querySelector('[data-gal-open]')){const x=document.createElement('button');x.className='btn sm';x.dataset.galOpen=this.sel;x.textContent='Ver na galeria';
+    x.onclick=e=>{e.stopPropagation();const g=this.g,id=this.sel;const go=()=>{this.close();g.gallery&&g.gallery.open(id);};if(!g.ready||g.charId!=='mira'){this.practice(id,'mira');setTimeout(go,1500);}else go();};b.insertAdjacentElement('afterend',x);}
+  return out;};}
+// a galeria não fica aberta ao trocar de personagem ou voltar ao menu
+{const F=Game.prototype.frame;Game.prototype.frame=function(...a){const G=this.gallery;if(G&&G.isOpen&&(this.charId!=='mira'||this.state==='start'))G.close();return F.apply(this,a);};}
 
 /* ---------- 99. INÍCIO ----------
    Cria o jogo depois que todos os módulos (inclusive os que alteram a classe Game) foram carregados. Deve ser sempre o último do manifesto.

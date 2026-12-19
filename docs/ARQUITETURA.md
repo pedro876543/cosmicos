@@ -1,6 +1,6 @@
 # Arquitetura — Scarlet Witch & Phoenix
 
-Versão: **V0.15.5B | Mystic Atmosphere** (arquitetura modular desde a V0.14.2; a 15.5A foi feita antes da 15A). Fonte oficial: `src/`. Versão jogável: `dist/Scarlet_Phoenix.html` (gerada; não editar).
+Versão: **V0.15.5 | Mystic Atmosphere** (arquitetura modular desde a V0.14.2; a 15.5A foi feita antes da 15A). Fonte oficial: `src/`. Versão jogável: `dist/Scarlet_Phoenix.html` (gerada; não editar).
 
 ## Como o jogo é montado
 
@@ -51,10 +51,12 @@ falhas, exemplos, combinações, {r: requisitos, t: alvos do treino})`); o resta
 | powers/mira | 08rd-caos-defesa-restauracao | Etapa 15C: habilidades 17–25 (defesa e restauração), `XGuard` (proteção dimensional e contra alteração da realidade), Santuário nos projéteis e no dano a objetos, Barreira do Caos com segmentos de colisão, conjuntos `defesaX`/`restauraX` |
 | powers/mira | 08re-caos-supremo | Etapa 15D: habilidades 26–30 (Avatar, Julgamento, Domínio, Probabilidade Extrema, Liberação Suprema); ganchos em `execute`, `ProjectileSystem.fire`, `Mech.explosion`, `power`, `areaOf`, `Runes.power`, `DamageSystem.apply`; conjunto `supremasX` |
 | powers/mira | 08rf-atmosfera-sobrenatural | Etapa 15.5B (só visual): kit `ARC`/`ARC_RITUALS`/`drawRitual`; envolve `drawSorcery`, `drawRuneGlyph`, `drawRunes`, `drawMind`, `Mind.pop`, `drawMatter`, `drawHexWall`, `drawHex`, `drawDkBook`, `drawDim` |
+| powers/mira | 08rg-acabamento-visual | Etapa 15.5C: `XLIGHT` (luz, sombras, escurecimento), voo (`drawFlight`), escudos e barreiras (`drawWard`), sons de manifestação (`mf*`, `am*`) |
 | powers/nara | 08s-telecinese | Telecinese da Nara (Jean): PsiTK, habilidades 01–10, impulso psíquico, visual rosa-violeta |
 | characters | 08t-cabelos | HairRig: cabelos ancorados em 3D, HAIR16 (16 vistas), HAIR_STATE_P (estados) |
 | ui | 08y-seletor-manifestacao | Cria o seletor de manifestações (V), teclas no estado 'manif' e a opção "Animações longas de transformação" (depois de 12-jogo) |
 | ui | 08z-opcoes-sandbox | Etapa 15D: opções de efeitos (`FXOPT`: partículas, tremores, flashes), controles de poder do sandbox (`g.training.sbx`), tema `body.abs-on`, categoria `supremasX` |
+| ui | 08za-qualidade-galeria | Etapa 15.5C: `GFX`/`GFX_PRESETS`/`gfxApply` (qualidade e resolução, guardadas em `localStorage.swp_gfx`), `PowerGallery` (`g.gallery`) |
 | ui | 08u-circulo-categorias | CATEGORY_DEFS, círculo de categorias (H), barra da categoria, nome em destaque |
 | core | 09-camera | Câmera |
 | core | 10-renderizacao | Renderer (chão em blocos, ordenação, desenho do mundo) |
