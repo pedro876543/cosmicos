@@ -1,5 +1,27 @@
 # Changelog
 
+## V0.15C · Absolute Chaos — etapa 15C, defesa, restauração e destruição ambiental (19/12/2026)
+- **9 habilidades novas** (`powers/mira/08rd-caos-defesa-restauracao.js`), todas exigindo o Caos Absoluto ativo, com ícone, som
+  procedural, tutorial e treino prático:
+  - Defesa extraordinária: 17 Santuário Escarlate (cúpula com resistência; barra disparos de fora, empurra inimigos, quem está dentro
+    recebe 30% do dano e objetos 15%), 18 Barreira do Caos (arco com colisão real que reage visualmente a cada impacto: ondas,
+    brilho, rachaduras, tremulação e estilhaços), 19 Reflexão Extraordinária (devolve vários ataques ao mesmo tempo; capacidade por
+    ataque e reserva), 20 Proteção Dimensional (banimento, possessão; Mira e aliados próximos), 21 Resistência à Alteração da
+    Realidade (âncora contínua contra estados do Hex, infortúnio, contenção, suspensão e captura telecinética; dano molecular e
+    empurrão psíquico reduzidos).
+  - Restauração: 22 Regeneração Mágica (vida por energia; golpes reduzem o ritmo), 23 Restauração Coletiva (cura aliados e civis,
+    repara objetos danificados, fachadas, marcas e incêndios), 24 Purificação Extraordinária (efeitos negativos e controles mentais
+    até a potência da Mira; inimigos não são afetados), 25 Reconstrução pelo Caos (refaz objetos destruídos pelo registro original,
+    em sequência, sem duplicar e adiando lugares ocupados).
+- **XGuard**: sistema genérico de proteção contra efeitos dimensionais e alterações da realidade impostos por outros (estados,
+  banimento, possessão, telecinese), com potência comparada; pronto para confrontos futuros entre Mira e Nara.
+- **Destruição ambiental avançada** (`physics/08db-destruicao-avancada.js`): fragmentos por material (vidro, concreto, metal,
+  madeira, folhas, materiais leves), poeira e faíscas, amassados e trincas nos estados danificados, carcaças de veículos e estruturas
+  metálicas pesadas, postes e semáforos caídos, tocos de árvore, marcas de impacto no chão, danos visuais nas fachadas dos prédios
+  (janelas e reboco) e incêndios simulados curtos. Limites: 150 fragmentos, 40 marcas, 8 incêndios, 60 marcas de fachada. A
+  estrutura do mapa não é removida; a restauração do cenário desfaz tudo.
+- Duas categorias novas no círculo (H): **Defesa extraordinária** e **Restauração**.
+
 ## V0.15B · Absolute Chaos — etapa 15B, energia extraordinária e domínio mágico (18/12/2026)
 - **16 habilidades novas** (`powers/mira/08rc-caos-extraordinario.js`), todas exigindo o Caos Absoluto ativo (`reqAbs`), com ícone,
   som procedural, tutorial e treino prático:

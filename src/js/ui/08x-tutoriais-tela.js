@@ -60,7 +60,7 @@ class TutorialUI{
 
 // 8X.3 Treinamento prático
 const TRAIN_MARKS=['_cmd','_phantom','_panT','_decoyRoll','memory','irritation','calm','stress','disarmedUntil','sealT','_diss','_removed','_bioOrig','_gone','_bioE','gravMul','_hexAmp','_dark','_phase','_frozen','_banished','_astral','_mindT','_possessed','integrityMax'];
-const TRAIN_BLOCK=['mira_escudo','mira_cupula','mira_barreira','mira_intercepta','mira_reflexao','mira_absorcao','mira_instintiva','barreira','mira_x_absorcao','mira_x_redirecionar'];
+const TRAIN_BLOCK=['mira_escudo','mira_cupula','mira_barreira','mira_intercepta','mira_reflexao','mira_absorcao','mira_instintiva','barreira','mira_x_absorcao','mira_x_redirecionar','mira_x_santuario','mira_x_barreira','mira_x_reflexao'];
 const TRAIN_DEFAULT={proprio:[],objeto:['caixa'],tk:['caixa','agressor','veiculo'],mente:['agressor','npc'],qualquer:['agressor','caixa'],inimigo:['agressor'],npc:['npc']};
 class Training14{
   constructor(g){this.g=g;this.cur=null;this.spawned=[];const p=document.createElement('div');p.id='trainPanel';p.className='hud panel';p.style.display='none';document.body.appendChild(p);this.el=p;
@@ -71,6 +71,8 @@ class Training14{
     M.bus.on('habilidade:executada',f);M.bus.on('habilidade:iniciada',f);
     // defesas: o efeito real é um ataque bloqueado, refletido, absorvido ou interceptado
     const blk=()=>{if(this.g.abilities===M)this.blockT=this.g.combat.time;};for(const ev of['barreira:absorveu','defesa:refletido','defesa:absorvido','defesa:instintiva','combo:redirecionado'])M.bus.on(ev,blk);
+    // 15C: proteções contra efeitos dimensionais e alterações da realidade
+    const grd=()=>{if(this.g.abilities===M)this.guardT=this.g.combat.time;};for(const ev of['defesa:dimensional','defesa:realidade'])M.bus.on(ev,grd);
     const N=M.note;M.note=function(t){if(typeof t==='string'&&/Interceptação: projétil suspenso/.test(t))blk();return N.apply(this,arguments);};
     const S=this.g.combat.sfx;if(S&&!S._tutHook){S._tutHook=true;const P=S.play;S.play=function(k){if(k==='shieldHit'||k==='absorb'||k==='reflect')blk();return P.apply(this,arguments);};}}
   pos(k,n){const p=this.g.player,a=-0.5+k*1/Math.max(1,n-1),d=70+(k%2)*35;return this.g.world.findFree(p.x+Math.cos(a)*d,p.y+Math.sin(a)*d,10);}
@@ -100,6 +102,12 @@ class Training14{
       if(d.reqAbs)steps.push({t:'Ative o Caos Absoluto: aperte V, escolha 3 e espere a transformação.',ok:()=>!!(M.abs&&M.abs.active)});
       if(id==='mira_x_desencanto'||id==='mira_x_absmagia'){const npc=this.spawned.find(e=>e._train==='npc');if(npc&&npc.combat)npc.combat.status.add('amaldicoado',{dur:60,intensity:1,source:null});}
       if(id==='mira_x_ruptura'){const npc=this.spawned.find(e=>e._train==='npc');if(npc&&npc.combat){npc.combat.status.add('aprisionado',{dur:60,intensity:1,source:null});steps.push({t:'O civil está aprisionado. Mire nele para romper a prisão.',ok:()=>true});}}
+      // 15C: preparação dos alvos (civil ferido ou amaldiçoado, caixa danificada ou destruída, Mira ferida)
+      {const npc=this.spawned.find(e=>e._train==='npc'),box=this.spawned.find(e=>e._train==='caixa');
+       if(id==='mira_x_regen')steps.push({t:'O treino deixa a Mira com metade da vida.',ok:()=>{const A=g.player.combat.attrs;if(A.hp>A.get('hpMax')*0.6)A.hp=A.get('hpMax')*0.5;return true;}});
+       if(id==='mira_x_restaura'){if(npc&&npc.combat)npc.combat.attrs.hp=npc.combat.attrs.get('hpMax')*0.4;if(box)g.objects.damage(box,box.integrityMax*0.5);steps.push({t:'O civil está ferido e a caixa danificada. Cubra os dois com a área.',ok:()=>true});}
+       if(id==='mira_x_purifica'&&npc&&npc.combat){npc.combat.status.add('amaldicoado',{dur:60,source:null});npc.combat.status.add('vulneravel',{dur:60,source:null});steps.push({t:'O civil está amaldiçoado e vulnerável. Cubra-o com a área.',ok:()=>true});}
+       if(id==='mira_x_reconstroi'&&box){g.objects.damage(box,1e6);steps.push({t:'A caixa do treino foi destruída. Reconstrua-a com a área sobre os destroços.',ok:()=>true});}}
       if(id==='mira_x_conversao')steps.push({t:'Guarde energia absorvida: o treino deixa 30 guardados para você.',ok:()=>{const W=wardOf(M);if(W.stored<5){W.stored=30;W.storedT=0;}return true;}});
       if(id==='mira_purificar'){const npc=this.spawned.find(e=>e._train==='npc');if(npc&&npc.combat){npc.combat.status.add('amaldicoado',{dur:60,intensity:1,source:null});steps.push({t:'O civil está amaldiçoado (ícone ☍). Mire nele para purificá-lo.',ok:()=>true});}}
       if(id==='mira_impacto')steps.push({t:'Voe com G e suba com Espaço até passar de 20 de altitude.',ok:()=>!!(M.fly&&M.fly.active)&&g.player.z>20});
@@ -108,6 +116,8 @@ class Training14{
       if(id==='mira_absoluto'){let was=false;steps.push({t:'Aperte V (o jogo pausa) e escolha 3 — Caos Absoluto. Espere a transformação.',ok:()=>{const A=M.abs;if(A&&A.active)was=true;return was;}},{t:'Aperte V e escolha 1 para voltar à forma normal.',ok:()=>was&&!(M.abs&&M.abs.active)&&!M.find('mira_abs_retorno')});}
       else if(id==='mira_darkhold'){steps.push({t:'Aperte V (o jogo pausa) e escolha 2 — Darkhold. Espere o ritual.',ok:()=>!!(M.dk&&M.dk.active)});}
       else if(id==='mira_hex'){steps.push({t:'Aperte T para começar a posicionar o Hex.',ok:()=>!!(M.hexm&&(M.hexm.placing||M.hexm.hex))},{t:'Ajuste o tamanho com a rolagem e confirme com clique ou T. Espere a concentração.',ok:()=>!!(M.hexm&&M.hexm.hex)});}
+      else if(id==='mira_x_protdim'||id==='mira_x_resreal'){const t0={v:null},nm=id==='mira_x_protdim'?'um banimento':'uma alteração de gravidade';this.anomT=1.5;
+        steps.push({t:`${R.como} O feiticeiro do treino tenta ${nm} de teste a cada 3 s: resista a um.`,ok:()=>{if(t0.v==null)t0.v=g.combat.time;return this.guardT!=null&&this.guardT>=t0.v;}});}
       else if(TRAIN_BLOCK.includes(id)){const t0={v:null};steps.push({t:`${TUT_SHORTCUT[id]?`Use com a tecla ${TUT_SHORTCUT[id]}. `:''}${d.ativacao==='passiva'?'Fique perto do agressor e deixe a Defesa selecionada: a proteção reage sozinha a um golpe forte.':R.como+' Fique de frente para o atirador e bloqueie um disparo.'}`,ok:()=>{if(t0.v==null)t0.v=g.combat.time;return this.blockT!=null&&this.blockT>=t0.v;}});}
       else steps.push({t:`${d.ativacao==='passiva'?'Fique perto do agressor: a defesa reage sozinha quando um golpe forte vai acertar.':TUT_SHORTCUT[id]?`Use com a tecla ${TUT_SHORTCUT[id]}. ${R.como}`:R.como} ${tgt&&d.ativacao!=='passiva'?'Use '+tgt+'.':''}`,ok:()=>this.cur.effect});
       if(d.ativacao==='passiva'){g.training.invulnerable=false;}}
@@ -131,7 +141,11 @@ class Training14{
       if(s.hp!=null&&n.hp<s.hp-0.5)return true;if(n.st!==s.st||n.ench!==s.ench||n.grip||n.m!==s.m||n.it!==s.it||n.k!==s.k||n.def!==s.def||n.bs!==s.bs||Math.abs(n.z-s.z)>4)return true;
       if(!ch&&Math.hypot(n.x-s.x,n.y-s.y)>8)return true;}
     return false;}
-  update(dt){const c=this.cur;if(!c)return;let ch0=false;if(c.pend){c.pend.t+=dt;if(this.effectSeen(c.pend)){c.effect=true;c.pend=null;}else if(c.pend.t>3.5&&!this.g.abilities.runs.some(r=>r.def.id===c.id||r.def.id===c.id+'_foco'))c.pend=null;}
+  update(dt){const c=this.cur;if(!c)return;
+    // 15C: pulso de teste do feiticeiro (banimento ou gravidade alterada) para treinar as proteções
+    if((c.id==='mira_x_protdim'||c.id==='mira_x_resreal')&&c.i===c.steps.length-1){this.anomT=(this.anomT??3)-dt;if(this.anomT<=0){this.anomT=3;const g=this.g,p=g.player,s=this.spawned.find(e=>e._train==='feiticeiro'&&e.combat&&e.combat.alive);
+      if(s){VFX.timed(g.combat.fx,'xdrain',{x:s.x,y:s.y,z:14,to:p,seed:Math.random()*9,dur:0.5,col:'120,230,190'});const st=XGuard.impose(g,s,p,c.id==='mira_x_protdim'?'banido':'hexFlutua',{dur:1.5,power:1});
+        if(st)g.combat.fx.text(p.x,p.y,44,'pulso de teste: sem proteção','#ff9a9a',9,0.9);}}}let ch0=false;if(c.pend){c.pend.t+=dt;if(this.effectSeen(c.pend)){c.effect=true;c.pend=null;}else if(c.pend.t>3.5&&!this.g.abilities.runs.some(r=>r.def.id===c.id||r.def.id===c.id+'_foco'))c.pend=null;}
     if(ABILITY_DEFS[c.id].ativacao==='passiva'&&!c.effect){const r=this.g.abilities.runs.find(r=>r.def.id===c.id);if(r||this.g.abilities.st.get(c.id)&&this.g.abilities.st.get(c.id).cd>0)c.effect=true;}
     const mn=!!CtxMenu.el;if(mn!==c.menu){c.menu=mn;ch0=true;}let ch=ch0;while(c.i<c.steps.length&&c.steps[c.i].ok()){c.i++;ch=true;}if(ch){this.render();if(c.i>=c.steps.length){this.g.hud.toast('Treinamento concluído',`${ABILITY_DEFS[c.id].nome}: funcionou de verdade no alvo.`);}}}
   render(){const c=this.cur;if(!c)return;const d=ABILITY_DEFS[c.id],done=c.i>=c.steps.length;

@@ -14,3 +14,7 @@
 {const L=CATEGORY_DEFS.mira,i=L.findIndex(c=>c.id==='extra');L.splice(i<0?L.length:i,0,
   {id:'energiaX',nome:'Energia extraordinária',icone:'mira_x_liberacao',sets:[X_SET_IDX[0]],desc:'Caos Absoluto: liberação, tempestade, singularidade, colunas, onda, chuva, vórtice e convergência.'},
   {id:'dominioX',nome:'Absorção e domínio mágico',icone:'mira_x_absorcao',sets:[X_SET_IDX[1]],desc:'Caos Absoluto: absorção, drenagem, redirecionamento, supressão, desencantamento, amplificação, conversão e ruptura.'});}
+// Etapa 15C: Defesa extraordinária e Restauração do Caos Absoluto, logo depois das categorias da 15B
+{const L=CATEGORY_DEFS.mira,i=L.findIndex(c=>c.id==='dominioX');L.splice(i<0?L.length:i+1,0,
+  {id:'defesaX',nome:'Defesa extraordinária',icone:'mira_x_santuario',sets:[XR_SET_IDX[0]],desc:'Caos Absoluto: santuário, barreira, reflexão, proteção dimensional e resistência à alteração da realidade.'},
+  {id:'restauraX',nome:'Restauração',icone:'mira_x_restaura',sets:[XR_SET_IDX[1]],desc:'Caos Absoluto: regeneração, restauração coletiva, purificação e reconstrução.'});}
