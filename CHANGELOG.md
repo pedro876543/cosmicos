@@ -1,5 +1,23 @@
 # Changelog
 
+## V0.15.5B · Mystic Atmosphere — etapa 15.5B, atmosfera sobrenatural (19/12/2026)
+- Só visual (`powers/mira/08rf-atmosfera-sobrenatural.js`); nenhuma mecânica, dano, alcance ou controle mudou.
+- Kit arcano reutilizável (`ARC`, `ARC_RITUALS`, `drawRitual`): anéis com rotação própria, inscrições, figuras estreladas que se
+  completam aos poucos, partículas orbitais e pulsos, com uma composição por feitiço e por tipo de runa.
+- Feitiçaria: círculos próprios para prisão, maldição (com fumaça sombria), encanto, selos de zona e conjuração inimiga; a
+  dissipação solta fragmentos.
+- Runas: cada tipo com composição própria surgindo aos poucos; círculos rúnicos com inscrição girando e orbitais.
+- Mente: hipnose (espiral), controle (fios), emoções (halo com cor e ritmo próprios), sono (névoa), memória (fragmentos de
+  quadros) e possessão (duplo sombrio e olhos acesos); ilusões com contorno instável, sombra incoerente, fumaça e silhueta residual
+  ao serem desfeitas.
+- Matéria: transmutação em etapas (envolver, rachaduras luminosas, fragmentos, reorganização, brilho final), criação por
+  convergência e desmaterialização por fragmentação.
+- Hex: faixas de interferência, energia escorrendo, pulsos, runas nos cantos, fragmentos da realidade e transição visual de quem
+  atravessa a fronteira.
+- Darkhold: inscrições subindo das páginas, fumaça, símbolos suspensos, sombra pulsando e dissolução do livro ao fechar.
+- Dimensional: portais com profundidade e bordas vivas, fragmentos de espelho, fio da consciência no Dreamwalking, imagens residuais
+  na projeção astral e no banimento.
+
 ## V0.15 · Absolute Chaos — etapa 15D, manifestações supremas e fechamento da Etapa 15 (19/12/2026)
 - **5 habilidades supremas** (`powers/mira/08re-caos-supremo.js`), todas com o Caos Absoluto ativo, ícone, som, tutorial e treino:
   26 Avatar do Caos (figura de energia que acompanha as conjurações; projéteis +25% e explosões +15% de raio/+20% de dano),
