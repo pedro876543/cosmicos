@@ -1,5 +1,21 @@
 # Changelog
 
+## V0.15.5 · Mystic Atmosphere — etapa 15.5C, acabamento e fechamento da Mira (19/12/2026)
+- **Qualidade gráfica** (`ui/08za-qualidade-galeria.js`): Baixa, Média, Alta e Ultra, com ajustes separados de partículas,
+  brilho, iluminação, distorções, fumaça, rastros, tremores, flashes, efeitos ambientais e resolução de renderização, no menu e na
+  pausa. A Baixa desenha com 60% dos pixels e sem a densidade extra da tela (ajuda em telas grandes ou de alta densidade). A
+  escolha fica guardada no navegador.
+- **Galeria de poderes** (pausa → modo de treinamento, e "Ver na galeria" no tutorial de cada habilidade da Mira): manifestação,
+  categoria, habilidade e qualidade; executa a habilidade real sobre alvos de teste e repete.
+- **Voo** (`powers/mira/08rg-acabamento-visual.js`): aura pela velocidade, partículas, faixas na aceleração, ondulação nas curvas
+  bruscas e runa sob os pés ao pairar.
+- **Escudos e barreiras**: brilho correndo pelas bordas, rachaduras luminosas com pouca resistência, partículas nos impactos,
+  dissipação gradual da cúpula e das barreiras.
+- **Iluminação ambiental** (`XLIGHT`): manifestações intensas iluminam o entorno com a cor da forma e dão sombras temporárias às
+  pessoas próximas; rituais e cargas importantes escurecem o ambiente de leve.
+- **Sons**: camada de manifestação em cada habilidade (Magia do Caos, sussurros do Darkhold, cristais do Caos Absoluto, ruído
+  dimensional) e atmosfera discreta do Darkhold e do Caos Absoluto.
+
 ## V0.15.5B · Mystic Atmosphere — etapa 15.5B, atmosfera sobrenatural (19/12/2026)
 - Só visual (`powers/mira/08rf-atmosfera-sobrenatural.js`); nenhuma mecânica, dano, alcance ou controle mudou.
 - Kit arcano reutilizável (`ARC`, `ARC_RITUALS`, `drawRitual`): anéis com rotação própria, inscrições, figuras estreladas que se

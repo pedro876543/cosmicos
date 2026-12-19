@@ -180,3 +180,12 @@ body.abs-on #enFill{background:linear-gradient(90deg,#7a0e1c,#e0263f 55%,#ffd27a
 body.abs-on #enBar{border-color:rgba(255,210,122,.55);box-shadow:0 0 10px rgba(255,60,80,.25)}
 body.abs-on #catalog .card{background:linear-gradient(160deg,rgba(42,8,14,.97),rgba(18,4,8,.97));border:1px solid rgba(255,210,122,.45);box-shadow:0 0 40px rgba(255,60,80,.22)}
 body.abs-on #catalog h2{color:#ffd27a}
+
+/* Etapa 15.5C: qualidade gráfica e galeria de poderes */
+.gfx-box{margin-top:6px}.gfx-box select{font:inherit;background:#221d2c;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:3px 6px}
+.gfx-box details{margin-top:4px}.gfx-box summary{cursor:pointer;opacity:.85;font-size:12px}
+.gfx-grid{display:grid;grid-template-columns:repeat(2,minmax(150px,1fr));gap:4px 14px;margin-top:6px;font-size:12px}
+.gfx-grid label{display:flex;align-items:center;gap:6px}.gfx-grid input{flex:1;min-width:60px}.gfx-grid b{width:34px;text-align:right;font-weight:500}
+#gallery{position:fixed;right:12px;top:80px;z-index:30;width:250px;padding:10px 12px;border-radius:12px;background:rgba(20,8,14,.92);border:1px solid rgba(255,120,140,.4);box-shadow:0 0 24px rgba(255,60,80,.15);font-size:12px;color:var(--ink)}
+#gallery.hidden{display:none}#gallery label{display:block;margin:5px 0}#gallery select{width:100%;font:inherit;background:#221d2c;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:3px 6px;margin-top:2px}
+#gallery .gal-h{display:flex;justify-content:space-between;align-items:center;font-weight:600;margin-bottom:4px}#gallery .gal-row{display:flex;gap:6px;margin-top:8px}#gallery .gal-msg{margin-top:6px;opacity:.8;min-height:14px}

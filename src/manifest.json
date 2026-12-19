@@ -39,6 +39,7 @@
     "src/js/powers/mira/08rd-caos-defesa-restauracao.js",
     "src/js/powers/mira/08re-caos-supremo.js",
     "src/js/powers/mira/08rf-atmosfera-sobrenatural.js",
+    "src/js/powers/mira/08rg-acabamento-visual.js",
     "src/js/powers/nara/08s-telecinese.js",
     "src/js/characters/08t-cabelos.js",
     "src/js/ui/08u-circulo-categorias.js",
@@ -51,6 +52,7 @@
     "src/js/ui/08x-tutoriais-tela.js",
     "src/js/ui/08y-seletor-manifestacao.js",
     "src/js/ui/08z-opcoes-sandbox.js",
+    "src/js/ui/08za-qualidade-galeria.js",
     "src/js/core/99-inicio.js"
   ]
 }
