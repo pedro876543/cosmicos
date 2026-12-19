@@ -60,7 +60,7 @@ class TutorialUI{
 
 // 8X.3 Treinamento prático
 const TRAIN_MARKS=['_cmd','_phantom','_panT','_decoyRoll','memory','irritation','calm','stress','disarmedUntil','sealT','_diss','_removed','_bioOrig','_gone','_bioE','gravMul','_hexAmp','_dark','_phase','_frozen','_banished','_astral','_mindT','_possessed','integrityMax'];
-const TRAIN_BLOCK=['mira_escudo','mira_cupula','mira_barreira','mira_intercepta','mira_reflexao','mira_absorcao','mira_instintiva','barreira'];
+const TRAIN_BLOCK=['mira_escudo','mira_cupula','mira_barreira','mira_intercepta','mira_reflexao','mira_absorcao','mira_instintiva','barreira','mira_x_absorcao','mira_x_redirecionar'];
 const TRAIN_DEFAULT={proprio:[],objeto:['caixa'],tk:['caixa','agressor','veiculo'],mente:['agressor','npc'],qualquer:['agressor','caixa'],inimigo:['agressor'],npc:['npc']};
 class Training14{
   constructor(g){this.g=g;this.cur=null;this.spawned=[];const p=document.createElement('div');p.id='trainPanel';p.className='hud panel';p.style.display='none';document.body.appendChild(p);this.el=p;
@@ -97,6 +97,10 @@ class Training14{
         {t:'Clique para arremessar ou solte Q para liberar.',ok:()=>!M.tk.grip.some(en=>en.e===car)});}
     else{
       if(d.proibido)steps.push({t:'Ative a Manifestação Sombria: aperte V, escolha 2 (Darkhold) e espere o ritual.',ok:()=>!!(M.dk&&M.dk.active)});
+      if(d.reqAbs)steps.push({t:'Ative o Caos Absoluto: aperte V, escolha 3 e espere a transformação.',ok:()=>!!(M.abs&&M.abs.active)});
+      if(id==='mira_x_desencanto'||id==='mira_x_absmagia'){const npc=this.spawned.find(e=>e._train==='npc');if(npc&&npc.combat)npc.combat.status.add('amaldicoado',{dur:60,intensity:1,source:null});}
+      if(id==='mira_x_ruptura'){const npc=this.spawned.find(e=>e._train==='npc');if(npc&&npc.combat){npc.combat.status.add('aprisionado',{dur:60,intensity:1,source:null});steps.push({t:'O civil está aprisionado. Mire nele para romper a prisão.',ok:()=>true});}}
+      if(id==='mira_x_conversao')steps.push({t:'Guarde energia absorvida: o treino deixa 30 guardados para você.',ok:()=>{const W=wardOf(M);if(W.stored<5){W.stored=30;W.storedT=0;}return true;}});
       if(id==='mira_purificar'){const npc=this.spawned.find(e=>e._train==='npc');if(npc&&npc.combat){npc.combat.status.add('amaldicoado',{dur:60,intensity:1,source:null});steps.push({t:'O civil está amaldiçoado (ícone ☍). Mire nele para purificá-lo.',ok:()=>true});}}
       if(id==='mira_impacto')steps.push({t:'Voe com G e suba com Espaço até passar de 20 de altitude.',ok:()=>!!(M.fly&&M.fly.active)&&g.player.z>20});
       if(id==='mira_vinculo'||id==='mira_expulsao')steps.push({t:'Crie um Hex: aperte T, ajuste com a rolagem e confirme com T ou clique.',ok:()=>!!(M.hexm&&M.hexm.hex)});

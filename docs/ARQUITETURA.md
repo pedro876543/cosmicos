@@ -1,6 +1,6 @@
 # Arquitetura — Scarlet Witch & Phoenix
 
-Versão: **V0.15A | Absolute Chaos** (arquitetura modular desde a V0.14.2; a 15.5A foi feita antes da 15A). Fonte oficial: `src/`. Versão jogável: `dist/Scarlet_Phoenix.html` (gerada; não editar).
+Versão: **V0.15B | Absolute Chaos** (arquitetura modular desde a V0.14.2; a 15.5A foi feita antes da 15A). Fonte oficial: `src/`. Versão jogável: `dist/Scarlet_Phoenix.html` (gerada; não editar).
 
 ## Como o jogo é montado
 
@@ -46,6 +46,7 @@ falhas, exemplos, combinações, {r: requisitos, t: alvos do treino})`); o resta
 | characters | 08k-orientacao-16-direcoes | ORIENT16, modelo direcional, MANIFESTATIONS (formas) |
 | powers/mira | 08ra-atmosfera-mistica | Etapa 15.5A: energia nas mãos, projéteis, impactos, torrente, esfera e telecinese da Mira sobre o motor de efeitos (só visual) |
 | powers/mira | 08rb-caos-absoluto | Etapa 15A: manifestação Caos Absoluto (forma, roupa `chaosregalia`, coroa `chaosCrown`, cabelo `hair16`/`hairStates`, `AbsoluteManager` em `M.abs`, amplificação, transformação, `ManifestSelector`) |
+| powers/mira | 08rc-caos-extraordinario | Etapa 15B: habilidades 01–16 do Caos Absoluto (`reqAbs`), conjuntos `energiaX`/`dominioX`, estado `supCaos`, ganchos no `Ward.projCheck`, teto de potência |
 | powers/nara | 08s-telecinese | Telecinese da Nara (Jean): PsiTK, habilidades 01–10, impulso psíquico, visual rosa-violeta |
 | characters | 08t-cabelos | HairRig: cabelos ancorados em 3D, HAIR16 (16 vistas), HAIR_STATE_P (estados) |
 | ui | 08y-seletor-manifestacao | Cria o seletor de manifestações (V), teclas no estado 'manif' e a opção "Animações longas de transformação" (depois de 12-jogo) |
