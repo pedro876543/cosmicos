@@ -94,3 +94,6 @@ class PowerGallery{
   return out;};}
 // a galeria não fica aberta ao trocar de personagem ou voltar ao menu
 {const F=Game.prototype.frame;Game.prototype.frame=function(...a){const G=this.gallery;if(G&&G.isOpen&&(this.charId!=='mira'||this.state==='start'))G.close();return F.apply(this,a);};}
+
+// V0.15.5.3: a onda da Restauração Total aparece no minimapa
+{const DM=HUD.prototype.drawMinimap;HUD.prototype.drawMinimap=function(){DM.call(this);try{xRestMini(this.mmC,this.g,this.mmS);}catch(e){}};}

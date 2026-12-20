@@ -120,7 +120,7 @@ class Training14{
       else if(id==='mira_x_protdim'||id==='mira_x_resreal'){const t0={v:null},nm=id==='mira_x_protdim'?'um banimento':'uma alteração de gravidade';this.anomT=1.5;
         steps.push({t:`${R.como} O feiticeiro do treino tenta ${nm} de teste a cada 3 s: resista a um.`,ok:()=>{if(t0.v==null)t0.v=g.combat.time;return this.guardT!=null&&this.guardT>=t0.v;}});}
       else if(TRAIN_BLOCK.includes(id)){const t0={v:null};steps.push({t:`${TUT_SHORTCUT[id]?`Use com a tecla ${TUT_SHORTCUT[id]}. `:''}${d.ativacao==='passiva'?'Fique perto do agressor e deixe a Defesa selecionada: a proteção reage sozinha a um golpe forte.':R.como+' Fique de frente para o atirador e bloqueie um disparo.'}`,ok:()=>{if(t0.v==null)t0.v=g.combat.time;return this.blockT!=null&&this.blockT>=t0.v;}});}
-      else steps.push({t:`${d.ativacao==='passiva'?'Fique perto do agressor: a defesa reage sozinha quando um golpe forte vai acertar.':TUT_SHORTCUT[id]?`Use com a tecla ${TUT_SHORTCUT[id]}. ${R.como}`:R.como} ${tgt&&d.ativacao!=='passiva'?'Use '+tgt+'.':''}`,ok:()=>this.cur.effect});
+      else steps.push({t:`${d.ativacao==='passiva'?'Fique perto do agressor: a defesa reage sozinha quando um golpe forte vai acertar.':TUT_SHORTCUT[id]?`Use com a tecla ${TUT_SHORTCUT[id]}. ${R.como}`:R.como} ${tgt&&d.ativacao!=='passiva'&&d.alvo!=='proprio'?'Use '+tgt+'.':''}`,ok:()=>this.cur.effect});
       if(d.ativacao==='passiva'){g.training.invulnerable=false;}}
     this.cur={id,cid,steps,i:0,effect:false,pend:null,t:0};this.el.style.display='block';this.render();g.hud.toast('Treinamento',`${d.nome}: siga os passos no alto da tela.`);}
   // a execução só conta quando o efeito aparece: num alvo (vida, estados, marcas de poder, captura, encantamento, altura, posição

@@ -1,5 +1,11 @@
 # Changelog
 
+## V0.15.5.3 · ajustes da Restauração Total (20/12/2026)
+- A onda da Restauração Total aparece no minimapa: área coberta e frente pulsando (`ui/08za`).
+- Durante toda a onda, a Mira continua na pose de concentração, sustentando entre as mãos a esfera escarlate, que pulsa
+  enquanto a energia segue até a frente. A carga usa a mesma pose, com a esfera crescendo.
+- Treino: habilidades sobre a própria Mira não pedem mais para "usar sobre" um alvo.
+
 ## V0.15.5.2 · Restauração Total, imunidade nas transformações e correção da Reescrita (20/12/2026)
 - **Reescrita da Realidade (correção):** as opções que só agem no fim da onda (Restaurar a região, Transformar o tema,
   Gravidade baixa e Nova configuração) nunca eram aplicadas, porque o encerramento da onda ficava dentro do trecho que só roda

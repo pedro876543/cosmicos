@@ -21,7 +21,7 @@ const TRANS_IMMUNE=4;
 // 8RH.2 Restauração Total
 Object.assign(ABILITY_DEFS,{
   mira_x_restauracao_total:XD('mira_x_restauracao_total',{nome:'Restauração Total',nomeEn:'Total Restoration',categoria:'absoluto',sub:'Manifestações supremas',ativacao:'toque',alvo:'proprio',alcance:0,
-    custo:0,recarga:120,preparo:3.5,recuperacao:0.6,anim:'absRise',moveMul:0,canais:['maos','concentracao'],cancelaEm:['derrota'],consumoTxt:'toda a energia (precisa de pelo menos metade)',
+    custo:0,recarga:120,preparo:3.5,recuperacao:0.6,anim:'charge',moveMul:0,canais:['maos','concentracao'],cancelaEm:['derrota'],consumoTxt:'toda a energia (precisa de pelo menos metade)',
     desc:'A Mira gasta toda a energia e concentra uma esfera escarlate brilhante que cresce entre as mãos. Depois a solta aos poucos: uma onda lenta percorre a cidade inteira e restaura cada objeto destruído, danificado ou deslocado, as carcaças, as fachadas, as marcas no chão, os incêndios e as alterações da realidade. Enquanto a onda avança, a Mira fica parada, não usa outros poderes e é imune a ataques.',
     vfx:'Esfera escarlate crescendo entre as mãos, fluxo contínuo de energia até a frente da onda, destroços voltando ao lugar',sfx:'Acorde grave crescente e pulsos a cada objeto restaurado',ambiente:'Restaura tudo o que tem registro do estado original; nada é duplicado',
     evolucao:'—',origem:X_ORIG('Pedido do usuário; inspirada na restauração de Westview (WandaVision)',false)}),
@@ -37,7 +37,7 @@ const XRT={prepTick(m,r){const o=m.o,u=clamp(r.t/r.def.preparo,0,1),fx=m.g.comba
     m._xrest=z;m._xrestBall={u:1,t:0,rel:true};o._frozen=true;cs.sfx.play('xRestore',o,1);VFX.impact(cs.fx,o.x,o.y,(o.z||0)+18,{pal:'absoluto',r:20,embers:20,dist:true},1.2);
     m.note(`Restauração Total: a onda vai percorrer a cidade (${Math.round(R/150)} s); a Mira fica parada e imune`);m.gainXp('mira_x_restauracao_total',5);},
   tick(m,z){const g=m.g,o=m.o,cs=g.combat,os=g.objects,dt=Math.max(0,z.age-z.last);if(z.fin)return;z.last=z.age;z.front=Math.min(z.r,z.front+z.speed*dt);o._frozen=true;o.vx=o.vy=0;if(!m.infinite())o.combat.attrs.en=0;
-    if(m._xrestBall)m._xrestBall.u=Math.max(0.15,1-z.front/z.r);
+    if(m._xrestBall)m._xrestBall.u=0.9+0.1*Math.sin(z.age*5);
     z.step+=dt;if(z.step>=0.1){z.step=0;const F=z.front;
       // objetos registrados: destruídos, carcaças, danificados e deslocados
       for(const{e,orig}of os.reg.values()){if(z.done.has(e))continue;if(Math.hypot(orig.x-z.x,orig.y-z.y)>F)continue;if(!os.isModified(e)){z.done.add(e);continue;}
@@ -73,3 +73,10 @@ Object.assign(SFX,{xRestore:(S,o,t,g)=>{S.tone(o,t,{type:'sine',f0:65,f1:130,dur
 // segurança: se a onda sumir por outro motivo (reinício, limpeza do treino), a Mira não fica presa
 {const UP=AbilityManager.prototype.update;AbilityManager.prototype.update=function(dt){const r=UP.call(this,dt);const z=this._xrest;if(z&&!this.g.combat.zones.includes(z)){this._xrest=null;this._xrestBall=null;this.o._frozen=false;}
   if(this._xrestBall&&!this._xrest&&!this.runs.some(q=>q.id==='mira_x_restauracao_total')){this._xrestBall=null;this.o._frozen=false;}return r;};}
+// pose de concentração (mãos juntas sustentando a esfera) enquanto a onda percorre a cidade
+{const UA=AbilityManager.prototype.upperAnim;AbilityManager.prototype.upperAnim=function(){if(this._xrest)return{name:'charge',u:1};return UA.call(this);};}
+// desenho no minimapa (chamado pelo HUD; o envoltório fica em ui/08za, depois do HUD)
+function xRestMini(c,g,s){const M=g.abilities,z=M&&M._xrest;if(!z||z.front<2)return;const t=g.t;c.save();
+  c.fillStyle='rgba(255,60,90,.12)';c.beginPath();c.arc(z.x*s,z.y*s,z.front*s,0,TAU);c.fill();
+  c.strokeStyle=`rgba(255,210,122,${0.75+0.25*Math.sin(t*6)})`;c.lineWidth=2;c.beginPath();c.arc(z.x*s,z.y*s,z.front*s,0,TAU);c.stroke();
+  c.strokeStyle='rgba(255,60,90,.7)';c.lineWidth=4;c.globalAlpha=0.35;c.beginPath();c.arc(z.x*s,z.y*s,z.front*s,0,TAU);c.stroke();c.restore();}
