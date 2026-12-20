@@ -1,5 +1,18 @@
 # Changelog
 
+## V0.15.5.2 · Restauração Total, imunidade nas transformações e correção da Reescrita (20/12/2026)
+- **Reescrita da Realidade (correção):** as opções que só agem no fim da onda (Restaurar a região, Transformar o tema,
+  Gravidade baixa e Nova configuração) nunca eram aplicadas, porque o encerramento da onda ficava dentro do trecho que só roda
+  quando a onda tem efeito contínuo (`powers/mira/08o-hex-realidade.js`). Agora todas as 7 opções funcionam.
+- **Restauração Total** (`powers/mira/08rh-restauracao-total.js`, Caos Absoluto → Manifestações supremas, tecla 6): precisa de pelo
+  menos metade da energia e gasta toda ela. A Mira concentra uma esfera escarlate que cresce por 3,5 s e depois a solta aos poucos
+  numa onda lenta (150 px/s) que percorre a cidade inteira restaurando objetos destruídos, danificados e deslocados, carcaças,
+  fachadas, marcas no chão, incêndios e alterações da realidade. A Mira fica parada, sem usar outros poderes, e imune até a onda
+  terminar. Lugares ocupados ficam sem refazer e são informados; nada é duplicado. Sair do Caos Absoluto encerra a onda. Ícone,
+  som, tutorial e treino prático.
+- **Imunidade nas transformações:** a Mira não recebe dano durante a transformação no Caos Absoluto, no Darkhold e no retorno à
+  forma normal, e por mais 4 s depois de cada uma. Um contorno claro indica a imunidade.
+
 ## V0.15.5.1 · correção do Caos Absoluto (19/12/2026)
 - A manutenção do Caos Absoluto (1,5 de energia por segundo) usava o mesmo gasto dos poderes, que pausa a regeneração natural:
   na forma, a energia só caía e qualquer poder levava a zero, encerrando a manifestação em segundos. Agora a manutenção desconta
