@@ -1,6 +1,6 @@
 # Arquitetura — Scarlet Witch & Phoenix
 
-Versão: **V0.15.5 | Mystic Atmosphere** (arquitetura modular desde a V0.14.2; a 15.5A foi feita antes da 15A). Fonte oficial: `src/`. Versão jogável: `dist/Scarlet_Phoenix.html` (gerada; não editar).
+Versão: **V0.16A | Beyond Reality** (arquitetura modular desde a V0.14.2; a 15.5A foi feita antes da 15A). Fonte oficial: `src/`. Versão jogável: `dist/Scarlet_Phoenix.html` (gerada; não editar).
 
 ## Como o jogo é montado
 
@@ -54,11 +54,13 @@ falhas, exemplos, combinações, {r: requisitos, t: alvos do treino})`); o resta
 | powers/mira | 08rg-acabamento-visual | Etapa 15.5C: `XLIGHT` (luz, sombras, escurecimento), voo (`drawFlight`), escudos e barreiras (`drawWard`), sons de manifestação (`mf*`, `am*`) |
 | powers/mira | 08rh-restauracao-total | V0.15.5.2: Restauração Total (onda lenta pela cidade, zona `xrestore`, `M._xrest`) e imunidade nas transformações (`TRANS_IDS`, `o._transImmune`, embrulho de `Combatant.invulnerable`) |
 | powers/mira | 08rj-rajada-carregada | V0.15.5.4: rajada carregada no botão esquerdo (`cb._rc`, `rcTick`/`rcRelease`/`rcCancel` em `CombatSystem`, embrulhos de `playerAttack`/`playerControl`) |
+| powers/mira | 08ri-manipulacao-temporal | Etapa 16A: núcleo temporal `Chrono` (`chronoOf(g)` → `g._chrono`: campos, fluxos por entidade, ciclos, âncora, registro seletivo `hist`, `apply`/`revertArea`), habilidades `mira_t_*`, ganchos em `Combatant.update`, `PhysicsWorld.step`, `ProjectileSystem.update`, `FxSystem.update`, `updateZones`, `ObjectSystem.damage`, `RealityLog.add`, `envMark`/`envIgnite`, `AbilityManager.confirm` (alvo próprio/destroços/ponto) |
 | powers/nara | 08s-telecinese | Telecinese da Nara (Jean): PsiTK, habilidades 01–10, impulso psíquico, visual rosa-violeta |
 | characters | 08t-cabelos | HairRig: cabelos ancorados em 3D, HAIR16 (16 vistas), HAIR_STATE_P (estados) |
 | ui | 08y-seletor-manifestacao | Cria o seletor de manifestações (V), teclas no estado 'manif' e a opção "Animações longas de transformação" (depois de 12-jogo) |
 | ui | 08z-opcoes-sandbox | Etapa 15D: opções de efeitos (`FXOPT`: partículas, tremores, flashes), controles de poder do sandbox (`g.training.sbx`), tema `body.abs-on`, categoria `supremasX` |
 | ui | 08za-qualidade-galeria | Etapa 15.5C: `GFX`/`GFX_PRESETS`/`gfxApply` (qualidade e resolução, guardadas em `localStorage.swp_gfx`), `PowerGallery` (`g.gallery`) |
+| ui | 08zb-tempo-jogo | Etapa 16A: integra o `Chrono` ao passo fixo (`Game.fixedUpdate`: atualização escalada por ator, atores parados presos no lugar) e cria a categoria `tempo` no círculo |
 | ui | 08u-circulo-categorias | CATEGORY_DEFS, círculo de categorias (H), barra da categoria, nome em destaque |
 | core | 09-camera | Câmera |
 | core | 10-renderizacao | Renderer (chão em blocos, ordenação, desenho do mundo) |
