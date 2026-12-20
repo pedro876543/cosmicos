@@ -1,5 +1,36 @@
 # Changelog
 
+## V0.16A · Beyond Reality — etapa 16A, manipulação temporal (20/12/2026)
+- **Núcleo temporal** (`powers/mira/08ri-manipulacao-temporal.js`, classe `Chrono` em `g._chrono`): campos de tempo
+  (parado e lento), fluxo próprio por entidade (acelerado), ciclos e âncora. O tempo é escalado **por entidade**, nunca pela
+  velocidade global: a atualização dos atores (`ui/08zb-tempo-jogo.js`, só no passo fixo), o combate (vida, energia, estados), os
+  corpos físicos, os projéteis, as partículas e as zonas de efeito leem o fator de tempo do lugar. A pausa dos menus continua
+  independente.
+- **Estabilidade:** registro seletivo (só perto da Mira, a até 560 px, e só quando algo muda), 12 s de histórico, até 180
+  entidades e 30 registros por entidade, posições finas a cada 0,1 s por 4 s, identificação única (`_tid`). Objetos guardam o
+  estado anterior no instante do dano. Até 6 campos ao mesmo tempo. Golpes em objetos e pessoas parados ficam guardados com
+  limite (420) e voltam ao retomar. A reversão valida a posição, refaz objetos sem duplicar (bloqueia lugar ocupado), limpa
+  o caminho dos NPCs e devolve a rotina deles.
+- **Habilidades 01–07** (categoria "Manipulação temporal" no círculo, depois de Realidade e Hex):
+  1. **Paralisação Temporal:** pessoas, inimigos, objetos, projéteis, partículas e zonas param numa região. A Mira fica livre.
+     Usar de novo dentro da região restaura o tempo.
+  2. **Desaceleração Temporal:** tempo a 30% (18% no Caos Absoluto). Usar de novo abre o menu: desviar os projéteis para o
+     cursor, devolvê-los a quem atirou ou encerrar.
+  3. **Aceleração Temporal:** 2,5× (3,5× no Caos Absoluto) numa pessoa, num inimigo ou na própria Mira (movimento,
+     recuperação e estados). Num objeto, desgaste. Num ponto do chão, zonas e incêndios expiram mais rápido.
+  4. **Reversão Temporal:** volta uma entidade 3, 6 ou 10 s (posição, integridade, aparência, vida, estados e propriedades,
+     inclusive desfazendo alterações da realidade feitas nela). Clicar nos destroços refaz um objeto. Não traz de volta quem
+     foi derrotado.
+  5. **Reversão Territorial:** volta uma região 3, 6 ou 10 s. Também remove marcas, incêndios e alterações da realidade
+     (menos as do Hex) feitas depois. Nunca reverte a Mira nem o progresso.
+  6. **Âncora Temporal:** registra a Mira e o que está a 220 px. Usar de novo permite voltar, registrar outra ou cancelar. Dura
+     até 90 s.
+  7. **Ciclo Temporal:** até 10 alvos repetem os últimos 3 s, 3 vezes (4 no Caos Absoluto), e depois voltam ao presente.
+- **Visual e som:** relógios arcanos com glifos, domo com poeira suspensa, ondas lentas, imagens residuais na reversão,
+  rastro de imagens no acelerado, caminho tracejado no ciclo e sons próprios. Novos estados: Paralisia temporal, Ciclo
+  temporal, Tempo acelerado e Tempo lento.
+- Tutoriais e treinos práticos das 7 habilidades.
+
 ## V0.15.5.5 · rajada carregada sem limite de tamanho (20/12/2026)
 - A rajada do botão esquerdo continua crescendo enquanto o botão estiver pressionado e só para quando a energia chega a zero
   (14 de energia por segundo; cada 36 de energia é um nível de carga). Dano 14 + 58 por nível; tamanho e explosão crescem
