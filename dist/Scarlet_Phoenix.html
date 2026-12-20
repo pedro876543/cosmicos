@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Scarlet Witch & Phoenix — V0.15.5 | Mystic Atmosphere</title>
+<title>Scarlet Witch & Phoenix — V0.15.5.1 | Mystic Atmosphere</title>
 <meta name="claude:search" content="Protótipo jogável de um RPG de ação top-down 2.5D feito em Canvas, com tela inicial animada e seleção entre duas heroínas originais: uma tecelã de runas carmesim e uma telepata de energia rosa e violeta, cada uma com visual, animações, efeitos, interface e círculo de habilidades próprios. O jogador explora uma cidade moderna com centro comercial, bairro residencial, praça, parque com lago, área industrial, região abandonada, ruínas místicas e uma área de testes física; dá para pegar, carregar, empurrar e quebrar objetos, abrir portões e conversar com moradores que têm rotinas e reagem ao que acontece, guiando um personagem provisório com teclado e mouse. Tem um motor de habilidades experimentais (projétil, esfera carregada, barreira, feixe contínuo, onda de repulsão e recuperação) com barra de dez espaços, círculo rúnico de seleção e catálogo, combate básico de teste (golpes em sequência, defesa e esquiva), inimigos provisórios corpo a corpo, de longa distância e resistentes numa zona de treinamento, estados como atordoado e derrubado, efeitos sonoros procedurais, tela de derrota com reaparecimento, minimapa, barras de vida e energia, inspeção de objetos, menu de pausa com modo de treinamento e painel de desempenho.">
 <style>
 :root{--panel:rgba(17,15,24,.8);--line:rgba(255,255,255,.09);--ink:#efedf5;--muted:#a39fb3;--acc:#ff5a76;--en1:#7b47e0;--en2:#e9a84a;--acc2:#ffd27a}
@@ -328,7 +328,7 @@ body.abs-on #catalog h2{color:#ffd27a}
    ===================================================================== */
 
 /* ---------- 0. VERSÃO E CONFIGURAÇÃO ---------- */
-const VERSION = { id:'0.15.5', label:'V0.15.5', stage:'Mystic Atmosphere' };
+const VERSION = { id:'0.15.5.1', label:'V0.15.5.1', stage:'Mystic Atmosphere' };
 const CONFIG = {
   world:  { width:2400, height:2200, seed:1306, edge:8 },
   sim:    { step:1/120, maxSteps:12 },
@@ -8009,7 +8009,7 @@ class AbsoluteManager{
   note(t){this.M.note(t);}
   update(dt){const o=this.o,M=this.M;if(this.flashT>0)this.flashT=Math.max(0,this.flashT-dt*1.1);if(this.retT>0)this.retT=Math.max(0,this.retT-dt);if(this.waveT>0)this.waveT=Math.max(0,this.waveT-dt);
     if(this.cd>0&&!this.active)this.cd=Math.max(0,this.cd-dt);
-    if(this.active){if(!o.combat.alive){this.deactivate(true);return;}if(!M.infinite()&&!o.combat.spend(ABS_MOD.upkeep*dt)){this.deactivate();M.note('Caos Absoluto: energia esgotada — retorno à forma normal');}}
+    if(this.active){if(!o.combat.alive){this.deactivate(true);return;}if(!M.infinite()){const A=o.combat.attrs;A.en=Math.max(0,A.en-ABS_MOD.upkeep*dt);if(A.en<1){this.emptyT=(this.emptyT||0)+dt;if(!this._warn){this._warn=1;M.note('Caos Absoluto: sem energia — recupere em 3 s ou a forma se desfaz');this.g.combat.fx.text(o.x,o.y,48,'energia esgotando','#ffd27a',10,1.2);}if(this.emptyT>=3){this.emptyT=0;this._warn=0;this.deactivate();M.note('Caos Absoluto: energia esgotada — retorno à forma normal');}}else{this.emptyT=0;this._warn=0;}}}
     // descida suave depois da levitação da transformação (só se não estiver voando)
     if(this.hoverZ>0&&!(M.fly&&M.fly.active)&&!M.find('mira_abs_ativar')){this.hoverZ=Math.max(0,this.hoverZ-dt*16);if(o.z<=this.hoverZ+1.5){o.z=this.hoverZ;o.vz=0;}}}
   clear(){this.deactivate(true);this.cd=0;this.retT=0;this.flashT=0;this.waveT=0;this.hoverZ=0;}
