@@ -53,6 +53,7 @@ falhas, exemplos, combinações, {r: requisitos, t: alvos do treino})`); o resta
 | powers/mira | 08rf-atmosfera-sobrenatural | Etapa 15.5B (só visual): kit `ARC`/`ARC_RITUALS`/`drawRitual`; envolve `drawSorcery`, `drawRuneGlyph`, `drawRunes`, `drawMind`, `Mind.pop`, `drawMatter`, `drawHexWall`, `drawHex`, `drawDkBook`, `drawDim` |
 | powers/mira | 08rg-acabamento-visual | Etapa 15.5C: `XLIGHT` (luz, sombras, escurecimento), voo (`drawFlight`), escudos e barreiras (`drawWard`), sons de manifestação (`mf*`, `am*`) |
 | powers/mira | 08rh-restauracao-total | V0.15.5.2: Restauração Total (onda lenta pela cidade, zona `xrestore`, `M._xrest`) e imunidade nas transformações (`TRANS_IDS`, `o._transImmune`, embrulho de `Combatant.invulnerable`) |
+| powers/mira | 08rj-rajada-carregada | V0.15.5.4: rajada carregada no botão esquerdo (`cb._rc`, `rcTick`/`rcRelease`/`rcCancel` em `CombatSystem`, embrulhos de `playerAttack`/`playerControl`) |
 | powers/nara | 08s-telecinese | Telecinese da Nara (Jean): PsiTK, habilidades 01–10, impulso psíquico, visual rosa-violeta |
 | characters | 08t-cabelos | HairRig: cabelos ancorados em 3D, HAIR16 (16 vistas), HAIR_STATE_P (estados) |
 | ui | 08y-seletor-manifestacao | Cria o seletor de manifestações (V), teclas no estado 'manif' e a opção "Animações longas de transformação" (depois de 12-jogo) |

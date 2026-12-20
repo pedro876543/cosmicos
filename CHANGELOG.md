@@ -1,5 +1,13 @@
 # Changelog
 
+## V0.15.5.4 · rajada carregada no botão esquerdo (20/12/2026)
+- `powers/mira/08rj-rajada-carregada.js`: o clique rápido continua disparando a sequência de três. Segurar o botão esquerdo
+  (depois de 0,24 s) carrega uma rajada entre as mãos, em pose de carga e com passo mais lento. Ela cresce por até 2,6 s
+  e gasta energia só enquanto cresce (14 por segundo, até 36). Sem energia, para de crescer e avisa. Ao soltar, sai uma
+  rajada de 14 a 72 de dano, raio 3,6 a 11 e alcance 320 a 440, com explosão no impacto (raio 16 a 72), marca no chão,
+  tremor e recuo conforme a carga. Cores de cada forma (Caos, Darkhold, Caos Absoluto). Segurar o botão não repete mais
+  os disparos automaticamente. Texto do tutorial geral (Combate) atualizado.
+
 ## V0.15.5.3 · ajustes da Restauração Total (20/12/2026)
 - A onda da Restauração Total aparece no minimapa: área coberta e frente pulsando (`ui/08za`).
 - Durante toda a onda, a Mira continua na pose de concentração, sustentando entre as mãos a esfera escarlate, que pulsa
