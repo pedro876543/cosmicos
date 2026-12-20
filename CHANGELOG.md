@@ -1,5 +1,11 @@
 # Changelog
 
+## V0.15.5.5 · rajada carregada sem limite de tamanho (20/12/2026)
+- A rajada do botão esquerdo continua crescendo enquanto o botão estiver pressionado e só para quando a energia chega a zero
+  (14 de energia por segundo; cada 36 de energia é um nível de carga). Dano 14 + 58 por nível; tamanho e explosão crescem
+  mais devagar (potência 0,7) para a rajada continuar legível. Com a barra cheia (120), chega a cerca de 205 de dano e raio 21.
+  No treino com energia infinita, ela para ao equivalente a uma barra cheia. Quanto maior, mais lento o passo da Mira.
+
 ## V0.15.5.4 · rajada carregada no botão esquerdo (20/12/2026)
 - `powers/mira/08rj-rajada-carregada.js`: o clique rápido continua disparando a sequência de três. Segurar o botão esquerdo
   (depois de 0,24 s) carrega uma rajada entre as mãos, em pose de carga e com passo mais lento. Ela cresce por até 2,6 s
