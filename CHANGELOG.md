@@ -1,5 +1,10 @@
 # Changelog
 
+## V0.15.5.1 · correção do Caos Absoluto (19/12/2026)
+- A manutenção do Caos Absoluto (1,5 de energia por segundo) usava o mesmo gasto dos poderes, que pausa a regeneração natural:
+  na forma, a energia só caía e qualquer poder levava a zero, encerrando a manifestação em segundos. Agora a manutenção desconta
+  direto da energia sem pausar a regeneração, e a forma só termina se a energia ficar em zero por 3 s seguidos (com aviso).
+
 ## V0.15.5 · Mystic Atmosphere — etapa 15.5C, acabamento e fechamento da Mira (19/12/2026)
 - **Qualidade gráfica** (`ui/08za-qualidade-galeria.js`): Baixa, Média, Alta e Ultra, com ajustes separados de partículas,
   brilho, iluminação, distorções, fumaça, rastros, tremores, flashes, efeitos ambientais e resolução de renderização, no menu e na

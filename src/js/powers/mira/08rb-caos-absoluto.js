@@ -141,7 +141,7 @@ class AbsoluteManager{
   note(t){this.M.note(t);}
   update(dt){const o=this.o,M=this.M;if(this.flashT>0)this.flashT=Math.max(0,this.flashT-dt*1.1);if(this.retT>0)this.retT=Math.max(0,this.retT-dt);if(this.waveT>0)this.waveT=Math.max(0,this.waveT-dt);
     if(this.cd>0&&!this.active)this.cd=Math.max(0,this.cd-dt);
-    if(this.active){if(!o.combat.alive){this.deactivate(true);return;}if(!M.infinite()&&!o.combat.spend(ABS_MOD.upkeep*dt)){this.deactivate();M.note('Caos Absoluto: energia esgotada — retorno à forma normal');}}
+    if(this.active){if(!o.combat.alive){this.deactivate(true);return;}if(!M.infinite()){const A=o.combat.attrs;A.en=Math.max(0,A.en-ABS_MOD.upkeep*dt);if(A.en<1){this.emptyT=(this.emptyT||0)+dt;if(!this._warn){this._warn=1;M.note('Caos Absoluto: sem energia — recupere em 3 s ou a forma se desfaz');this.g.combat.fx.text(o.x,o.y,48,'energia esgotando','#ffd27a',10,1.2);}if(this.emptyT>=3){this.emptyT=0;this._warn=0;this.deactivate();M.note('Caos Absoluto: energia esgotada — retorno à forma normal');}}else{this.emptyT=0;this._warn=0;}}}
     // descida suave depois da levitação da transformação (só se não estiver voando)
     if(this.hoverZ>0&&!(M.fly&&M.fly.active)&&!M.find('mira_abs_ativar')){this.hoverZ=Math.max(0,this.hoverZ-dt*16);if(o.z<=this.hoverZ+1.5){o.z=this.hoverZ;o.vz=0;}}}
   clear(){this.deactivate(true);this.cd=0;this.retT=0;this.flashT=0;this.waveT=0;this.hoverZ=0;}
