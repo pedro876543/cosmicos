@@ -70,7 +70,7 @@ class HexManager{
   // regras aplicadas continuamente a quem está dentro
   update(dt){const g=this.g,cs=g.combat,o=this.o,H=this.hex;
     for(const W of this.waves.slice()){W.t+=dt;const rad=W.R*smooth01(Math.min(1,W.t/W.dur));if(W.apply){for(const a of cs.allActors())if(!W.done.has(a)&&Math.hypot(a.x-W.x,(a.y-W.y)/0.6)<rad){W.done.add(a);W.apply(a);}
-        for(const b of g.physics.bodies)if(!W.done.has(b)&&Math.hypot(b.x-W.x,(b.y-W.y)/0.6)<rad){W.done.add(b);W.apply(b);}if(W.t>=W.dur&&W.end){W.end();W.end=null;}}if(W.t>=W.dur+0.3)this.waves.splice(this.waves.indexOf(W),1);}
+        for(const b of g.physics.bodies)if(!W.done.has(b)&&Math.hypot(b.x-W.x,(b.y-W.y)/0.6)<rad){W.done.add(b);W.apply(b);}}if(W.t>=W.dur&&W.end){const E=W.end;W.end=null;try{E();}catch(err){}}if(W.t>=W.dur+0.3)this.waves.splice(this.waves.indexOf(W),1);}
     for(const Z of this.zones.slice()){Z.t+=dt;if(Z.t>=Z.dur){this.zones.splice(this.zones.indexOf(Z),1);continue;}this.zoneTick(Z,dt);}
     for(const Z of this.themeZones.slice()){Z.t+=dt;if(Z.t>=Z.dur){this.themeZones.splice(this.themeZones.indexOf(Z),1);if(Z.end)Z.end();}}
     for(const s of this.summons.slice()){s.lifeT-=dt;if(s.lifeT<=0||!s.combat.alive)this.unsummon(s);}
