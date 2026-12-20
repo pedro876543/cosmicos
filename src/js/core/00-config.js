@@ -6,7 +6,7 @@
    ===================================================================== */
 
 /* ---------- 0. VERSÃO E CONFIGURAÇÃO ---------- */
-const VERSION = { id:'0.15.5.3', label:'V0.15.5.3', stage:'Mystic Atmosphere' };
+const VERSION = { id:'0.15.5.4', label:'V0.15.5.4', stage:'Mystic Atmosphere' };
 const CONFIG = {
   world:  { width:2400, height:2200, seed:1306, edge:8 },
   sim:    { step:1/120, maxSteps:12 },
