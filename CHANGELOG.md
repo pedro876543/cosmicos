@@ -1,5 +1,28 @@
 # Changelog
 
+## V0.16B · Beyond Reality — etapa 16B, manipulação espacial e dimensional (21/12/2026)
+- `powers/mira/08rk-manipulacao-espacial.js`: `SpaceManager` (`spaceOf(g)` → `g._space`) com distorções, fendas, escolha de
+  um segundo ponto (`spacePlace`) e dimensão de bolso. Categoria "Manipulação espacial" no círculo, depois da temporal.
+- **08 Teletransporte:** a Mira reaparece num ponto válido (alcance 300, ou 520 no Caos Absoluto), com fragmentos, fumaça e
+  ondulação. Ponto inválido falha e devolve a energia.
+- **09 Distorção Espacial:** região de 8 s com regra escolhida no menu: Espiral, Repulsão, Atração ou Inversão. Afeta
+  projéteis (direção), objetos (velocidade) e pessoas (empurrão); a Mira não é afetada.
+- **10 Dobra Espacial:** encosta dois pontos até 1200 px de distância por 16 s, reaproveitando o Portal Místico (mesma
+  travessia), com vincos de luz entre as pontas.
+- **11 Deslocamento Coletivo:** até 10 pessoas, inimigos e objetos móveis vão juntos para o destino, mantendo a formação,
+  a velocidade e os estados, cada um na posição válida mais próxima.
+- **12 Prisão Dimensional:** reaproveita o bolsão do Banimento, com prisma espelhado no lugar, até 40 s (90 no Caos
+  Absoluto, menos com resistência mágica). Libertação voluntária pelo menu, clicando no prisma ou num lugar vazio.
+- **13 Fenda Dimensional:** passagem real por 14 s para outro ponto da cidade ou para a dimensão de bolso (criada se
+  preciso). Pessoas, objetos e projéteis atravessam; até 3 fendas.
+- **14 Dimensão de Bolso:** pequeno mundo fora da área da cidade (a leste), com plataforma de runas, pilares de cristal,
+  ilhas flutuantes e vazio estrelado. Tem física, colisões, projéteis e câmera próprios, e só ela é simulada lá. A Mira
+  entra levando objetos leves (telecinese ou perto dela, até 900 de massa) e pode deixá-los guardados. Pessoas levadas pela
+  fenda ficam suspensas até voltarem. Os inimigos perdem a Mira de vista. Lá dentro só funcionam poderes que não dependem
+  da cidade. Ao desfazer a dimensão, tudo volta ao mundo principal em posições válidas.
+- Ajuste em `08q`: o bolsão escuro do Banimento não é desenhado para os presos da Prisão Dimensional (eles têm o prisma).
+- Tutoriais e treinos das 7 habilidades.
+
 ## V0.16A · Beyond Reality — etapa 16A, manipulação temporal (20/12/2026)
 - **Núcleo temporal** (`powers/mira/08ri-manipulacao-temporal.js`, classe `Chrono` em `g._chrono`): campos de tempo
   (parado e lento), fluxo próprio por entidade (acelerado), ciclos e âncora. O tempo é escalado **por entidade**, nunca pela
