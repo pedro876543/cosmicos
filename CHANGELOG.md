@@ -1,5 +1,36 @@
 # Changelog
 
+## V0.16 · Beyond Reality — etapa 16D, realidades alternativas e reescrita suprema; Etapa 16 concluída (21/12/2026)
+- `powers/mira/08rm-realidades-alternativas.js`: `RealityManager` (`realmOf(g)` → `g._realm`).
+  - As realidades são versões modificáveis da mesma cidade: uma camada de construções, materiais, vegetação, luz,
+    população, roupas, rotinas, física, tempo e atmosfera. Só a realidade ativa é aplicada, e só perto da Mira (a cada
+    0,5 s).
+  - Cada realidade guarda o próprio estado dos objetos (destruídos, danificados, movidos), as marcas e os incêndios.
+  - Prontas: original, retrô, mística, corrompida (com ecos hostis) e personalizada. Até 6 realidades criadas, guardadas
+    no navegador.
+  - Integração: Fenda Dimensional (opção "Para outra realidade"; atravessar muda a realidade, a outra ponta volta) e
+    Dreamwalking (as realidades entram na lista; ao acordar, volta a realidade anterior).
+- **Travessia de Realidades:** troca a realidade ativa da cidade.
+- **19 Ruptura da Realidade:** 8 s (12 no Caos Absoluto, com dano). Objetos ficam leves e flutuam; inimigos ficam lentos,
+  sem defesa e tremem de lugar; projéteis se espalham. Rachaduras luminosas e fragmentos.
+- **20 Colapso Dimensional:** fecha dimensão de bolso, fendas, portal ou dobra, prisões e banimentos, Dreamwalking,
+  realidade alternativa e Reescrita Suprema, ou tudo de uma vez, com retorno seguro.
+- **21 Reconstrução da Realidade:** onda progressiva que devolve objetos ao estado registrado, desfaz transmutações e
+  limpa marcas e incêndios na área. Não duplica nada; lugares ocupados ficam sem refazer.
+- **22 Reescrita de Identidade:** nova identidade (nome e roupas); memória (esquecer a Mira, ou vê-la como amiga);
+  comportamento pacífico; propriedades (vida, força, velocidade). Pode ser desfeita.
+- **23 Supressão Coletiva de Poderes:** magia, golpes físicos, armas ou mobilidade numa área, por 12 s. A resistência
+  mágica dá chance de resistir; não é vitória automática.
+- **24 Renascimento pela Realidade** (adaptação de jogabilidade): traz de volta quem foi derrotado na área nos últimos
+  30 s, se houver registro do estado anterior, inclusive inimigos já removidos do mapa.
+- **25 Criação de Realidade:** 10 passos (construções, materiais, vegetação, iluminação, população, roupas, rotinas, física,
+  tempo e atmosfera), ou uma realidade aleatória; também edita a personalizada.
+- **26 Caos Absoluto: Reescrita Suprema:** concentração de 4 s (imune). Reescreve a região (raio 560) ou a cidade inteira
+  como outra realidade, com escolha das propriedades. Inclui restaurar a realidade original.
+- Círculo: categorias "Realidades alternativas" e "Reescrita suprema" (Caos Absoluto). As categorias de espaço e
+  probabilidade usam rótulos curtos no anel (campo `rotulo` em `ui/08u`), para os nomes não se sobreporem.
+- Tutoriais e treinos das 9 habilidades.
+
 ## V0.16C · Beyond Reality — etapa 16C, probabilidades, causalidade e Hex avançado (21/12/2026)
 - `powers/mira/08rl-probabilidade-causalidade.js`: `ProbManager` (`probOf(g)` → `g._prob`) e categoria
   "Probabilidades e causalidade" no círculo. A Probabilidade Avançada (13B) e a Probabilidade Extrema (15D) continuam iguais.

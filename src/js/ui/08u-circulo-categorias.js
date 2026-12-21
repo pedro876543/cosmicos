@@ -84,7 +84,7 @@ class CategoryRing{
       const cnt=catCount(M,C);c.font='600 10px "Segoe UI",system-ui,sans-serif';c.textAlign='center';c.fillStyle=ok?`rgba(${c2},.95)`:'rgba(200,200,215,.45)';c.fillText(C.futuro?'—':String(cnt),ix,iy+sz/2+10);
       // nome do lado de fora do anel
       const lr=outer+16,lx=Math.cos(mid)*lr,ly=Math.sin(mid)*lr,right=Math.cos(mid)>0.15,left=Math.cos(mid)<-0.15;c.textAlign=right?'left':left?'right':'center';
-      c.font=`${hv?'700':'500'} ${hv?12:11}px "Segoe UI",system-ui,sans-serif`;c.fillStyle=hv?'#fff':ok?'rgba(240,236,248,.85)':'rgba(200,198,212,.4)';c.fillText(C.nome,lx,ly+(Math.sin(mid)>0.5?8:Math.sin(mid)<-0.5?-2:4));}
+      c.font=`${hv?'700':'500'} ${hv?12:11}px "Segoe UI",system-ui,sans-serif`;c.fillStyle=hv?'#fff':ok?'rgba(240,236,248,.85)':'rgba(200,198,212,.4)';c.fillText(C.rotulo||C.nome,lx,ly+(Math.sin(mid)>0.5?8:Math.sin(mid)<-0.5?-2:4));}
     // páginas da categoria sob o mouse (anel interno)
     const hc=L[this.hover];if(hc&&!hc.futuro&&hc.sets.length>1){const s0=a0+this.hover*step+0.03,span=step-0.06,np=hc.sets.length,pi=hc.sets.indexOf(M.setIdx);
       for(let p=0;p<np;p++){const b0=s0+p*span/np+0.01,b1=b0+span/np-0.02,on=p===this.page,mid=(b0+b1)/2;c.beginPath();c.arc(0,0,inner*0.98,b0,b1);c.arc(0,0,inner*0.68,b1,b0,true);c.closePath();
