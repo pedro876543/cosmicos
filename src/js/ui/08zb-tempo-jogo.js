@@ -3,7 +3,7 @@
    recebem uma atualização escalada só durante este passo (parados não se atualizam; lentos recebem dt×k; acelerados, k
    subpassos). Atores parados voltam à posição guardada depois da física e da separação da multidão. A pausa dos menus não
    passa por aqui (o jogo só avança no estado 'playing'). Também cria a categoria "Manipulação temporal" no círculo. */
-{const F=Game.prototype.fixedUpdate;Game.prototype.fixedUpdate=function(dt){const C=chronoOf(this);C.update(dt);if(this._space)this._space.update(dt);
+{const F=Game.prototype.fixedUpdate;Game.prototype.fixedUpdate=function(dt){const C=chronoOf(this);C.update(dt);if(this._space)this._space.update(dt);if(this._prob)this._prob.update(dt);
   const pk=this._space&&this._space.pocket?this.world.dynamic.filter(a=>a._pocket&&a.combat&&a!==this.player):[];
   if(!C.busy()&&!C.frozenA.size&&!pk.length)return F.call(this,dt);
   C.syncActors();const W=this.world,shadow=[],hold=[];
@@ -25,3 +25,7 @@ window.SWP_CHRONO=g=>chronoOf(g);window.SWP_SPACE=g=>spaceOf(g);
 {const L=CATEGORY_DEFS.mira,i=L.findIndex(c=>c.id==='tempo');L.splice(i<0?L.length:i+1,0,
   {id:'espaco',nome:'Manipulação espacial',icone:'mira_s_teleporte',sets:[S_SET_IDX],desc:'Teletransporte, distorção e dobra do espaço, deslocamento coletivo, prisão e fenda dimensionais e dimensão de bolso.'});}
 {const CP=Camera.prototype.clampPoint;Camera.prototype.clampPoint=function(x,y,world){const g=window.SWP;if(g&&g.player&&g.player._pocket)return{x,y};return CP.call(this,x,y,world);};}
+// 16C: categoria "Probabilidades e causalidade" logo depois da espacial
+{const L=CATEGORY_DEFS.mira,i=L.findIndex(c=>c.id==='espaco');L.splice(i<0?L.length:i+1,0,
+  {id:'prob',nome:'Probabilidades e causalidade',icone:'mira_p_sorte',sets:[P_SET_IDX],desc:'Sorte extraordinária, azar coletivo, alteração de resultados e manipulação de causalidade. O editor do Hex (T) ganhou fluxo temporal, probabilidades, resistências, regras de poderes, existência de objetos e configurações salvas.'});}
+window.SWP_PROB=g=>probOf(g);window.SWP_MECH=Mech;

@@ -1,5 +1,37 @@
 # Changelog
 
+## V0.16C · Beyond Reality — etapa 16C, probabilidades, causalidade e Hex avançado (21/12/2026)
+- `powers/mira/08rl-probabilidade-causalidade.js`: `ProbManager` (`probOf(g)` → `g._prob`) e categoria
+  "Probabilidades e causalidade" no círculo. A Probabilidade Avançada (13B) e a Probabilidade Extrema (15D) continuam iguais.
+- **15 Sorte Extraordinária** (12 s, 18 no Caos Absoluto):
+  - 35% dos golpes contra a Mira erram;
+  - perigos do ambiente ferem pela metade;
+  - 25% dos golpes dela saem com 1,8× de força;
+  - os disparos dela curvam para o inimigo à frente;
+  - inimigos colados nela às vezes escorregam.
+- **16 Azar Coletivo** (área, 10 s): os inimigos ficam com o estado Azar coletivo (+10% de dano recebido), 30% dos ataques
+  falham (`Enemy.attack`), eles tropeçam ao correr e objetos leves se mexem sozinhos.
+- **17 Alteração de Resultados:** menu conforme o alvo:
+  - inimigo: o próximo ataque falha, ou a arma ou o golpe para de funcionar por 8 s;
+  - objeto: um objeto frágil se quebra, ou qualquer objeto fica com integridade ×2 por 20 s;
+  - ponto: os projéteis hostis próximos desviam, ou as barreiras da Mira ali recuperam a resistência e duram mais.
+- **18 Manipulação de Causalidade** (área, 15 s; até 3 ao mesmo tempo; desfazer pelo menu):
+  - golpe recebido → recuo do agressor;
+  - explosão → cura para aliados;
+  - objeto destruído → se refaz;
+  - impacto → sem dano;
+  - barulho de combate → calma.
+  Cada troca mostra o texto da relação quando acontece.
+- **Hex ampliado** (o mesmo editor, T), com novos itens:
+  - fluxo temporal real: campo do Chrono parado ou lento, ou fluxo próprio acelerado;
+  - probabilidades: sorte, azar ou falhas de equipamento;
+  - resistências das pessoas;
+  - regras de poderes: custo pela metade, recarga rápida ou inimigos sem ataque;
+  - existência dos objetos do cenário: apaga e devolve bancos, postes, placas e árvores;
+  - configurações salvas: salvar, aplicar e apagar, guardadas no navegador.
+  Desfazer o Hex devolve os objetos e encerra o campo de tempo.
+- Tutoriais e treinos das 4 habilidades.
+
 ## V0.16B · Beyond Reality — etapa 16B, manipulação espacial e dimensional (21/12/2026)
 - `powers/mira/08rk-manipulacao-espacial.js`: `SpaceManager` (`spaceOf(g)` → `g._space`) com distorções, fendas, escolha de
   um segundo ponto (`spacePlace`) e dimensão de bolso. Categoria "Manipulação espacial" no círculo, depois da temporal.
