@@ -6,7 +6,7 @@
    ===================================================================== */
 
 /* ---------- 0. VERSÃO E CONFIGURAÇÃO ---------- */
-const VERSION = { id:'0.16b', label:'V0.16B', stage:'Beyond Reality' };
+const VERSION = { id:'0.16c', label:'V0.16C', stage:'Beyond Reality' };
 const CONFIG = {
   world:  { width:2400, height:2200, seed:1306, edge:8 },
   sim:    { step:1/120, maxSteps:12 },
