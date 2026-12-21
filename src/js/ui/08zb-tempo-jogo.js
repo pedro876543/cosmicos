@@ -3,10 +3,12 @@
    recebem uma atualização escalada só durante este passo (parados não se atualizam; lentos recebem dt×k; acelerados, k
    subpassos). Atores parados voltam à posição guardada depois da física e da separação da multidão. A pausa dos menus não
    passa por aqui (o jogo só avança no estado 'playing'). Também cria a categoria "Manipulação temporal" no círculo. */
-{const F=Game.prototype.fixedUpdate;Game.prototype.fixedUpdate=function(dt){const C=chronoOf(this);C.update(dt);
-  if(!C.busy()&&!C.frozenA.size)return F.call(this,dt);
+{const F=Game.prototype.fixedUpdate;Game.prototype.fixedUpdate=function(dt){const C=chronoOf(this);C.update(dt);if(this._space)this._space.update(dt);
+  const pk=this._space&&this._space.pocket?this.world.dynamic.filter(a=>a._pocket&&a.combat&&a!==this.player):[];
+  if(!C.busy()&&!C.frozenA.size&&!pk.length)return F.call(this,dt);
   C.syncActors();const W=this.world,shadow=[],hold=[];
-  for(const a of W.dynamic){if(!a.combat)continue;const k=C.k(a);if(k===1)continue;const U=Object.getPrototypeOf(a).update;
+  for(const a of pk){shadow.push(a);a.update=function(){this.px=this.x;this.py=this.y;};} // pessoas levadas à dimensão de bolso ficam suspensas lá
+  for(const a of W.dynamic){if(!a.combat||a.hasOwnProperty('update'))continue;const k=C.k(a);if(k===1)continue;const U=Object.getPrototypeOf(a).update;
     if(k<=0){shadow.push(a);a.update=function(){this.px=this.x;this.py=this.y;};if(!a._tloop&&a._tfz)hold.push(a);}
     else if(k<1){shadow.push(a);a.update=function(d,w){return U.call(this,d*k,w);};}
     else{const n=Math.ceil(k);shadow.push(a);a.update=function(d,w){for(let i=0;i<n;i++)U.call(this,d*k/n,w);};}}
@@ -18,4 +20,8 @@
 // categoria no círculo, logo depois de Realidade
 {const L=CATEGORY_DEFS.mira,i=L.findIndex(c=>c.id==='realidade');L.splice(i<0?L.length:i+1,0,
   {id:'tempo',nome:'Manipulação temporal',icone:'mira_t_paralisacao',sets:[T_SET_IDX],desc:'Paralisar, desacelerar e acelerar o tempo, reverter entidades e regiões, âncora e ciclo temporal.'});}
-window.SWP_CHRONO=g=>chronoOf(g);
+window.SWP_CHRONO=g=>chronoOf(g);window.SWP_SPACE=g=>spaceOf(g);
+// 16B: categoria "Manipulação espacial" logo depois da temporal; câmera livre dentro da dimensão de bolso
+{const L=CATEGORY_DEFS.mira,i=L.findIndex(c=>c.id==='tempo');L.splice(i<0?L.length:i+1,0,
+  {id:'espaco',nome:'Manipulação espacial',icone:'mira_s_teleporte',sets:[S_SET_IDX],desc:'Teletransporte, distorção e dobra do espaço, deslocamento coletivo, prisão e fenda dimensionais e dimensão de bolso.'});}
+{const CP=Camera.prototype.clampPoint;Camera.prototype.clampPoint=function(x,y,world){const g=window.SWP;if(g&&g.player&&g.player._pocket)return{x,y};return CP.call(this,x,y,world);};}
