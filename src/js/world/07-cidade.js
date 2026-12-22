@@ -4,7 +4,7 @@ class World{
     this.width=w;this.height=h;this.roads=[];this.intersections=[];this.blocks=[];this.groundOps=[];
     this.entities=[];this.byId=new Map();this.dynamic=[];this.regions=[];this.clear=[];this.groundFx=[];this.atmos=[];
     this.renderHash=new SpatialHash(CONFIG.render.cell,'_qr');this.colHash=new SpatialHash(CONFIG.render.cell,'_qc');
-    this.stats={collisionChecks:0};this._tmp=[];this.inspectables=[];this.physics=null;this.spawns=[];this.gates=[];this.devices={};
+    this.stats={collisionChecks:0};this._tmp=[];this._tmpB=[];this.inspectables=[];this.physics=null;this.spawns=[];this.gates=[];this.devices={};
   }
   ground(layer,b,fn){this.groundOps.push({layer,b,fn,i:this.groundOps.length});}
   add(e){this.entities.push(e);this.byId.set(e.id,e);this.renderHash.insert(e,e.bounds);if(e.collider)this.colHash.insert(e,colAABB(e.collider));return e;}
@@ -16,9 +16,9 @@ class World{
     for(const c of this.clear)if(overlap(r2,c))return false;
     return true;
   }
-  blocked(x,y,r,z=0){const q=this.colHash.query({x:x-r,y:y-r,w:r*2,h:r*2},[]);for(const o of q){if((o.collider.top||999)<=z)continue;if(distToCollider(o.collider,x,y)<r)return true;}return false;}
+  blocked(x,y,r,z=0){const q=this._tmpB;q.length=0;this.colHash.queryXY(x-r,y-r,x+r,y+r,q);for(const o of q){if((o.collider.top||999)<=z)continue;if(distToCollider(o.collider,x,y)<r)return true;}return false;}
   collideCircle(a){
-    const r=a.radius,q=this._tmp;q.length=0;this.colHash.query({x:a.x-r-2,y:a.y-r-2,w:r*2+4,h:r*2+4},q);
+    const r=a.radius,q=this._tmp;q.length=0;this.colHash.queryXY(a.x-r-2,a.y-r-2,a.x+r+2,a.y+r+2,q);
     this.stats.collisionChecks+=q.length;const normals=[];
     const z=a.z||0;for(let it=0;it<4;it++){let hit=false;for(const o of q){if((o.collider.top||999)<=z)continue;const n=pushCircle(a,o.collider);if(n){hit=true;normals.push(n);}}if(!hit)break;}
     return normals;

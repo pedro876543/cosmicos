@@ -20,9 +20,12 @@ class RealityLog{
   update(dt){for(const E of this.list.slice()){E.t+=dt;if(E.t>=E.dur)this.revert(E,'tempo');}}
 }
 // estado físico de um corpo (para registrar e restaurar)
-function bodySnap(b){return{kind:b.kind,name:b.name,paint:b.paint,colors:Object.assign({},b.colors),look:b.look?Object.assign({},b.look):null,shapeType:b.shapeType,hw:b.hw,hd:b.hd,r:b.r,h:b.h,mass:b.mass,type:b.type,material:b.material,
-  restitution:b.restitution,friction:b.friction,integrityMax:b.integrityMax,integrity:b.integrity,fragility:b.props.fragility,gravMul:b.gravMul??1,temp:b.props.temperature,scl:b._scl||1,state:b.state};}
-function bodyApply(b,S){Object.assign(b,{kind:S.kind,name:S.name,paint:S.paint,colors:S.colors,look:S.look,shapeType:S.shapeType,hw:S.hw,hd:S.hd,r:S.r,h:S.h,material:S.material,restitution:S.restitution,friction:S.friction,staticFriction:S.friction*1.3,gravMul:S.gravMul,_scl:S.scl});
+function bodySnap(b){return{kind:b.kind,name:b.name,paint:b.paint,colors:Object.assign({},b.colors),look:b.look?Object.assign({},b.look):null,shapeType:b.shapeType,hw:b.hw,hd:b.hd,r:b.r,h:b.h,mass:baseMass(b),type:b.type,material:b.material,
+  restitution:b.restitution,friction:b.friction,integrityMax:b.integrityMax,integrity:b.integrity,fragility:b.props.fragility,gravMul:baseGrav(b),temp:b.props.temperature,scl:b._scl||1,state:b.state};}
+// gravidade própria do objeto, sem os efeitos temporários de realidade, Hex ou ruptura: é ela que entra nos registros
+function baseGrav(b){const g=window.SWP,RM=g&&g._realm,H=g&&g.abilities&&g.abilities.hexm&&g.abilities.hexm.hex,S=H&&H.inside&&H.inside.get(b);if(RM){const Z=RM.ruptures&&RM.ruptures.find(q=>q.bodies.has(b));if(Z)return Z.bodies.get(b).g0;if(RM.grav.has(b))return RM.grav.get(b);}return S&&S.g0!=null?S.g0:b._zg?1:b.gravMul??1;}
+function baseMass(b){const g=window.SWP,RM=g&&g._realm,Z=RM&&RM.ruptures&&RM.ruptures.find(q=>q.bodies.has(b));return Z?Z.bodies.get(b).m0:b.mass;} // a ruptura deixa os objetos leves só enquanto dura
+function bodyApply(b,S){b._rGrav=null;Object.assign(b,{kind:S.kind,name:S.name,paint:S.paint,colors:S.colors,look:S.look,shapeType:S.shapeType,hw:S.hw,hd:S.hd,r:S.r,h:S.h,material:S.material,restitution:S.restitution,friction:S.friction,staticFriction:S.friction*1.3,gravMul:S.gravMul,_scl:S.scl});
   bodyMass(b,S.mass,S.type);b.integrityMax=S.integrityMax;b.integrity=Math.min(S.integrity,S.integrityMax);b.state=S.state||'intacto';const P=b.props;P.material=S.material;P.integrityMax=S.integrityMax;P.integrity=b.integrity;P.fragility=S.fragility;P.temperature=S.temp;P.name=S.name;
   P.size=b.hw?{w:Math.round(b.hw*2),d:Math.round(b.hd*2),h:Math.round(b.h)}:{w:Math.round(b.r*2),d:Math.round(b.r*2),h:Math.round(b.h)};b._aabb=null;b.sleeping=false;}
 // massa, inércia e mobilidade coerentes (valores limitados para não desestabilizar o motor físico)

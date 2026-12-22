@@ -4,7 +4,10 @@ class SpatialHash{
   _keys(b,fn){const c=this.cell,x0=Math.floor(b.x/c),y0=Math.floor(b.y/c),x1=Math.floor((b.x+b.w)/c),y1=Math.floor((b.y+b.h)/c);for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)fn((x+64)*4096+(y+64));}
   insert(o,b){o[this.tag]=0;this._keys(b,k=>{let a=this.cells.get(k);if(!a)this.cells.set(k,a=[]);a.push(o);});}
   remove(o,b){this._keys(b,k=>{const a=this.cells.get(k);if(a){const i=a.indexOf(o);if(i>=0)a.splice(i,1);}});}
-  query(b,out){const s=++this.stamp,t=this.tag;this._keys(b,k=>{const a=this.cells.get(k);if(a)for(const o of a)if(o[t]!==s){o[t]=s;out.push(o);}});return out;}
+  query(b,out){return this.queryXY(b.x,b.y,b.x+b.w,b.y+b.h,out);}
+  // consulta direta por limites (caminho quente: chamada várias vezes por personagem a cada passo)
+  queryXY(ax,ay,bx,by,out){const s=++this.stamp,t=this.tag,c=this.cell,x0=Math.floor(ax/c),y0=Math.floor(ay/c),x1=Math.floor(bx/c),y1=Math.floor(by/c);
+    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const a=this.cells.get((x+64)*4096+(y+64));if(a)for(let i=0;i<a.length;i++){const o=a[i];if(o[t]!==s){o[t]=s;out.push(o);}}}return out;}
 }
 function colAABB(c){return c.type==='rect'?{x:c.x,y:c.y,w:c.w,h:c.h}:{x:c.x-c.r,y:c.y-c.r,w:c.r*2,h:c.r*2};}
 function distToCollider(c,x,y){

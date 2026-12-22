@@ -70,8 +70,8 @@ class Character extends Actor{
     this.walkPhase=0;this.time=0;this.moveBlend=0;this.runBlend=0;this.turning=0;this.turnPhase=0;
     this.carrying=null;this.leanX=0;this.leanY=0;this.hairV=0;this.hairX=0;this.hemX=0;this.hemV=0;this.inputDir=null;this.lastPose=null;
   }
-  get motion(){return Object.assign({},this.def.motion,(this.def.forms[this.form]||{}).motion);}
-  get look(){return Object.assign({},this.def.look,(this.def.forms[this.form]||{}).look);}
+  get motion(){const f=this.def.forms[this.form],m=f&&f.motion;return m?Object.assign({},this.def.motion,m):this.def.motion;}
+  get look(){const f=this.def.forms[this.form],l=f&&f.look;return l?Object.assign({},this.def.look,l):this.def.look;}
   update(dt,world){
     const M=this.motion,it=this.controller?this.controller.intent(this):NO_INTENT,cb=this.combat;
     this.px=this.x;this.py=this.y;

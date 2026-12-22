@@ -107,7 +107,7 @@ Renderer.prototype.bakeGroundJobs=function(){const W=this.world,C=CONFIG.render.
   const prep=()=>{if(P)return P;const ops=W.groundOps.slice().sort((a,b)=>a.layer-b.layer||a.i-b.i),shCv=makeCanvas(SZ*S,SZ*S);
     P={ops,shCv,sc:shCv.getContext('2d'),casters:W.entities.filter(e=>e.castShadow!==Entity.prototype.castShadow&&e.shadowType!=='none'),aoCasters:W.entities.filter(e=>e.fp&&['building','container','ruinWall','kiosk','busStop','planter','booth'].includes(e.kind))};return P;};
   const jobs=[];for(let y0=0;y0<W.height;y0+=C)for(let x0=0;x0<W.width;x0+=C)jobs.push(()=>{const{ops,shCv,sc,casters,aoCasters}=prep();
-    const cv=makeCanvas(SZ*S,SZ*S),c=cv.getContext('2d'),clip={x:x0-1,y:y0-1,w:SZ,h:SZ};c.setTransform(S,0,0,S,-(x0-1)*S,-(y0-1)*S);
+    const cv=makeCanvas(SZ*S,SZ*S),c=cv.getContext('2d',{alpha:false}),clip={x:x0-1,y:y0-1,w:SZ,h:SZ};c.setTransform(S,0,0,S,-(x0-1)*S,-(y0-1)*S);
     c.fillStyle=PAL.terrain;c.fillRect(clip.x,clip.y,SZ,SZ);for(const op of ops)if(overlap(op.b,clip))op.fn(c,clip);
     c.strokeStyle='rgba(0,0,0,.16)';c.lineWidth=5;for(const e of aoCasters)if(overlap(expand(e.fp,6),clip))c.strokeRect(e.fp.x-1.5,e.fp.y-1.5,e.fp.w+3,e.fp.h+3);
     const g=new RNG(x0*7+y0*13+1);c.fillStyle='rgba(0,0,0,.07)';for(let i=0;i<2200;i++)c.fillRect(clip.x+g.next()*SZ,clip.y+g.next()*SZ,1,1);
@@ -133,7 +133,6 @@ Game.prototype.bindMenu=function(){const $=id=>document.getElementById(id);MenuF
 {const C=Game.prototype.chooseChar;Game.prototype.chooseChar=function(id){if(!this.ready)return this.beginLoad(id,()=>C.call(this,id));return C.call(this,id);};}
 {const F=Game.prototype.frame;Game.prototype.frame=function(now){if(this.ready)return F.call(this,now);
   const dt=clamp((now-this.last)/1000,0,0.25);this.last=now;this.t+=dt;this.handleActions();if(this.state==='select'&&this.previews)for(const pv of this.previews)pv.frame(Math.min(dt,0.05));
-  if(!this._blank){const c=this.canvas.getContext('2d');c.setTransform(1,0,0,1,0,0);c.fillStyle='#07050b';c.fillRect(0,0,this.canvas.width,this.canvas.height);this._blank=true;}
-  requestAnimationFrame(t=>this.frame(t));};}
+  if(!this._blank){const c=this.canvas.getContext('2d');c.setTransform(1,0,0,1,0,0);c.fillStyle='#07050b';c.fillRect(0,0,this.canvas.width,this.canvas.height);this._blank=true;}};}
 // Menu principal a partir da pausa: salva e recarrega a página, encerrando mundo, sistemas, eventos e laços da sessão anterior
 Game.prototype.toMainMenu=function(){try{this.save();}catch(e){}this.state='loading';document.body.style.transition='opacity .35s';document.body.style.opacity='0';setTimeout(()=>location.reload(),380);};

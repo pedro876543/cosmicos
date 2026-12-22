@@ -12,7 +12,7 @@ class Game{
     this.state='start';this.ready=false;this.acc=0;this.t=0;this.frameDt=0;this.mouseWorld={x:0,y:0};this.inspectTarget=null;this.nearbyCount=0;this.region=null;
     addEventListener('resize',()=>this.onResize());
     this.bindMenu(); // o mundo só é criado depois da escolha da personagem (Game.loadJobs, seção 8V)
-    this.last=performance.now();requestAnimationFrame(t=>this.frame(t));
+    this.last=performance.now();requestAnimationFrame(t=>this.loop(t));
   }
   registerSystem(s){this.systems.push(s);}
   onResize(){const{w,h}=this.renderer.resize();this.camera.dpr=this.renderer.dpr;this.camera.resize(w,h);}
@@ -128,13 +128,32 @@ class Game{
     this.prompt=act?act.label:'';this.promptHint=tg&&!this.player.carrying&&act&&!act.label.startsWith('Inspecionar')?'segure F para inspecionar':'';
     if(this.fPress){if(this.input.isDown('inspect')){this.fPress.t+=dt;if(this.fPress.t>=0.35&&!this.fPress.done){this.fPress.done=true;const e=this.player.carrying||tg;if(e)this.toggleInspect(e);}}
       else{if(!this.fPress.done&&act){act.run();this.player.interactT=0.45;}this.fPress=null;}}}
-  fixedUpdate(dt){for(const a of this.world.dynamic)a.update(dt,this.world);this.physics.step(dt,[this.player].concat(this.npcs.list));this.objects.update(dt);this.npcs.crowd();for(const s of this.systems)s.update&&s.update(dt,this);}
+  fixedUpdate(dt){for(const a of this.world.dynamic.slice())try{a.update(dt,this.world);}catch(e){this.fault(e,'ator',a);}
+    try{this.physics.step(dt,[this.player].concat(this.npcs.list));}catch(e){this.fault(e,'física');}
+    try{this.objects.update(dt);}catch(e){this.fault(e,'objetos');}
+    this.npcs.crowd();for(const s of this.systems)try{s.update&&s.update(dt,this);}catch(e){this.fault(e,'sistema');}}
+  // Um erro isolado não pode parar o jogo: fica registrado (console e this.faults), a habilidade que falhou é encerrada e o resto continua
+  fault(e,where,a){const L=this.faults||(this.faults=[]),k=String(e&&e.message);let F=L.find(q=>q.k===k&&q.where===where);if(!F){F={k,where,n:0,stack:String(e&&e.stack).slice(0,900)};L.push(F);if(L.length>30)L.shift();console.error('Erro contornado ('+where+'):',e);}F.n++;
+    try{const M=this.abilities;if(/AbilityManager|Mech|execute|sustain|Manager/.test(F.stack)&&M&&M.runs)for(const r of M.runs.slice()){try{M.cancel(r,'erro interno');}catch(q){const i=M.runs.indexOf(r);if(i>=0)M.runs.splice(i,1);}}
+      if((where==='sistema'||where==='desenho')&&F.n%12===0){const C=this.combat;C.zones.length=0;C.projectiles.list.length=0;if(C.fx.vt)C.fx.vt.length=0;} // erro que se repete: solta efeitos presos
+      if(a&&a!==this.player&&(a._faults=(a._faults||0)+1)>5){a._faults=0;if(a.enemy)this.combat.removeEnemy(a);else if(a.npc&&a.brain){a.ai.path=null;a.brain.set('idle',{dur:2});}}}catch(q){}}
+  // Ritmo da simulação: 120 passos por segundo em computadores que dão conta; 60 quando os quadros atrasam. Sem isso, um quadro
+  // lento pedia mais passos, que deixavam o quadro seguinte ainda mais lento (o jogo caía para 5–10 FPS e não saía de lá).
+  // Se nem assim couber no orçamento, o jogo corre um pouco mais devagar (nunca abaixo de metade da velocidade) em vez de travar.
+  tunePace(dt,simMs,over){const P=this.pace||(this.pace={slow:0,ok:0,wait:12,k:0,n:0});if(dt<=0||dt>=0.25)return;P.k+=(simMs/(dt*1000)-P.k)*Math.min(1,dt*2); // fração do tempo gasta na simulação
+    const eco=CONFIG.sim.step===CONFIG.sim.eco;
+    if(!eco){P.slow=dt>1/46||over?P.slow+dt*(over?2:1):Math.max(0,P.slow-dt*0.7);if(P.slow>0.8){CONFIG.sim.step=CONFIG.sim.eco;P.slow=P.ok=0;P.n++;}}
+    else{P.ok=dt<1/54&&P.k<0.16?P.ok+dt:Math.max(0,P.ok-dt*2);if(P.ok>P.wait){CONFIG.sim.step=CONFIG.sim.fine;P.ok=0;P.wait=Math.min(180,P.wait*2.5);}}}
+  // o próximo quadro é sempre agendado, mesmo que este falhe
+  loop(now){requestAnimationFrame(t=>this.loop(t));try{this.frame(now);}catch(e){this.fault(e,'quadro');this.acc=0;}}
   frame(now){
     const f0=performance.now(),dt=clamp((now-this.last)/1000,0,0.25);this.last=now;this.frameDt=dt;this.t+=dt;
     this.handleActions();
     const wheel=this.input.takeWheel();if(this.state==='playing'){const T=this.abilities&&this.abilities.tk;if(!(wheel&&T&&T.wheel(wheel,this.input.wheelMod)))this.camera.addZoom(wheel);}
     this.world.stats.collisionChecks=0;let steps=0;
-    if(this.state==='playing'){const S=CONFIG.sim.step;this.acc+=dt;while(this.acc>=S&&steps<CONFIG.sim.maxSteps){this.fixedUpdate(S);this.acc-=S;steps++;}if(steps>=CONFIG.sim.maxSteps)this.acc=0;}
+    if(this.state==='playing'){const S=CONFIG.sim.step;this.acc+=dt;const max=Math.round(CONFIG.sim.maxSteps*CONFIG.sim.fine/S),s0=performance.now(),half=this.acc*0.5;let over=false;
+      while(this.acc>=S&&steps<max&&!over){this.fixedUpdate(S);this.acc-=S;steps++;over=steps*S>=half&&performance.now()-s0>CONFIG.sim.budget;}
+      if(steps>=max||over&&this.acc>=S)this.acc=0;this.tunePace(dt,performance.now()-s0,over);}
     const alpha=this.state==='playing'?this.acc/CONFIG.sim.step:1,CT=(this.abilities&&this.abilities.dim&&this.abilities.dim.camTarget())||this.player,pp=CT.pos(alpha);
     this.camera.update(dt,{x:pp.x,y:pp.y-16,vx:CT.vx||0,vy:CT.vy||0,facing:CT.facing||0},this.world);
     this.mouseWorld=this.camera.toWorld(this.input.mouse.x,this.input.mouse.y);
@@ -146,9 +165,8 @@ class Game{
     this.abilityHud.update(dt,this.t);if(this.state==='select'&&this.previews)for(const pv of this.previews)pv.frame(Math.min(dt,0.05));
     const dead=!this.player.combat.alive,dv=document.getElementById('defeat');
     if(dead&&!this.defeatShown&&this.t>=this.defeatT){this.defeatShown=true;dv.classList.remove('hidden');document.getElementById('btnRespawn').focus();}else if(!dead&&this.defeatShown){this.defeatShown=false;dv.classList.add('hidden');}
-    this.renderer.render(this,alpha,this.state==='circle'&&this.catRing?this.catRing.t0:this.t);
+    try{this.renderer.render(this,alpha,this.state==='circle'&&this.catRing?this.catRing.t0:this.t);}catch(e){this.fault(e,'desenho');this.onResize();/* limpa recortes e estados que ficaram abertos no contexto */}
     this.hud.update(dt);
     this.perf.steps=steps;this.perf.col=this.world.stats.collisionChecks;this.perf.frame(performance.now()-f0,dt);
-    requestAnimationFrame(t=>this.frame(t));
   }
 }

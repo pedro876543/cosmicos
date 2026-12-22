@@ -193,7 +193,9 @@ XB.mira_x_aniquilacao={execute(m,r){const g=m.g,o=m.o,D=r.def,id=D.id,a=m.aim(),
     for(const S of z.segs){if(S.stop||S.d>=z.L)continue;S.d=Math.min(z.L,S.d+sp*dt);const x=z.x+dx*S.d+nx*S.off,y=z.y+dy*S.d+ny*S.off;q.length=0;g.world.colHash.query({x:x-4,y:y-4,w:8,h:8},q);
       // mesma regra de parede dos projéteis: colisor sólido acima da altura da frente
       const wall=q.find(e=>!e._removed&&!(e instanceof PhysicsBody)&&e.collider&&(e.collider.top||999)>8&&!(e.passTeam&&e.passTeam===z.src.combat.team)&&distToCollider(e.collider,x,y)<4);
-      if(wall){S.stop=true;if(!S.hitWall){S.hitWall=1;if(wall.props)cs.damage.apply(wall,{type:'energetico',amount:D.dano*z.pw,source:z.src,dir:{x:dx,y:dy},label:D.nome});VFX.impact(cs.fx,x,y,8,{pal:'absoluto',r:6,frag:4,embers:3,dist:false,smoke:1},1);}continue;}
+      // obstáculos baixos (carros, muretas: até a altura das mãos) levam o dano, mas a onda passa por cima, como um disparo comum
+      if(wall&&(wall.collider.top||999)<=12){if(!z.low)z.low=new Set();if(!z.low.has(wall)){z.low.add(wall);if(wall.props)cs.damage.apply(wall,{type:'energetico',amount:D.dano*z.pw,source:z.src,dir:{x:dx,y:dy},label:D.nome});}}
+      else if(wall){S.stop=true;if(!S.hitWall){S.hitWall=1;if(wall.props)cs.damage.apply(wall,{type:'energetico',amount:D.dano*z.pw,source:z.src,dir:{x:dx,y:dy},label:D.nome});VFX.impact(cs.fx,x,y,8,{pal:'absoluto',r:6,frag:4,embers:3,dist:false,smoke:1},1);}continue;}
       const Q=xAll(g,z.src,x,y,10);for(const t of Q.actors.concat(Q.bodies)){if(S.hit.has(t)||z.segs.some(o=>o!==S&&o.hit.has(t)))continue;S.hit.add(t);if(t.combat&&t.combat.team===z.src.combat.team&&!t.npc)continue;
         Mech.damage(g,z.src,t,{type:'energetico',amount:D.dano*z.pw*m.dom(id,'dano')*(t.npc?0.5:1),dir:{x:dx,y:dy},knock:D.forca*z.pw*0.6,objForce:D.forca*16,lift:0.45,stagger:0.45,label:D.nome});
         if(t.combat){for(const k of['protegido','resguardoArcano'])if(t.combat.status.has(k))t.combat.status.remove(k);const sh=t.combat.shield;if(sh&&sh.team!==z.src.combat.team){Mech.removeBarrier(g,sh);m.note('Onda de Aniquilação: barreira rompida');}}}

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Scarlet Witch & Phoenix — V0.16 | Beyond Reality</title>
+<title>Scarlet Witch & Phoenix — V0.16.1 | Beyond Reality</title>
 <meta name="claude:search" content="Protótipo jogável de um RPG de ação top-down 2.5D feito em Canvas, com tela inicial animada e seleção entre duas heroínas originais: uma tecelã de runas carmesim e uma telepata de energia rosa e violeta, cada uma com visual, animações, efeitos, interface e círculo de habilidades próprios. O jogador explora uma cidade moderna com centro comercial, bairro residencial, praça, parque com lago, área industrial, região abandonada, ruínas místicas e uma área de testes física; dá para pegar, carregar, empurrar e quebrar objetos, abrir portões e conversar com moradores que têm rotinas e reagem ao que acontece, guiando um personagem provisório com teclado e mouse. Tem um motor de habilidades experimentais (projétil, esfera carregada, barreira, feixe contínuo, onda de repulsão e recuperação) com barra de dez espaços, círculo rúnico de seleção e catálogo, combate básico de teste (golpes em sequência, defesa e esquiva), inimigos provisórios corpo a corpo, de longa distância e resistentes numa zona de treinamento, estados como atordoado e derrubado, efeitos sonoros procedurais, tela de derrota com reaparecimento, minimapa, barras de vida e energia, inspeção de objetos, menu de pausa com modo de treinamento e painel de desempenho.">
 <style>
 :root{--panel:rgba(17,15,24,.8);--line:rgba(255,255,255,.09);--ink:#efedf5;--muted:#a39fb3;--acc:#ff5a76;--en1:#7b47e0;--en2:#e9a84a;--acc2:#ffd27a}
@@ -328,10 +328,10 @@ body.abs-on #catalog h2{color:#ffd27a}
    ===================================================================== */
 
 /* ---------- 0. VERSÃO E CONFIGURAÇÃO ---------- */
-const VERSION = { id:'0.16', label:'V0.16', stage:'Beyond Reality' };
+const VERSION = { id:'0.16.1', label:'V0.16.1', stage:'Beyond Reality' };
 const CONFIG = {
   world:  { width:2400, height:2200, seed:1306, edge:8 },
-  sim:    { step:1/120, maxSteps:12 },
+  sim:    { step:1/120, maxSteps:12, fine:1/120, eco:1/60, budget:14 }, // step muda entre fine e eco (Game.tunePace); budget: ms de simulação por quadro
   player: { radius:7, walkSpeed:120, runSpeed:215, accel:11, decel:14, turn:18 },
   camera: { follow:7, zoom:1.6, zoomMin:0.75, zoomMax:2.6, zoomRate:0.0016, zoomSmooth:12 },
   render: { chunk:512, groundScale:1.5, spriteScale:2, maxDpr:2, cell:128 },
@@ -418,7 +418,10 @@ class SpatialHash{
   _keys(b,fn){const c=this.cell,x0=Math.floor(b.x/c),y0=Math.floor(b.y/c),x1=Math.floor((b.x+b.w)/c),y1=Math.floor((b.y+b.h)/c);for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)fn((x+64)*4096+(y+64));}
   insert(o,b){o[this.tag]=0;this._keys(b,k=>{let a=this.cells.get(k);if(!a)this.cells.set(k,a=[]);a.push(o);});}
   remove(o,b){this._keys(b,k=>{const a=this.cells.get(k);if(a){const i=a.indexOf(o);if(i>=0)a.splice(i,1);}});}
-  query(b,out){const s=++this.stamp,t=this.tag;this._keys(b,k=>{const a=this.cells.get(k);if(a)for(const o of a)if(o[t]!==s){o[t]=s;out.push(o);}});return out;}
+  query(b,out){return this.queryXY(b.x,b.y,b.x+b.w,b.y+b.h,out);}
+  // consulta direta por limites (caminho quente: chamada várias vezes por personagem a cada passo)
+  queryXY(ax,ay,bx,by,out){const s=++this.stamp,t=this.tag,c=this.cell,x0=Math.floor(ax/c),y0=Math.floor(ay/c),x1=Math.floor(bx/c),y1=Math.floor(by/c);
+    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const a=this.cells.get((x+64)*4096+(y+64));if(a)for(let i=0;i<a.length;i++){const o=a[i];if(o[t]!==s){o[t]=s;out.push(o);}}}return out;}
 }
 function colAABB(c){return c.type==='rect'?{x:c.x,y:c.y,w:c.w,h:c.h}:{x:c.x-c.r,y:c.y-c.r,w:c.r*2,h:c.r*2};}
 function distToCollider(c,x,y){
@@ -446,7 +449,7 @@ class Entity{
     this.inspect=null; this.occludes=false; this.fade=1; this.isStatic=true; this.tags=new Set();
   }
   setSprite(spr,sx,sy){this.sprite=spr;this.sx=sx;this.sy=sy;this.bounds={x:sx,y:sy,w:spr.w,h:spr.h};}
-  draw(c){if(this.sprite)c.drawImage(this.sprite.canvas,this.sx,this.sy,this.sprite.w,this.sprite.h);}
+  draw(c){if(!this.sprite)return;const R=window.SWP&&window.SWP.renderer;if(R&&R._world===c&&R.blit(this))return;c.drawImage(this.sprite.canvas,this.sx,this.sy,this.sprite.w,this.sprite.h);}
   castShadow(c){}
   update(dt,world){}
 }
@@ -1135,7 +1138,7 @@ class World{
     this.width=w;this.height=h;this.roads=[];this.intersections=[];this.blocks=[];this.groundOps=[];
     this.entities=[];this.byId=new Map();this.dynamic=[];this.regions=[];this.clear=[];this.groundFx=[];this.atmos=[];
     this.renderHash=new SpatialHash(CONFIG.render.cell,'_qr');this.colHash=new SpatialHash(CONFIG.render.cell,'_qc');
-    this.stats={collisionChecks:0};this._tmp=[];this.inspectables=[];this.physics=null;this.spawns=[];this.gates=[];this.devices={};
+    this.stats={collisionChecks:0};this._tmp=[];this._tmpB=[];this.inspectables=[];this.physics=null;this.spawns=[];this.gates=[];this.devices={};
   }
   ground(layer,b,fn){this.groundOps.push({layer,b,fn,i:this.groundOps.length});}
   add(e){this.entities.push(e);this.byId.set(e.id,e);this.renderHash.insert(e,e.bounds);if(e.collider)this.colHash.insert(e,colAABB(e.collider));return e;}
@@ -1147,9 +1150,9 @@ class World{
     for(const c of this.clear)if(overlap(r2,c))return false;
     return true;
   }
-  blocked(x,y,r,z=0){const q=this.colHash.query({x:x-r,y:y-r,w:r*2,h:r*2},[]);for(const o of q){if((o.collider.top||999)<=z)continue;if(distToCollider(o.collider,x,y)<r)return true;}return false;}
+  blocked(x,y,r,z=0){const q=this._tmpB;q.length=0;this.colHash.queryXY(x-r,y-r,x+r,y+r,q);for(const o of q){if((o.collider.top||999)<=z)continue;if(distToCollider(o.collider,x,y)<r)return true;}return false;}
   collideCircle(a){
-    const r=a.radius,q=this._tmp;q.length=0;this.colHash.query({x:a.x-r-2,y:a.y-r-2,w:r*2+4,h:r*2+4},q);
+    const r=a.radius,q=this._tmp;q.length=0;this.colHash.queryXY(a.x-r-2,a.y-r-2,a.x+r+2,a.y+r+2,q);
     this.stats.collisionChecks+=q.length;const normals=[];
     const z=a.z||0;for(let it=0;it<4;it++){let hit=false;for(const o of q){if((o.collider.top||999)<=z)continue;const n=pushCircle(a,o.collider);if(n){hit=true;normals.push(n);}}if(!hit)break;}
     return normals;
@@ -1836,11 +1839,22 @@ class PhysicsBody extends Entity{
     c.fillStyle=`rgba(0,0,0,${0.3*k})`;
     if(this.shapeType==='circle'){ell(c,p.x+ox,p.y+oy,this.r*(0.9+0.1*k),this.r*0.75*(0.9+0.1*k));c.fill();}
     else{const cs=obbCorners({x:p.x+ox,y:p.y+oy,hw:this.hw,hd:this.hd,angle:p.angle});c.beginPath();cs.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.closePath();c.fill();}}
-  draw(c,t,alpha){const p=this.ipos(alpha);(BodyPainters[this.paint]||BodyPainters.crate).call(BodyPainters,c,this,p,t);if(this.state!=='intacto')BodyPainters.cracks(c,this,p);}
+  draw(c,t,alpha){if(this.sleeping&&!this.carried&&BODY_CACHEABLE.has(this.paint)&&this.drawCached(c))return;this.paintAt(c,this.ipos(alpha),t);}
+  paintAt(c,p,t){(BodyPainters[this.paint]||BodyPainters.crate).call(BodyPainters,c,this,p,t);if(this.state!=='intacto')BodyPainters.cracks(c,this,p);}
+  // Objeto parado: desenhado uma vez em uma imagem na escala da tela e reaproveitado até mudar (posição, giro, estado, cor, tamanho ou zoom)
+  drawCached(c){const g=window.SWP,Z=g&&g.renderer&&g.renderer._sc,T=g&&g.camera&&g.camera._t;if(!Z||!Z.on||!T||c!==g.renderer.c)return false;const s=T.s,C=this.colors;let K=this._bc;
+    if(!K||Math.abs(K.s-s)>s*1.5e-4||K.x!==this.x||K.y!==this.y||K.z!==this.z||K.a!==this.angle||K.st!==this.state||K.pt!==this.paint||K.c!==C||K.cb!==C.body||K.ct!==C.top||K.cs!==C.side||K.h!==this.h||K.w!==this.hw||K.d!==this.hd||K.r!==this.r){
+      if((Z.bodyF===Z.frame?Z.bodyN:0)>=6)return false;if(Z.bodyF!==Z.frame){Z.bodyF=Z.frame;Z.bodyN=0;}Z.bodyN++;
+      const R=Math.max(this.r,Math.hypot(this.hw,this.hd))+14,x0=Math.floor((this.x-R)*s),y0=Math.floor((this.y-this.z-this.h-20)*s),W=Math.ceil(R*2*s)+1,H=Math.ceil((this.h+20+R)*s)+1,cv=K&&K.cv.width===W&&K.cv.height===H?K.cv:makeCanvas(W,H),q=cv.getContext('2d');
+      q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,W,H);q.setTransform(s,0,0,s,-x0,-y0);this.paintAt(q,{x:this.x,y:this.y,z:this.z,angle:this.angle},0);
+      K=this._bc={s,x:this.x,y:this.y,z:this.z,a:this.angle,st:this.state,pt:this.paint,c:C,cb:C.body,ct:C.top,cs:C.side,h:this.h,w:this.hw,d:this.hd,r:this.r,cv,x0,y0};}
+    const m=c.getTransform();if(m.a!==s||m.e!==T.tx||m.f!==T.ty||m.b)return false;c.setTransform(1,0,0,1,0,0);c.drawImage(K.cv,K.x0+T.tx,K.y0+T.ty);c.setTransform(s,0,0,s,T.tx,T.ty);return true;}
   pickRect(){const a=shapeAABB(this.shape);return{x:a.x,y:a.y-this.z-this.h,w:a.w,h:a.h+this.h};}
   outline(c){if(this.shapeType==='circle'){c.beginPath();c.arc(this.x,this.y-this.z,this.r+4,0,TAU);c.stroke();return;}
     const cs=obbCorners({x:this.x,y:this.y-this.z,hw:this.hw+3,hd:this.hd+3,angle:this.angle});c.beginPath();cs.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.closePath();c.stroke();}
 }
+// Pintores que não dependem do tempo: o resultado pode ser guardado em imagem quando o objeto está em repouso
+const BODY_CACHEABLE=new Set(['crate','cardboard','brick','metal','heavy','barrier','chair','table','bin','barrel','bottle','stone','vase','cone','ball']);
 // Pintores procedurais dos corpos físicos (rotação, altura e estado em tempo real)
 const BodyPainters={
   box(c,b,p,top,side,detail){
@@ -1918,22 +1932,35 @@ class Sensor{
   get active(){return this.occupants.size>0;}
 }
 class PhysicsWorld{
-  constructor(world,bus){this.w=world;this.bus=bus;this.bodies=[];this.sensors=[];this.stats={bodies:0,awake:0,contacts:0,ms:0,sub:1};this._q=[];this.grid=new Map();this.stamp=0;this.objects=null;this.t=0;}
+  constructor(world,bus){this.w=world;this.bus=bus;this.bodies=[];this.sensors=[];this.stats={bodies:0,awake:0,contacts:0,ms:0,sub:1};this._q=[];this._qa=[];this.grid=new Map();this.stamp=0;this.objects=null;this.t=0;}
   add(b){if(!this.bodies.includes(b)){this.bodies.push(b);this.w.addDynamic(b);this.w.inspectables.push(b);}return b;}
   remove(b){for(const arr of[this.bodies,this.w.dynamic,this.w.inspectables]){const i=arr.indexOf(b);if(i>=0)arr.splice(i,1);}}
   addSensor(s){this.sensors.push(s);return s;}
   wake(b){if(b&&b.sleeping){b.sleeping=false;b.sleepT=0;}}
   zOverlap(a,az,ah,b,bz,bh){return az<bz+bh-0.5&&bz<az+ah-0.5;}
   staticNear(aabb){const q=this._q;q.length=0;this.w.colHash.query(expand(aabb,4),q);return q;}
-  buildGrid(){const g=this.grid,C=PHYS.cell;g.clear();for(const b of this.bodies){if(b.carried)continue;const a=shapeAABB(b.shape);b._aabb=a;
-    for(let y=Math.floor(a.y/C);y<=Math.floor((a.y+a.h)/C);y++)for(let x=Math.floor(a.x/C);x<=Math.floor((a.x+a.w)/C);x++){const k=x*4096+y;let l=g.get(k);if(!l)g.set(k,l=[]);l.push(b);}}}
+  // Grade incremental: só os corpos que mudaram de lugar, giro ou tamanho são reinseridos. A lista de corpos trocada
+  // (dimensão de bolso) ou com itens a mais/a menos refaz a grade inteira.
+  buildGrid(){const B=this.bodies,full=this._gridArr!==B||this._gridN!==B.length||this._gridLast!==B[B.length-1];
+    if(full){this.grid.clear();this._gridArr=B;this._gridN=B.length;this._gridLast=B[B.length-1];}
+    for(let i=0;i<B.length;i++){const b=B[i];
+      if(b.carried){if(!full)this.gridDrop(b);else b._gc=null;continue;}
+      const s=b._gs0;if(!full&&b._gc&&b._aabb&&s&&s.x===b.x&&s.y===b.y&&s.a===b.angle&&s.w===b.hw&&s.d===b.hd&&s.r===b.r)continue;
+      this.gridPut(b,full);}}
+  gridPut(b,fresh){const C=PHYS.cell,a=shapeAABB(b.shape),x0=Math.floor(a.x/C),y0=Math.floor(a.y/C),x1=Math.floor((a.x+a.w)/C),y1=Math.floor((a.y+a.h)/C),o=b._gc,g=this.grid;
+    b._aabb=a;const s=b._gs0||(b._gs0={});s.x=b.x;s.y=b.y;s.a=b.angle;s.w=b.hw;s.d=b.hd;s.r=b.r;
+    if(!fresh&&o){if(o.x0===x0&&o.y0===y0&&o.x1===x1&&o.y1===y1)return;this.gridDrop(b);}
+    b._gc={x0,y0,x1,y1};for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const k=x*4096+y,l=g.get(k);if(l)l.push(b);else g.set(k,[b]);}}
+  gridDrop(b){const o=b._gc;if(!o)return;b._gc=null;for(let y=o.y0;y<=o.y1;y++)for(let x=o.x0;x<=o.x1;x++){const l=this.grid.get(x*4096+y),i=l?l.indexOf(b):-1;if(i>=0)l.splice(i,1);}}
+  // corpos perto de um ponto: pela grade quando ela vale para a lista atual; senão, a lista inteira
+  nearList(x,y,r,out){if(this._gridArr!==this.bodies||this._gridN!==this.bodies.length||this._gridLast!==this.bodies[this.bodies.length-1])return this.bodies;return this.near({x:x-r,y:y-r,w:r*2,h:r*2},out);}
   near(a,out){const C=PHYS.cell,s=++this.stamp;out.length=0;for(let y=Math.floor(a.y/C);y<=Math.floor((a.y+a.h)/C);y++)for(let x=Math.floor(a.x/C);x<=Math.floor((a.x+a.w)/C);x++){const l=this.grid.get(x*4096+y);if(l)for(const b of l)if(b._gs!==s){b._gs=s;out.push(b);}}return out;}
   step(dt,actors){
     const t0=performance.now(),G=PHYS.gravity;let contacts=0;const O=this.objects;
     for(const b of this.bodies){b.px=b.x;b.py=b.y;b.pz=b.z;b.pa=b.angle;}
     const active=this.bodies.filter(b=>!b.sleeping&&!b.carried);
     let vmax=0;for(const b of active)vmax=Math.max(vmax,Math.hypot(b.vx,b.vy));
-    const sub=clamp(Math.ceil(vmax*dt/4),1,PHYS.maxSub),h=dt/sub;this.stats.sub=sub;const nb=[];
+    const sub=clamp(Math.ceil(vmax*dt/4),dt>0.0125?2:1,PHYS.maxSub),h=dt/sub;/* no passo econômico (1/60) os corpos continuam integrados a 1/120 */this.stats.sub=sub;const nb=[];
     for(let s=0;s<sub;s++){
       this.buildGrid();
       for(const b of active){
@@ -1998,7 +2025,7 @@ class PhysicsWorld{
   }
   resolveActor(a,dt){
     const ab={x:a.x-a.radius-2,y:a.y-a.radius-2,w:a.radius*2+4,h:a.radius*2+4};
-    for(const b of this.bodies){if(b.carried)continue;const sa=b._aabb||shapeAABB(b.shape);if(!overlap(ab,sa))continue;if(!this.zOverlap(a,a.z||0,34,b,b.z,b.h))continue;
+    for(const b of this.nearList(a.x,a.y,a.radius+2,this._qa)){if(b.carried)continue;const sa=b._aabb||shapeAABB(b.shape);if(!overlap(ab,sa))continue;if(!this.zOverlap(a,a.z||0,34,b,b.z,b.h))continue;
       const ct=circleVs(a.x,a.y,a.radius,b.shape);if(!ct)continue;
       a.x+=ct.nx*ct.depth;a.y+=ct.ny*ct.depth;
       const vin=-(a.vx*ct.nx+a.vy*ct.ny);
@@ -2195,8 +2222,8 @@ class Character extends Actor{
     this.walkPhase=0;this.time=0;this.moveBlend=0;this.runBlend=0;this.turning=0;this.turnPhase=0;
     this.carrying=null;this.leanX=0;this.leanY=0;this.hairV=0;this.hairX=0;this.hemX=0;this.hemV=0;this.inputDir=null;this.lastPose=null;
   }
-  get motion(){return Object.assign({},this.def.motion,(this.def.forms[this.form]||{}).motion);}
-  get look(){return Object.assign({},this.def.look,(this.def.forms[this.form]||{}).look);}
+  get motion(){const f=this.def.forms[this.form],m=f&&f.motion;return m?Object.assign({},this.def.motion,m):this.def.motion;}
+  get look(){const f=this.def.forms[this.form],l=f&&f.look;return l?Object.assign({},this.def.look,l):this.def.look;}
   update(dt,world){
     const M=this.motion,it=this.controller?this.controller.intent(this):NO_INTENT,cb=this.combat;
     this.px=this.x;this.py=this.y;
@@ -2590,6 +2617,7 @@ const NPC_STATES={
   recover:{label:'Retomando atividades',enter(n){n.ai.timer=n.rng.range(1.2,2.4);n.ai.upper=null;if(n.emotion.stress>0.2&&n.rng.chance(0.5))n.say(n.rng.pick(['Ufa...','Acho que já passou.','Que susto.']),1.8);},update(n,dt){n.ai.timer-=dt;if(n.ai.timer<=0)n.brain.resume();}},
   patrol:{label:'Patrulhando',enter(n,d){const R=n.route;if(!R){n.brain.set('idle',{});return;}n.ai.ri=((n.ai.ri??-1)+1)%R.length;const p=R[n.ai.ri];n.brain.set('travel',{x:p.x,y:p.y,then:{state:'stay',data:{dur:n.rng.range(1,2.5),label:'Patrulhando'}}});}},
 };
+const NPC_NEAR=[];
 class Brain{
   constructor(n){this.n=n;this.stateName='idle';this.def=NPC_STATES.idle;this.resumeTo=null;this.pathReq=null;this.stuckT=0;this.lastPos={x:n.x,y:n.y};this.fails=0;}
   set(name,data={}){const n=this.n;if(this.def.exit)this.def.exit(n);if(['flee','observe','investigate'].includes(name)&&!['flee','observe','investigate','shelter','recover','travel','stay'].includes(this.stateName))this.resumeTo=this.stateName;
@@ -2608,12 +2636,14 @@ class Brain{
     if(this.stateName==='travel'&&A.path&&A.path.length){const wp=A.path[0];mx=wp.x-n.x;my=wp.y-n.y;const l=Math.hypot(mx,my)||1;mx/=l;my/=l;
       let sx=0,sy=0;for(const o of n.game.npcs.near(n,26)){const dx=n.x-o.x,dy=n.y-o.y,d2=dx*dx+dy*dy+1;sx+=dx/d2*60;sy+=dy/d2*60;}
       const pl=n.game.player,pdx=n.x-pl.x,pdy=n.y-pl.y,pd2=pdx*pdx+pdy*pdy+1;if(pd2<26*26){sx+=pdx/pd2*90;sy+=pdy/pd2*90;}
-      for(const b of n.game.physics.bodies){if(b.carried)continue;const dx=b.x-n.x,dy=b.y-n.y,d=Math.hypot(dx,dy),ahead=(dx*mx+dy*my);if(d>34||ahead<0)continue;const rad=(b.r||Math.max(b.hw,b.hd))+9,lat=dx*-my+dy*mx;if(Math.abs(lat)<rad){const s=lat>0?-1:1;sx+=-my*s*1.2*(1-d/34);sy+=mx*s*1.2*(1-d/34);}}
+      for(const b of n.game.physics.nearList(n.x,n.y,36,NPC_NEAR)){if(b.carried)continue;const dx=b.x-n.x,dy=b.y-n.y,d=Math.hypot(dx,dy),ahead=(dx*mx+dy*my);if(d>34||ahead<0)continue;const rad=(b.r||Math.max(b.hw,b.hd))+9,lat=dx*-my+dy*mx;if(Math.abs(lat)<rad){const s=lat>0?-1:1;sx+=-my*s*1.2*(1-d/34);sy+=mx*s*1.2*(1-d/34);}}
       mx+=sx;my+=sy;const l2=Math.hypot(mx,my)||1;mx/=l2;my/=l2;A.aim=Math.atan2(my,mx);}
     const lookAt=A.lookAtPlayer&&this.stateName!=='travel'?Math.atan2(n.game.player.y-n.y,n.game.player.x-n.x):null;
     return{mx,my,run:!!A.run&&this.stateName==='travel',aim:lookAt??A.aim??n.chestYaw};}
 }
 let NPC_SEQ=0;
+// na tela (com folga): estes atualizam a cada passo; os demais, em intervalos
+const npcOnView=n=>{const g=n.game;if(g._vwT!==g.t||!g._vw){g._vwT=g.t;g._vw=g.camera.view();}const v=g._vw;return n.x>v.x-90&&n.x<v.x+v.w+90&&n.y>v.y-70&&n.y<v.y+v.h+110;};
 class NPC extends Character{
   constructor(game,spec){
     super(spec.def,spec.x,spec.y);this.kind='npc';this.npc=true;this.game=game;this.npcId=++NPC_SEQ;this.isTest=!!spec.test;
@@ -2652,7 +2682,8 @@ class NPC extends Character{
     this.say(txt,3.2);return txt;}
   update(dt,world){
     const pl=this.game.player,d=Math.hypot(pl.x-this.x,pl.y-this.y);this.lod=d<700?0:d<1300?1:2;
-    this.acc+=dt;const every=[1,3,6][this.lod];this.tick=(this.tick||0)+1;if(this.tick%every)return;const h=Math.min(this.acc,1/30);this.acc=0;
+    // intervalo por distância, em tempo (não em passos): fora da tela 40 Hz, longe 40 Hz, muito longe 20 Hz
+    this.acc+=dt;const need=this.lod===2?0.0499:this.lod===1||!npcOnView(this)?0.0249:0;if(this.acc<need){this.px=this.x;this.py=this.y;return;}const h=Math.min(this.acc,1/30);this.acc=0;
     this.think(h);this.brain.update(h);
     if(this.ai.lookAtPlayer>0)this.ai.lookAtPlayer-=h;
     if(this.seat){this.px=this.x;this.py=this.y;this.time+=h;this.moveBlend=damp(this.moveBlend,0,10,h);this.runBlend=0;this.speed=0;const it=this.brain.intent(this);
@@ -2774,7 +2805,7 @@ class NPCSystem{
       for(let j=i+1;j<L.length;j++){const b=L[j];if(b.seat)continue;const dx=b.x-a.x,dy=b.y-a.y,m=a.radius+b.radius;if(Math.abs(dx)>m||Math.abs(dy)>m)continue;const d=Math.hypot(dx,dy)||0.01;if(d>=m)continue;const p=(m-d)/2,nx=dx/d,ny=dy/d;a.x-=nx*p;a.y-=ny*p;b.x+=nx*p;b.y+=ny*p;}
       const dx=a.x-pl.x,dy=a.y-pl.y,m=a.radius+pl.radius,d=Math.hypot(dx,dy)||0.01;if(d<m){const p=m-d,nx=dx/d,ny=dy/d;a.x+=nx*p*0.85;a.y+=ny*p*0.85;pl.x-=nx*p*0.15;pl.y-=ny*p*0.15;
         if(pl.speed>60&&this.g.t>a.bumpT){a.bumpT=this.g.t+3;a.emotion.irritation=Math.min(1,a.emotion.irritation+0.3);a.remember('esbarrao','Alguém esbarrou em mim',null,0.3);a.say(a.line('irritado'),2);}}
-      if(this.g.world.blocked(a.x,a.y,a.radius-1)){const f=this.g.world.findFree(a.x,a.y,a.radius);a.x=f.x;a.y=f.y;}}}
+      if(a._cbx===a.x&&a._cby===a.y&&(a._cbn=(a._cbn|0)+1)<24)continue;a._cbx=a.x;a._cby=a.y;a._cbn=0;/* parado: confere só de vez em quando */if(this.g.world.blocked(a.x,a.y,a.radius-1)){const f=this.g.world.findFree(a.x,a.y,a.radius);a.x=f.x;a.y=f.y;}}}
   simulateImpact(x,y){this.log.emit({type:'impacto',x,y,intensity:1,danger:0.75,interest:0.8,text:'Um estrondo forte ecoou por perto (evento de teste)',by:null});}
   drawDebug(c,v,cam){
     for(const n of this.list){if(!overlap(expand(v,240),n.bounds))continue;const P=n.perception,col=n.emotionKey==='panico'||n.emotionKey==='medo'?'255,90,90':n.emotionKey==='alerta'||n.emotionKey==='irritado'?'255,200,90':n.emotionKey==='curioso'?'120,200,255':'150,230,160';
@@ -6678,9 +6709,12 @@ class RealityLog{
   update(dt){for(const E of this.list.slice()){E.t+=dt;if(E.t>=E.dur)this.revert(E,'tempo');}}
 }
 // estado físico de um corpo (para registrar e restaurar)
-function bodySnap(b){return{kind:b.kind,name:b.name,paint:b.paint,colors:Object.assign({},b.colors),look:b.look?Object.assign({},b.look):null,shapeType:b.shapeType,hw:b.hw,hd:b.hd,r:b.r,h:b.h,mass:b.mass,type:b.type,material:b.material,
-  restitution:b.restitution,friction:b.friction,integrityMax:b.integrityMax,integrity:b.integrity,fragility:b.props.fragility,gravMul:b.gravMul??1,temp:b.props.temperature,scl:b._scl||1,state:b.state};}
-function bodyApply(b,S){Object.assign(b,{kind:S.kind,name:S.name,paint:S.paint,colors:S.colors,look:S.look,shapeType:S.shapeType,hw:S.hw,hd:S.hd,r:S.r,h:S.h,material:S.material,restitution:S.restitution,friction:S.friction,staticFriction:S.friction*1.3,gravMul:S.gravMul,_scl:S.scl});
+function bodySnap(b){return{kind:b.kind,name:b.name,paint:b.paint,colors:Object.assign({},b.colors),look:b.look?Object.assign({},b.look):null,shapeType:b.shapeType,hw:b.hw,hd:b.hd,r:b.r,h:b.h,mass:baseMass(b),type:b.type,material:b.material,
+  restitution:b.restitution,friction:b.friction,integrityMax:b.integrityMax,integrity:b.integrity,fragility:b.props.fragility,gravMul:baseGrav(b),temp:b.props.temperature,scl:b._scl||1,state:b.state};}
+// gravidade própria do objeto, sem os efeitos temporários de realidade, Hex ou ruptura: é ela que entra nos registros
+function baseGrav(b){const g=window.SWP,RM=g&&g._realm,H=g&&g.abilities&&g.abilities.hexm&&g.abilities.hexm.hex,S=H&&H.inside&&H.inside.get(b);if(RM){const Z=RM.ruptures&&RM.ruptures.find(q=>q.bodies.has(b));if(Z)return Z.bodies.get(b).g0;if(RM.grav.has(b))return RM.grav.get(b);}return S&&S.g0!=null?S.g0:b._zg?1:b.gravMul??1;}
+function baseMass(b){const g=window.SWP,RM=g&&g._realm,Z=RM&&RM.ruptures&&RM.ruptures.find(q=>q.bodies.has(b));return Z?Z.bodies.get(b).m0:b.mass;} // a ruptura deixa os objetos leves só enquanto dura
+function bodyApply(b,S){b._rGrav=null;Object.assign(b,{kind:S.kind,name:S.name,paint:S.paint,colors:S.colors,look:S.look,shapeType:S.shapeType,hw:S.hw,hd:S.hd,r:S.r,h:S.h,material:S.material,restitution:S.restitution,friction:S.friction,staticFriction:S.friction*1.3,gravMul:S.gravMul,_scl:S.scl});
   bodyMass(b,S.mass,S.type);b.integrityMax=S.integrityMax;b.integrity=Math.min(S.integrity,S.integrityMax);b.state=S.state||'intacto';const P=b.props;P.material=S.material;P.integrityMax=S.integrityMax;P.integrity=b.integrity;P.fragility=S.fragility;P.temperature=S.temp;P.name=S.name;
   P.size=b.hw?{w:Math.round(b.hw*2),d:Math.round(b.hd*2),h:Math.round(b.h)}:{w:Math.round(b.r*2),d:Math.round(b.r*2),h:Math.round(b.h)};b._aabb=null;b.sleeping=false;}
 // massa, inércia e mobilidade coerentes (valores limitados para não desestabilizar o motor físico)
@@ -6900,10 +6934,10 @@ class HexManager{
   log(o,H){const E=this.R.add(o);if(H){H.entries.push(E);E.hex=true;}return E;}
   // entrada e saída: transforma quem entra; ao sair desfaz (ou mantém, se persistente)
   enter(e){const H=this.hex,R=H.rules,S={};H.inside.set(e,S);this.ripple(e);
-    if(e instanceof PhysicsBody){S.g0=e.gravMul??1;S.m0=e.mass;S.i0=e.integrityMax;if(R.massMul!==1)bodyMass(e,e.mass*R.massMul);if(R.resMul!==1){e.integrityMax=Math.round(e.integrityMax*R.resMul);e.integrity=Math.min(e.integrity*R.resMul,e.integrityMax);}return;}
+    if(e instanceof PhysicsBody){S.g0=baseGrav(e);S.m0=e.mass;S.i0=e.integrityMax;if(R.massMul!==1)bodyMass(e,e.mass*R.massMul);if(R.resMul!==1){e.integrityMax=Math.round(e.integrityMax*R.resMul);e.integrity=Math.min(e.integrity*R.resMul,e.integrityMax);}return;}
     if(!e.combat||e===this.o)return;this.applyChar(e,S);}
   exit(e,force){const H=this.hex,S=H&&H.inside.get(e);if(!S)return;H.inside.delete(e);if(!force)this.ripple(e);const keep=H.rules.persist&&!force;
-    if(e instanceof PhysicsBody){e.gravMul=S.g0;if(!e._gone){if(S.m0&&!keep)bodyMass(e,S.m0);if(S.i0&&!keep){e.integrityMax=S.i0;e.integrity=Math.min(e.integrity,S.i0);}}return;}
+    if(e instanceof PhysicsBody){e.gravMul=S.g0;e._rGrav=null;/* a realidade ativa, se houver, reaplica a dela */if(!e._gone){if(S.m0&&!keep)bodyMass(e,S.m0);if(S.i0&&!keep){e.integrityMax=S.i0;e.integrity=Math.min(e.integrity,S.i0);}}return;}
     if(!e.combat)return;for(const k of['hexRotina','hexFlutua'])e.combat.status.remove(k);e.combat.attrs.removeMod('hexvel');e.combat.attrs.removeMod('hextime');
     if(!keep){if(S.bio&&e._bioOrig){e.def=e._bioOrig.def;e._bioOrig=null;}if(S.name0){e.name=S.name0;}if(S.mem&&e.memory)e.memory=e.memory.filter(m=>m!==S.mem);}}
   applyChar(e,S){const R=this.hex.rules,th=R.theme&&THEMES[R.theme];
@@ -7099,7 +7133,7 @@ Object.assign(ABILITY_BEHAVIORS,{
       {label:'Alterar propriedades físicas (gravidade baixa)',fn:go('física alterada',null,()=>{HM.zones.push({kind:'gravidade',x:p.x,y:p.y,R,t:0,dur:30});setTimeoutFree(HM,p,R,30);})},
       {label:'Nova configuração ambiental',fn:go('nova configuração',null,()=>HM.applyTheme('escarlate',reg,null,90))},
       {label:'Modificar comportamentos (calma geral)',fn:go('calma geral',a=>{if(a.combat&&a!==m.o&&!a._summoned){const s=a.combat.status.add('em_calma',{dur:25,source:m.o});if(s)s.power=6;if(a.enemy&&a.target===m.o){a.target=null;a.brain.set('c_patrulha');}}})}],p);}},
-  mira_suprema_foco:{prepTick(m,r){const o=m.o;if(!(m.fly&&m.fly.active))o.vz=clamp((18-(o.z||0))*4,-60,60)+PHYS.gravity*(1/120);m.g.camera.addTrauma(0.004);const p=r.target;if(Math.random()<0.7)fxConverge(m.g.combat.fx,o.x,o.y,(o.z||0)+14,60,2,['255,60,90','255,210,220'],{dur:0.5,dz:10});},
+  mira_suprema_foco:{prepTick(m,r){const o=m.o;if(!(m.fly&&m.fly.active))o.vz=clamp((18-(o.z||0))*4,-60,60)+PHYS.gravity*CONFIG.sim.step;m.g.camera.addTrauma(0.004);const p=r.target;if(Math.random()<0.7)fxConverge(m.g.combat.fx,o.x,o.y,(o.z||0)+14,60,2,['255,60,90','255,210,220'],{dur:0.5,dz:10});},
     execute(m,r){const W=r.wave,p=r.target,HM=hexOf(m);if(!W)return;m.g.camera.addTrauma(0.45);m.g.combat.sfx.play('slam',p,1.2);HM.waves.push({x:p.x,y:p.y,R:p.R,t:0,dur:1.6,col:'255,40,80',done:new Set(),apply:W.apply,end:W.end,big:true});m.note(`Reescrita da Realidade: ${W.label}`);m.gainXp('mira_suprema',8);}},
 });
 function reMat(m,reg,k){const E=[];let n=0;for(const b of m.g.physics.bodies.slice())if(reg.inside(b.x,b.y)&&b.type==='dynamic'&&n<14){m.matter.transmute(b,k);E.push(m.g.reality.list[m.g.reality.list.length-1]);n++;}m.note(`Reescrita ambiental: ${n} objeto(s) em ${TRANSMUTE[k].nome}`);return{end:()=>{for(const e of E)m.g.reality.revert(e);}};}
@@ -8351,7 +8385,9 @@ XB.mira_x_aniquilacao={execute(m,r){const g=m.g,o=m.o,D=r.def,id=D.id,a=m.aim(),
     for(const S of z.segs){if(S.stop||S.d>=z.L)continue;S.d=Math.min(z.L,S.d+sp*dt);const x=z.x+dx*S.d+nx*S.off,y=z.y+dy*S.d+ny*S.off;q.length=0;g.world.colHash.query({x:x-4,y:y-4,w:8,h:8},q);
       // mesma regra de parede dos projéteis: colisor sólido acima da altura da frente
       const wall=q.find(e=>!e._removed&&!(e instanceof PhysicsBody)&&e.collider&&(e.collider.top||999)>8&&!(e.passTeam&&e.passTeam===z.src.combat.team)&&distToCollider(e.collider,x,y)<4);
-      if(wall){S.stop=true;if(!S.hitWall){S.hitWall=1;if(wall.props)cs.damage.apply(wall,{type:'energetico',amount:D.dano*z.pw,source:z.src,dir:{x:dx,y:dy},label:D.nome});VFX.impact(cs.fx,x,y,8,{pal:'absoluto',r:6,frag:4,embers:3,dist:false,smoke:1},1);}continue;}
+      // obstáculos baixos (carros, muretas: até a altura das mãos) levam o dano, mas a onda passa por cima, como um disparo comum
+      if(wall&&(wall.collider.top||999)<=12){if(!z.low)z.low=new Set();if(!z.low.has(wall)){z.low.add(wall);if(wall.props)cs.damage.apply(wall,{type:'energetico',amount:D.dano*z.pw,source:z.src,dir:{x:dx,y:dy},label:D.nome});}}
+      else if(wall){S.stop=true;if(!S.hitWall){S.hitWall=1;if(wall.props)cs.damage.apply(wall,{type:'energetico',amount:D.dano*z.pw,source:z.src,dir:{x:dx,y:dy},label:D.nome});VFX.impact(cs.fx,x,y,8,{pal:'absoluto',r:6,frag:4,embers:3,dist:false,smoke:1},1);}continue;}
       const Q=xAll(g,z.src,x,y,10);for(const t of Q.actors.concat(Q.bodies)){if(S.hit.has(t)||z.segs.some(o=>o!==S&&o.hit.has(t)))continue;S.hit.add(t);if(t.combat&&t.combat.team===z.src.combat.team&&!t.npc)continue;
         Mech.damage(g,z.src,t,{type:'energetico',amount:D.dano*z.pw*m.dom(id,'dano')*(t.npc?0.5:1),dir:{x:dx,y:dy},knock:D.forca*z.pw*0.6,objForce:D.forca*16,lift:0.45,stagger:0.45,label:D.nome});
         if(t.combat){for(const k of['protegido','resguardoArcano'])if(t.combat.status.has(k))t.combat.status.remove(k);const sh=t.combat.shield;if(sh&&sh.team!==z.src.combat.team){Mech.removeBarrier(g,sh);m.note('Onda de Aniquilação: barreira rompida');}}}
@@ -9360,7 +9396,7 @@ const XRT={prepTick(m,r){const o=m.o,u=clamp(r.t/r.def.preparo,0,1),fx=m.g.comba
       m.note(`Restauração Total concluída: ${z.n} objeto(s) restaurado(s)${z.busy.size?` (${z.busy.size} lugar(es) ocupado(s) ficaram sem refazer ; use de novo quando estiverem livres)`:''}`);}}};
 ABILITY_BEHAVIORS.mira_x_restauracao_total=XRT;
 // se a forma acabar ou a Mira cair, a concentração termina sem deixar a Mira presa
-{const DA=AbsoluteManager.prototype.deactivate;AbsoluteManager.prototype.deactivate=function(...a){const M=this.M;if(M._xrest){M._xrest.dur=M._xrest.age;M._xrest=null;M._xrestBall=null;this.o._frozen=false;}return DA.apply(this,a);};
+{const DA=AbsoluteManager.prototype.deactivate;AbsoluteManager.prototype.deactivate=function(...a){const M=this.M;if(M._xrest){M._xrest.fin=true;/* a zona ainda roda uma vez antes de sair: sem isto ela congelava a Mira de novo, para sempre */M._xrest.dur=M._xrest.age;M._xrest=null;M._xrestBall=null;this.o._frozen=false;}return DA.apply(this,a);};
  const UP=AbsoluteManager.prototype.update;AbsoluteManager.prototype.update=function(dt){const r=UP.call(this,dt);if(this.M._xrest)this.emptyT=0;return r;};
  const CA=AbilityManager.prototype.cancel;AbilityManager.prototype.cancel=function(r,why){if(r&&r.id==='mira_x_restauracao_total'&&r.phase==='preparacao'){this._xrestBall=null;if(!this._xrest)this.o._frozen=false;}return CA.call(this,r,why);};}
 // desenho: esfera crescendo e depois diminuindo, e a onda lenta
@@ -9377,6 +9413,7 @@ Object.assign(ICON_DRAW,{mira_x_restauracao_total:XI((c,s)=>{c.beginPath();c.arc
 Object.assign(SFX,{xRestore:(S,o,t,g)=>{S.tone(o,t,{type:'sine',f0:65,f1:130,dur:2.4,g:0.12*g,a:0.6});for(const[f,d]of[[392,0],[494,0.25],[587,0.5],[784,0.75]])S.tone(o,t+d,{type:'sine',f0:f,f1:f,dur:1.6,g:0.03*g,a:0.2});}});
 // segurança: se a onda sumir por outro motivo (reinício, limpeza do treino), a Mira não fica presa
 {const UP=AbilityManager.prototype.update;AbilityManager.prototype.update=function(dt){const r=UP.call(this,dt);const z=this._xrest;if(z&&!this.g.combat.zones.includes(z)){this._xrest=null;this._xrestBall=null;this.o._frozen=false;}
+  if(this.o._frozen&&!this._xrest&&!(this.dim&&this.dim.possess)&&!this.runs.some(q=>q.id==='mira_x_restauracao_total'))this.o._frozen=false;
   if(this._xrestBall&&!this._xrest&&!this.runs.some(q=>q.id==='mira_x_restauracao_total')){this._xrestBall=null;this.o._frozen=false;}return r;};}
 // pose de concentração (mãos juntas sustentando a esfera) enquanto a onda percorre a cidade
 {const UA=AbilityManager.prototype.upperAnim;AbilityManager.prototype.upperAnim=function(){if(this._xrest)return{name:'charge',u:1};return UA.call(this);};}
@@ -9797,7 +9834,10 @@ class SpaceManager{
   openPassage(a,b,dur,kind){if(this.passages.length>=SPACE_LIM.passages)this.closePassage(this.passages[0]);const P={id:++this.seq,kind,a,b,t:0,dur,cd:new Map(),seed:Math.random()*99};this.passages.push(P);return P;}
   closePassage(P){const i=this.passages.indexOf(P);if(i>=0)this.passages.splice(i,1);spaceFx(this.g,P.a.x,P.a.y,'close');spaceFx(this.g,P.b.x,P.b.y,'close');}
   // ---- passo fixo ----
-  update(dt){const g=this.g,cs=g.combat,o=g.player;
+  // sem dimensão de bolso aberta, nada pode ficar fora da cidade (ex.: objeto desmaterializado lá dentro que voltou depois de ela fechar)
+  sweep(){const g=this.g,W=g.world,o=g.player,E=this.lastEntry||{x:o.x,y:o.y};for(const b of g.physics.bodies)if(!b.carried&&!b._banished&&(b._pocket||b.x>W.width+30)){this.moveTo(b,E.x+(Math.random()-0.5)*60,E.y+(Math.random()-0.5)*40,false);b.vx=b.vy=0;}
+    for(const a of g.combat.allActors())if(!a._rHid&&!a._banished&&(a._pocket||a.x>W.width+30))this.moveTo(a,E.x,E.y,false);}
+  update(dt){const g=this.g,cs=g.combat,o=g.player;if(this.pocket){if(this.pocket.entry)this.lastEntry=this.pocket.entry;}else if((this._sw=(this._sw||0)+dt)>1){this._sw=0;this.sweep();}
     for(const F of this.fields.slice()){F.t+=dt;if(F.t>=F.dur){this.fields.splice(this.fields.indexOf(F),1);continue;}this.distortTick(F,dt);}
     for(const P of this.passages.slice()){P.t+=dt;if(P.t>=P.dur){this.closePassage(P);this.M.note('A fenda dimensional se fechou');continue;}
       for(const[k,v]of P.cd)if(v-dt<=0)P.cd.delete(k);else P.cd.set(k,v-dt);
@@ -10264,6 +10304,8 @@ class RealityManager{
   def(id){return REALITY_DEFS[id]||this.customs.find(d=>d.id===id)||REALITY_DEFS.original;}
   all(){return Object.values(REALITY_DEFS).concat(this.customs);}
   saveCustoms(){try{localStorage.setItem('swp_realities',JSON.stringify(this.customs));const P=Object.assign({},REALITY_DEFS.personalizada);localStorage.setItem('swp_reality_personal',JSON.stringify(P));}catch(e){}}
+  // guarda até 6 realidades criadas: sai a mais antiga que não esteja em uso (nem a recém-criada)
+  trimCustoms(keep){while(this.customs.length>6){const i=this.customs.findIndex(d=>d!==keep&&d.id!==this.cur&&!(this.supreme&&this.supreme.def===d));if(i<0)break;this.states.delete(this.customs[i].id);this.customs.splice(i,1);}}
   get visual(){return this.layers.length>0;}
   // camada que vale num ponto para uma propriedade (a camada da Reescrita Suprema fica por cima da realidade ativa)
   layerAt(x,y,prop){for(let i=this.layers.length-1;i>=0;i--){const L=this.layers[i];if(L.props&&!L.props.has(prop))continue;if(L.region&&Math.hypot(x-L.region.x,(y-L.region.y)/0.6)>L.region.R)continue;const v=L.def[prop];if(v===undefined||v===null)continue;return L;}return null;}
@@ -10308,7 +10350,7 @@ class RealityManager{
     for(const b of g.physics.bodies){if(b.type!=='dynamic'||b.carried||b._pocket||(b.x-p.x)**2+(b.y-p.y)**2>R2)continue;
       const mat=this.val(b.x,b.y,'mat',null);if((b._rMat||null)!==mat&&MT&&budget>0){if(b._rMat&&this.matSnap.has(b)){const x=b.x,y=b.y,z=b.z,a=b.angle;bodyApply(b,this.matSnap.get(b));b.x=x;b.y=y;b.z=z;b.angle=a;this.matSnap.delete(b);b._rMat=null;}
         if(mat&&TRANSMUTE[mat]&&b.material!==mat){this.matSnap.set(b,bodySnap(b));const n0=RL?RL.list.length:0;try{MT.transmute(b,mat);}catch(e){}if(RL&&RL.list.length>n0)RL.list.splice(n0);b._rMat=mat;budget--;}}
-      const gr=this.val(b.x,b.y,'grav',1);if(gr!==1&&b._rGrav!==gr){if(!this.grav.has(b))this.grav.set(b,b.gravMul??1);b.gravMul=gr;b._rGrav=gr;b.sleeping=false;}else if(gr===1&&this.grav.has(b)){b.gravMul=this.grav.get(b);this.grav.delete(b);b._rGrav=null;}}
+      const gr=this.val(b.x,b.y,'grav',1);if(this.ruptures&&this.ruptures.some(q=>q.bodies.has(b)))continue;if(gr!==1&&b._rGrav!==gr){if(!this.grav.has(b))this.grav.set(b,baseGrav(b));b.gravMul=gr;b._rGrav=gr;b.sleeping=false;}else if(gr===1&&this.grav.has(b)){b.gravMul=this.grav.get(b);this.grav.delete(b);b._rGrav=null;}}
     // pessoas: população, roupas, rotinas e velocidade
     for(const n of g.npcs.list){if(n._rExtra)continue;const H=n._rHid,x=H?H.x:n.x,y=H?H.y:n.y;if((x-p.x)**2+(y-p.y)**2>R2*1.4)continue;
       const pop=this.val(x,y,'pop',1),hid=((n.id*2654435761)>>>0)%100/100>=Math.min(1,pop);if(hid&&!H&&n.combat&&n.combat.alive&&!n.seat)this.hide(n);else if(!hid&&H){this.unhide(n);this.hidden.delete(n);}
@@ -10323,8 +10365,9 @@ const realmOf=g=>{if(!g._realm){g._realm=new RealityManager(g);realityGroundFx(g
  const B=Chrono.prototype.busy;Chrono.prototype.busy=function(){if(B.call(this))return true;const RM=this.g._realm;return!!(RM&&RM.layers.some(L=>L.def.time&&L.def.time!==1));};}
 {const ED=Entity.prototype.draw;Entity.prototype.draw=function(c,...a){const g=window.SWP,RM=g&&g._realm;if(!RM||!RM.layers.length||!this.sprite||!this.isStatic)return ED.call(this,c,...a);
   const k=this.kind,prop=k==='building'?'build':(k==='tree'||k==='hedge'||k==='bush'||k==='planter')?'veg':null;if(!prop)return ED.call(this,c,...a);
-  const tint=RM.val(this.x,this.y,prop,null);if(!tint)return ED.call(this,c,...a);c.drawImage(realityTinted(RM,this.sprite,tint),this.sx,this.sy,this.sprite.w,this.sprite.h);};}
-function realityTinted(RM,spr,tint){let M=RM.tint.get(spr.canvas);if(!M){M=new Map();RM.tint.set(spr.canvas,M);}let cv=M.get(tint);if(cv)return cv;
+  const tint=RM.val(this.x,this.y,prop,null);if(!tint)return ED.call(this,c,...a);const cv=realityTinted(RM,this.sprite,tint,g.renderer);if(!cv)return ED.call(this,c,...a);if(g.renderer._world===c&&g.renderer.blit(this,cv))return;c.drawImage(cv,this.sx,this.sy,this.sprite.w,this.sprite.h);};}
+// no máximo 8 imagens tingidas novas por quadro: a cidade muda em alguns quadros, sem engasgo
+function realityTinted(RM,spr,tint,R){let M=RM.tint.get(spr.canvas);if(!M){M=new Map();RM.tint.set(spr.canvas,M);}let cv=M.get(tint);if(cv)return cv;const Z=R&&R._sc;if(Z){if(Z.tf!==Z.frame){Z.tf=Z.frame;Z.tn=0;}if(++Z.tn>8)return null;}
   if(RM.tintN>260){RM.tint.clear();RM.tintN=0;M=new Map();RM.tint.set(spr.canvas,M);}const src=spr.canvas;cv=makeCanvas(src.width,src.height);const c=cv.getContext('2d');c.drawImage(src,0,0);
   if(tint==='gray'){c.globalCompositeOperation='saturation';c.fillStyle='#808080';c.fillRect(0,0,cv.width,cv.height);c.globalCompositeOperation='destination-in';c.drawImage(src,0,0);}
   else{c.globalCompositeOperation='source-atop';c.fillStyle=tint;c.fillRect(0,0,cv.width,cv.height);}M.set(tint,cv);RM.tintN++;return cv;}
@@ -10396,18 +10439,18 @@ function creationWizard(m,D,target){const g=m.g,RM=realmOf(g),N=target||{id:'cus
   const steps=[['build','Construções'],['mat','Materiais dos objetos'],['veg','Vegetação'],['light','Iluminação'],['pop','População'],['clothes','Roupas das pessoas'],['routine','Rotinas'],['fisica','Regras físicas'],['time','Regras temporais'],['atmos','Atmosfera']];
   const step=i=>{if(i>=steps.length){finish();return;}const[k,label]=steps[i];CtxMenu.open(g,`Criação de Realidade · ${i+1}/${steps.length}: ${label}`,[N.nome],R_CHOICES[k].map(([n,v])=>({label:n,fn:()=>{if(k==='fisica'){N.grav=v.grav;N.speed=v.speed;}else N[k]=v;N.desc=(N.desc||'');step(i+1);}})).concat([{label:'↷ Pular este passo',fn:()=>step(i+1)}]),{x:m.o.x,y:m.o.y});};
   const finish=()=>{const summ=`${N.build?'construções':'—'} · ${N.mat||'materiais originais'} · luz ${N.light||'normal'} · população ×${N.pop} · tempo ×${N.time} · ${N.atmos||'sem atmosfera'}`;N.desc=`Criada pela Mira: ${summ}.`;
-    if(!target){RM.customs.push(N);if(RM.customs.length>6)RM.customs.shift();}RM.saveCustoms();if(RM.cur===N.id)RM.switchTo(N.id,{force:true});
+    if(!target){RM.customs.push(N);RM.trimCustoms(N);}RM.saveCustoms();if(RM.cur===N.id)RM.switchTo(N.id,{force:true});
     CtxMenu.open(g,`${N.nome} pronta`,[summ],[{label:'Entrar nela agora',fn:()=>{if(rPay(m,ABILITY_DEFS.mira_r_travessia,15))RM.switchTo(N.id);}},{label:'Guardar para depois',fn:()=>m.note(`${N.nome} guardada (Travessia de Realidades, Fenda ou Dreamwalking)`)}],{x:m.o.x,y:m.o.y});m.gainXp(D.id,4);};
   step(0);}
 function rupture(m,p,R,dur){const g=m.g,RM=realmOf(g),cs=g.combat,abs=rAbs(m);const Z={x:p.x,y:p.y,R,t:0,dur,abs,seed:Math.random()*99,bodies:new Map(),acc:0};RM.ruptures=(RM.ruptures||[]);RM.ruptures.push(Z);
-  for(const b of g.physics.bodies)if(b.type==='dynamic'&&!b.carried&&Math.hypot(b.x-p.x,b.y-p.y)<=R){Z.bodies.set(b,{g0:b.gravMul??1,m0:b.mass});b.gravMul=-0.12;bodyMass(b,b.mass*0.3);b.sleeping=false;b.vz+=60;b.av+=(Math.random()-0.5)*4;}
+  for(const b of g.physics.bodies)if(b.type==='dynamic'&&!b.carried&&Math.hypot(b.x-p.x,b.y-p.y)<=R){const P=RM.ruptures.find(q=>q!==Z&&q.bodies.has(b)),S=P?P.bodies.get(b):{g0:baseGrav(b),m0:b.mass};Z.bodies.set(b,S);b.gravMul=-0.12;if(!P)bodyMass(b,b.mass*0.3); /* rupturas sobrepostas guardam sempre os valores originais */b.sleeping=false;b.vz+=60;b.av+=(Math.random()-0.5)*4;}
   for(const q of cs.projectiles.list)if(!q.dead&&Math.hypot(q.x-p.x,q.y-p.y)<=R){const a=Math.random()*TAU;q.dx=Math.cos(a);q.dy=Math.sin(a);}
   cs.sfx.play('rCrack',p,1);g.camera.addTrauma(abs?0.4:0.2);return Z;}
 function ruptureUpdate(g,dt){const RM=g._realm;if(!RM||!RM.ruptures||!RM.ruptures.length)return;const cs=g.combat,o=g.player;
-  for(const Z of RM.ruptures.slice()){Z.t+=dt;if(Z.t>=Z.dur){for(const[b,S]of Z.bodies){b.gravMul=S.g0;if(g.physics.bodies.includes(b))bodyMass(b,S.m0);b.sleeping=false;}for(const e of cs.enemies)if(e._rRup===Z){e._rRup=null;e.combat.attrs.removeMod('ruptura');}RM.ruptures.splice(RM.ruptures.indexOf(Z),1);continue;}
+  for(const Z of RM.ruptures.slice()){Z.t+=dt;if(Z.t>=Z.dur){for(const[b,S]of Z.bodies){if(RM.ruptures.some(q=>q!==Z&&q.bodies.has(b)))continue;b.gravMul=S.g0;b._rGrav=null;RM.grav.delete(b);if(g.physics.bodies.includes(b))bodyMass(b,S.m0);b.sleeping=false;}for(const e of cs.enemies)if(e._rRup===Z){e._rRup=null;e.combat.attrs.removeMod('ruptura');}RM.ruptures.splice(RM.ruptures.indexOf(Z),1);continue;}
     Z.acc+=dt;if(Z.acc<0.5)continue;Z.acc=0;const inn=a=>Math.hypot(a.x-Z.x,a.y-Z.y)<=Z.R;
     for(const e of cs.enemies){if(!e.combat.alive||e._banished)continue;if(inn(e)){e.combat.status.add('rupturaR',{dur:0.8,source:o});if(e._rRup!==Z){e._rRup=Z;e.combat.attrs.addMod({id:'ruptura',key:'velocidade',mul:0.5});}
-        if(Math.random()<0.35){const f=g.world.findFree(e.x+(Math.random()-0.5)*24,e.y+(Math.random()-0.5)*16,e.radius||6);e.x=e.px=f.x;e.y=e.py=f.y;VFX.timed(cs.fx,'sshard',{x:e.x,y:e.y,z:16,to:{x:f.x,y:f.y},dur:0.25,seed:e.id});}
+        if(Math.random()<0.35){const f=g.world.findFree(e.x+(Math.random()-0.5)*24,e.y+(Math.random()-0.5)*16,e.radius||6),x0=e.x,y0=e.y;e.x=e.px=f.x;e.y=e.py=f.y;VFX.timed(cs.fx,'sshard',{x:x0,y:y0,z:16,to:{x:f.x,y:f.y},dur:0.25,seed:e.id});}
         if(Z.abs)Mech.damage(g,o,e,{type:'energetico',amount:4,label:'Ruptura da Realidade',stagger:0.05});}else if(e._rRup===Z){e._rRup=null;e.combat.attrs.removeMod('ruptura');}}
     for(const q of cs.projectiles.list)if(!q.dead&&!q._rRup&&inn(q)){q._rRup=1;const a=Math.random()*TAU;q.dx=Math.cos(a);q.dy=Math.sin(a);}}}
 function collapseMenu(m){const g=m.g,o=m.o,d=m.dim,S=g._space,RM=realmOf(g),items=[];const safe=(n,what)=>{m.note(`Colapso Dimensional: ${what}${n?` — ${n} entidade(s) de volta em segurança`:''}`);VFX.timed(g.combat.fx,'rwave',{x:o.x,y:o.y,z:0,r:260,dur:0.8,seed:9,rev:1});g.combat.sfx.play('rCollapse',o,1);};
@@ -10476,7 +10519,7 @@ Object.assign(ABILITY_BEHAVIORS,{
       {label:'Criar uma realidade nova (passo a passo)',fn:()=>creationWizard(m,D,null)},
       {label:'Editar a Realidade personalizada',fn:()=>creationWizard(m,D,REALITY_DEFS.personalizada)},
       {label:'Criar uma realidade aleatória',fn:()=>{const N={id:'custom_'+Date.now().toString(36),nome:`Realidade criada ${RM.customs.length+1}`,custom:true};for(const k of['build','mat','veg','light','pop','clothes','routine','time','atmos']){const L=R_CHOICES[k];N[k]=L[(Math.random()*L.length)|0][1];}
-        const f=R_CHOICES.fisica[(Math.random()*3)|0][1];N.grav=f.grav;N.speed=f.speed;N.desc='Criada ao acaso pela Mira.';RM.customs.push(N);if(RM.customs.length>6)RM.customs.shift();RM.saveCustoms();m.note(`${N.nome} criada ao acaso — use a Travessia para entrar`);m.gainXp(D.id,3);}},
+        const f=R_CHOICES.fisica[(Math.random()*3)|0][1];N.grav=f.grav;N.speed=f.speed;N.desc='Criada ao acaso pela Mira.';RM.customs.push(N);RM.trimCustoms(N);RM.saveCustoms();m.note(`${N.nome} criada ao acaso — use a Travessia para entrar`);m.gainXp(D.id,3);}},
       ...(RM.customs.length?[{label:'Apagar a realidade criada mais antiga',fn:()=>{const d=RM.customs[0];if(RM.cur===d.id){m.fail(D,'saia dela antes');return;}RM.customs.shift();RM.states.delete(d.id);RM.saveCustoms();m.note(`${d.nome} apagada`);}}]:[])],{x:m.o.x,y:m.o.y});}},
   mira_r_ruptura:{execute(m,r){const p=r.target,abs=rAbs(m),R=m.areaOf(r.def)*m.power()*(abs?1.6:1),dur=abs?12:r.def.duracao;rupture(m,p,R,dur);m.note(`Ruptura da Realidade por ${dur} s${abs?' (Caos Absoluto: fere os inimigos dentro)':''}`);m.gainXp(r.def.id,3);}},
   mira_r_colapso:{execute(m,r){rRefund(m,r.def);const g=m.g;const D=r.def;const ok=collapseMenu(m);if(ok){const O=CtxMenu.opts;if(O)for(const it of O){const f=it.fn;it.fn=()=>{if(!rPay(m,D))return;f();m.gainXp(D.id,3);};}}}},
@@ -11344,6 +11387,21 @@ class Renderer{
   buildAmbient(w,h){const W=320,H=Math.max(1,Math.round(320*h/w)),cv=makeCanvas(W,H),c=cv.getContext('2d');
     let g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,'rgba(255,200,130,.10)');g.addColorStop(0.5,'rgba(255,220,180,0)');g.addColorStop(1,'rgba(40,60,110,.10)');c.fillStyle=g;c.fillRect(0,0,W,H);
     g=c.createRadialGradient(W/2,H/2,Math.min(W,H)*0.35,W/2,H/2,Math.hypot(W,H)*0.6);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(10,6,18,.38)');c.fillStyle=g;c.fillRect(0,0,W,H);this.ambient=cv;}
+  // a mesma luz já no tamanho da tela: copiar 1:1 custa bem menos do que ampliar a cada quadro
+  ambientFull(){const W=this.cv.width,H=this.cv.height;let a=this._amb;if(!a||a.src!==this.ambient||a.width!==W||a.height!==H){a=this._amb=makeCanvas(W,H);a.src=this.ambient;a.getContext('2d').drawImage(this.ambient,0,0,W,H);}return a;}
+  // Imagens já na escala da tela (ScaleCache): com o zoom parado, chão e construções são copiados 1:1 em vez de redimensionados a
+  // cada quadro. No máximo 2 imagens novas por quadro (sem engasgos) e um limite de memória; com o zoom em movimento, desenha direto.
+  scaleBegin(s){const Z=this._sc||(this._sc={s:0,still:0,px:0,frame:0,map:new Map()});Z.frame++;Z.budget=2;
+    if(Math.abs(s-Z.s)>s*1.5e-4){Z.s=s;Z.still=0;for(const K of Z.map.values())K.old=true;}else Z.still++;Z.on=Z.still>8&&Math.abs(s-CONFIG.render.groundScale)>0;return Z;}
+  scaled(src,w,h,opaque){const Z=this._sc;if(!Z.on)return null;let K=Z.map.get(src);if(K&&!K.old){K.f=Z.frame;return K.cv;}if(Z.budget<=0)return null;
+    const W=Math.max(1,Math.round(w*Z.s)),H=Math.max(1,Math.round(h*Z.s));if(W*H<900||W*H>4e6)return null;Z.budget--;
+    if(K){Z.px-=K.cv.width*K.cv.height;Z.map.delete(src);}
+    const lim=Math.max(1.6e7,this.cv.width*this.cv.height*4);if(Z.px+W*H>lim)for(const[k,q]of Z.map)if(q.f<Z.frame-60||q.old){Z.px-=q.cv.width*q.cv.height;q.cv.width=q.cv.height=0;Z.map.delete(k);if(Z.px+W*H<=lim*0.8)break;}
+    if(Z.px+W*H>lim)return null;
+    const cv=makeCanvas(W,H),c=cv.getContext('2d',{alpha:!opaque});c.imageSmoothingEnabled=true;c.drawImage(src,0,0,W,H);Z.map.set(src,{cv,f:Z.frame,old:false});Z.px+=W*H;return cv;}
+  // imagem de um elemento fixo do cenário, 1:1; false = quem chamou desenha do jeito normal (zoom mudando, sem espaço ou contexto transformado)
+  blit(e,img){const c=this.c,T=this._T,K=this.scaled(img||e.sprite.canvas,e.sprite.w,e.sprite.h);if(!K)return false;const m=c.getTransform();if(m.a!==T.s||m.b||m.e!==T.tx||m.f!==T.ty)return false;
+    c.setTransform(1,0,0,1,0,0);c.drawImage(K,Math.round(e.sx*T.s+T.tx),Math.round(e.sy*T.s+T.ty));c.setTransform(T.s,0,0,T.s,T.tx,T.ty);return true;}
   // Atmosfera das ruínas: névoa em movimento, tonalidade própria e partículas suspensas
   drawAtmos(c,a,t){
     if(!a.fog){const fw=Math.ceil(a.w/2),fh=Math.ceil(a.h/2);a.fog=makeCanvas(fw,fh);a.mask=makeCanvas(fw,fh);const m=a.mask.getContext('2d');
@@ -11366,7 +11424,7 @@ class Renderer{
     const casters=W.entities.filter(e=>e.castShadow!==Entity.prototype.castShadow&&e.shadowType!=='none');
     const aoCasters=W.entities.filter(e=>e.fp&&['building','container','ruinWall','kiosk','busStop','planter','booth'].includes(e.kind));
     for(let y0=0;y0<W.height;y0+=C)for(let x0=0;x0<W.width;x0+=C){
-      const cv=makeCanvas(SZ*S,SZ*S),c=cv.getContext('2d'),clip={x:x0-1,y:y0-1,w:SZ,h:SZ};
+      const cv=makeCanvas(SZ*S,SZ*S),c=cv.getContext('2d',{alpha:false}),clip={x:x0-1,y:y0-1,w:SZ,h:SZ};
       c.setTransform(S,0,0,S,-(x0-1)*S,-(y0-1)*S);
       c.fillStyle=PAL.terrain;c.fillRect(clip.x,clip.y,SZ,SZ);
       for(const op of ops)if(overlap(op.b,clip))op.fn(c,clip);
@@ -11384,10 +11442,10 @@ class Renderer{
   render(g,alpha,t){
     const c=this.c,cam=g.camera,W=this.world,d=this.dpr,T=cam._t,v=cam.view();
     c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.filter='none';c.shadowBlur=0;c.setLineDash([]); // estado limpo a cada quadro (14.1C: evita tela lavada e rastros se algum efeito vazar)
-    c.fillStyle='#14121a';c.fillRect(0,0,this.cv.width,this.cv.height);
+    c.fillStyle='#14121a';if(v.x<0||v.y<0||v.x+v.w>W.width||v.y+v.h>W.height||!this.chunks.length)c.fillRect(0,0,this.cv.width,this.cv.height); // dentro da cidade o chão cobre a tela inteira
     c.setTransform(T.s,0,0,T.s,T.tx,T.ty);
     c.imageSmoothingEnabled=true;
-    let nch=0;for(const ch of this.chunks)if(ch.x<v.x+v.w&&ch.x+ch.size>v.x&&ch.y<v.y+v.h&&ch.y+ch.size>v.y){c.drawImage(ch.canvas,ch.x,ch.y,ch.size,ch.size);nch++;}
+    this._T=T;this.scaleBegin(T.s);let nch=0;for(const ch of this.chunks)if(ch.x<v.x+v.w&&ch.x+ch.size>v.x&&ch.y<v.y+v.h&&ch.y+ch.size>v.y){const K=this.scaled(ch.canvas,ch.size,ch.size,true);if(K){c.setTransform(1,0,0,1,0,0);c.drawImage(K,Math.round(ch.x*T.s+T.tx),Math.round(ch.y*T.s+T.ty));c.setTransform(T.s,0,0,T.s,T.tx,T.ty);}else c.drawImage(ch.canvas,ch.x,ch.y,ch.size,ch.size);nch++;}
     for(const fx of W.groundFx)if(overlap(fx.b,v))fx.draw(c,t);
     g.objects.drawGround(c,v);
     for(const a of W.dynamic)if(a===g.player||overlap(a.bounds,v))a.drawShadow(c,alpha);
@@ -11395,12 +11453,14 @@ class Renderer{
     for(const a of W.dynamic)if(a===g.player||overlap(a.bounds,v))vis.push(a);
     vis.sort((a,b)=>a.sortY-b.sortY);
     const pl=g.player,pb=pl.boundsAt(alpha),pp=pl.pos(alpha),dt=g.frameDt;
+    this._world=c;
     for(const e of vis){
       if(e.isStatic){
         if(e.occludes){const tgt=(pp.y<e.sortY&&overlap(pb,e.bounds))?0.4:1;e.fade=damp(e.fade,tgt,10,dt);}
         if(e.fade<0.99){c.globalAlpha=e.fade;e.draw(c,t);c.globalAlpha=1;}else e.draw(c,t);
       } else e.draw(c,t,alpha);
     }
+    this._world=null;
     // destaque do objeto inspecionável
     const tg=g.inspectTarget;
     if(tg&&g.state==='playing'){const k=0.55+0.35*Math.sin(t*5);c.strokeStyle=`rgba(255,214,122,${k})`;c.lineWidth=1.4/cam.zoom*1.4;c.setLineDash([4,3]);
@@ -11411,7 +11471,7 @@ class Renderer{
     const hv=g.selection.hover;if(hv&&hv!==tg){const r=g.selection.pickRect(hv);c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=1/cam.zoom;c.setLineDash([3/cam.zoom,3/cam.zoom]);c.strokeRect(r.x-1.5,r.y-1.5,r.w+3,r.h+3);c.setLineDash([]);}
     for(const a of W.atmos)if(overlap(a,v))this.drawAtmos(c,a,t);
     this.stats.entities=vis.length;this.stats.chunks=nch;
-    c.setTransform(1,0,0,1,0,0);if(this.ambient)c.drawImage(this.ambient,0,0,this.cv.width,this.cv.height);
+    c.setTransform(1,0,0,1,0,0);if(this.ambient)c.drawImage(this.ambientFull(),0,0);
     // rótulo de inspeção em espaço de tela
     if(g.prompt&&g.state==='playing'&&!g.hud.inspectOpen){const sp=cam.toScreen(pp.x,pp.y-46);c.setTransform(d,0,0,d,0,0);
       const txt=`F  ${g.prompt}`;c.font='600 12px "Segoe UI",system-ui,sans-serif';const w=c.measureText(txt).width+18;
@@ -11494,7 +11554,7 @@ class HUD{
     const reg=g.region?g.region.name:'Limite da cidade';
     if(reg!==this.lastRegion){el.region.textContent=reg;el.region.classList.remove('flash');void el.region.offsetWidth;el.region.classList.add('flash');this.lastRegion=reg;}
     const co=`X ${Math.round(p.x)} · Y ${Math.round(p.y)}`;if(co!==this.lastCoords){el.coords.textContent=co;this.lastCoords=co;}
-    this.drawMinimap();
+    if((this._mmT=(this._mmT||0)+dt)>=0.033){this._mmT=0;this.drawMinimap();}
     this.acc+=dt;if(this.acc<CONFIG.hud.refresh)return;this.acc=0;
     el.zoom.textContent=`Zoom ${g.camera.userZoom.toFixed(2)}×`;
     const pf=g.perf;if(this.showFps)el.fps.textContent=`${pf.fps.toFixed(0)} FPS`;
@@ -11522,7 +11582,7 @@ class Game{
     this.state='start';this.ready=false;this.acc=0;this.t=0;this.frameDt=0;this.mouseWorld={x:0,y:0};this.inspectTarget=null;this.nearbyCount=0;this.region=null;
     addEventListener('resize',()=>this.onResize());
     this.bindMenu(); // o mundo só é criado depois da escolha da personagem (Game.loadJobs, seção 8V)
-    this.last=performance.now();requestAnimationFrame(t=>this.frame(t));
+    this.last=performance.now();requestAnimationFrame(t=>this.loop(t));
   }
   registerSystem(s){this.systems.push(s);}
   onResize(){const{w,h}=this.renderer.resize();this.camera.dpr=this.renderer.dpr;this.camera.resize(w,h);}
@@ -11638,13 +11698,32 @@ class Game{
     this.prompt=act?act.label:'';this.promptHint=tg&&!this.player.carrying&&act&&!act.label.startsWith('Inspecionar')?'segure F para inspecionar':'';
     if(this.fPress){if(this.input.isDown('inspect')){this.fPress.t+=dt;if(this.fPress.t>=0.35&&!this.fPress.done){this.fPress.done=true;const e=this.player.carrying||tg;if(e)this.toggleInspect(e);}}
       else{if(!this.fPress.done&&act){act.run();this.player.interactT=0.45;}this.fPress=null;}}}
-  fixedUpdate(dt){for(const a of this.world.dynamic)a.update(dt,this.world);this.physics.step(dt,[this.player].concat(this.npcs.list));this.objects.update(dt);this.npcs.crowd();for(const s of this.systems)s.update&&s.update(dt,this);}
+  fixedUpdate(dt){for(const a of this.world.dynamic.slice())try{a.update(dt,this.world);}catch(e){this.fault(e,'ator',a);}
+    try{this.physics.step(dt,[this.player].concat(this.npcs.list));}catch(e){this.fault(e,'física');}
+    try{this.objects.update(dt);}catch(e){this.fault(e,'objetos');}
+    this.npcs.crowd();for(const s of this.systems)try{s.update&&s.update(dt,this);}catch(e){this.fault(e,'sistema');}}
+  // Um erro isolado não pode parar o jogo: fica registrado (console e this.faults), a habilidade que falhou é encerrada e o resto continua
+  fault(e,where,a){const L=this.faults||(this.faults=[]),k=String(e&&e.message);let F=L.find(q=>q.k===k&&q.where===where);if(!F){F={k,where,n:0,stack:String(e&&e.stack).slice(0,900)};L.push(F);if(L.length>30)L.shift();console.error('Erro contornado ('+where+'):',e);}F.n++;
+    try{const M=this.abilities;if(/AbilityManager|Mech|execute|sustain|Manager/.test(F.stack)&&M&&M.runs)for(const r of M.runs.slice()){try{M.cancel(r,'erro interno');}catch(q){const i=M.runs.indexOf(r);if(i>=0)M.runs.splice(i,1);}}
+      if((where==='sistema'||where==='desenho')&&F.n%12===0){const C=this.combat;C.zones.length=0;C.projectiles.list.length=0;if(C.fx.vt)C.fx.vt.length=0;} // erro que se repete: solta efeitos presos
+      if(a&&a!==this.player&&(a._faults=(a._faults||0)+1)>5){a._faults=0;if(a.enemy)this.combat.removeEnemy(a);else if(a.npc&&a.brain){a.ai.path=null;a.brain.set('idle',{dur:2});}}}catch(q){}}
+  // Ritmo da simulação: 120 passos por segundo em computadores que dão conta; 60 quando os quadros atrasam. Sem isso, um quadro
+  // lento pedia mais passos, que deixavam o quadro seguinte ainda mais lento (o jogo caía para 5–10 FPS e não saía de lá).
+  // Se nem assim couber no orçamento, o jogo corre um pouco mais devagar (nunca abaixo de metade da velocidade) em vez de travar.
+  tunePace(dt,simMs,over){const P=this.pace||(this.pace={slow:0,ok:0,wait:12,k:0,n:0});if(dt<=0||dt>=0.25)return;P.k+=(simMs/(dt*1000)-P.k)*Math.min(1,dt*2); // fração do tempo gasta na simulação
+    const eco=CONFIG.sim.step===CONFIG.sim.eco;
+    if(!eco){P.slow=dt>1/46||over?P.slow+dt*(over?2:1):Math.max(0,P.slow-dt*0.7);if(P.slow>0.8){CONFIG.sim.step=CONFIG.sim.eco;P.slow=P.ok=0;P.n++;}}
+    else{P.ok=dt<1/54&&P.k<0.16?P.ok+dt:Math.max(0,P.ok-dt*2);if(P.ok>P.wait){CONFIG.sim.step=CONFIG.sim.fine;P.ok=0;P.wait=Math.min(180,P.wait*2.5);}}}
+  // o próximo quadro é sempre agendado, mesmo que este falhe
+  loop(now){requestAnimationFrame(t=>this.loop(t));try{this.frame(now);}catch(e){this.fault(e,'quadro');this.acc=0;}}
   frame(now){
     const f0=performance.now(),dt=clamp((now-this.last)/1000,0,0.25);this.last=now;this.frameDt=dt;this.t+=dt;
     this.handleActions();
     const wheel=this.input.takeWheel();if(this.state==='playing'){const T=this.abilities&&this.abilities.tk;if(!(wheel&&T&&T.wheel(wheel,this.input.wheelMod)))this.camera.addZoom(wheel);}
     this.world.stats.collisionChecks=0;let steps=0;
-    if(this.state==='playing'){const S=CONFIG.sim.step;this.acc+=dt;while(this.acc>=S&&steps<CONFIG.sim.maxSteps){this.fixedUpdate(S);this.acc-=S;steps++;}if(steps>=CONFIG.sim.maxSteps)this.acc=0;}
+    if(this.state==='playing'){const S=CONFIG.sim.step;this.acc+=dt;const max=Math.round(CONFIG.sim.maxSteps*CONFIG.sim.fine/S),s0=performance.now(),half=this.acc*0.5;let over=false;
+      while(this.acc>=S&&steps<max&&!over){this.fixedUpdate(S);this.acc-=S;steps++;over=steps*S>=half&&performance.now()-s0>CONFIG.sim.budget;}
+      if(steps>=max||over&&this.acc>=S)this.acc=0;this.tunePace(dt,performance.now()-s0,over);}
     const alpha=this.state==='playing'?this.acc/CONFIG.sim.step:1,CT=(this.abilities&&this.abilities.dim&&this.abilities.dim.camTarget())||this.player,pp=CT.pos(alpha);
     this.camera.update(dt,{x:pp.x,y:pp.y-16,vx:CT.vx||0,vy:CT.vy||0,facing:CT.facing||0},this.world);
     this.mouseWorld=this.camera.toWorld(this.input.mouse.x,this.input.mouse.y);
@@ -11656,10 +11735,9 @@ class Game{
     this.abilityHud.update(dt,this.t);if(this.state==='select'&&this.previews)for(const pv of this.previews)pv.frame(Math.min(dt,0.05));
     const dead=!this.player.combat.alive,dv=document.getElementById('defeat');
     if(dead&&!this.defeatShown&&this.t>=this.defeatT){this.defeatShown=true;dv.classList.remove('hidden');document.getElementById('btnRespawn').focus();}else if(!dead&&this.defeatShown){this.defeatShown=false;dv.classList.add('hidden');}
-    this.renderer.render(this,alpha,this.state==='circle'&&this.catRing?this.catRing.t0:this.t);
+    try{this.renderer.render(this,alpha,this.state==='circle'&&this.catRing?this.catRing.t0:this.t);}catch(e){this.fault(e,'desenho');this.onResize();/* limpa recortes e estados que ficaram abertos no contexto */}
     this.hud.update(dt);
     this.perf.steps=steps;this.perf.col=this.world.stats.collisionChecks;this.perf.frame(performance.now()-f0,dt);
-    requestAnimationFrame(t=>this.frame(t));
   }
 }
 
@@ -11772,7 +11850,7 @@ Renderer.prototype.bakeGroundJobs=function(){const W=this.world,C=CONFIG.render.
   const prep=()=>{if(P)return P;const ops=W.groundOps.slice().sort((a,b)=>a.layer-b.layer||a.i-b.i),shCv=makeCanvas(SZ*S,SZ*S);
     P={ops,shCv,sc:shCv.getContext('2d'),casters:W.entities.filter(e=>e.castShadow!==Entity.prototype.castShadow&&e.shadowType!=='none'),aoCasters:W.entities.filter(e=>e.fp&&['building','container','ruinWall','kiosk','busStop','planter','booth'].includes(e.kind))};return P;};
   const jobs=[];for(let y0=0;y0<W.height;y0+=C)for(let x0=0;x0<W.width;x0+=C)jobs.push(()=>{const{ops,shCv,sc,casters,aoCasters}=prep();
-    const cv=makeCanvas(SZ*S,SZ*S),c=cv.getContext('2d'),clip={x:x0-1,y:y0-1,w:SZ,h:SZ};c.setTransform(S,0,0,S,-(x0-1)*S,-(y0-1)*S);
+    const cv=makeCanvas(SZ*S,SZ*S),c=cv.getContext('2d',{alpha:false}),clip={x:x0-1,y:y0-1,w:SZ,h:SZ};c.setTransform(S,0,0,S,-(x0-1)*S,-(y0-1)*S);
     c.fillStyle=PAL.terrain;c.fillRect(clip.x,clip.y,SZ,SZ);for(const op of ops)if(overlap(op.b,clip))op.fn(c,clip);
     c.strokeStyle='rgba(0,0,0,.16)';c.lineWidth=5;for(const e of aoCasters)if(overlap(expand(e.fp,6),clip))c.strokeRect(e.fp.x-1.5,e.fp.y-1.5,e.fp.w+3,e.fp.h+3);
     const g=new RNG(x0*7+y0*13+1);c.fillStyle='rgba(0,0,0,.07)';for(let i=0;i<2200;i++)c.fillRect(clip.x+g.next()*SZ,clip.y+g.next()*SZ,1,1);
@@ -11798,8 +11876,7 @@ Game.prototype.bindMenu=function(){const $=id=>document.getElementById(id);MenuF
 {const C=Game.prototype.chooseChar;Game.prototype.chooseChar=function(id){if(!this.ready)return this.beginLoad(id,()=>C.call(this,id));return C.call(this,id);};}
 {const F=Game.prototype.frame;Game.prototype.frame=function(now){if(this.ready)return F.call(this,now);
   const dt=clamp((now-this.last)/1000,0,0.25);this.last=now;this.t+=dt;this.handleActions();if(this.state==='select'&&this.previews)for(const pv of this.previews)pv.frame(Math.min(dt,0.05));
-  if(!this._blank){const c=this.canvas.getContext('2d');c.setTransform(1,0,0,1,0,0);c.fillStyle='#07050b';c.fillRect(0,0,this.canvas.width,this.canvas.height);this._blank=true;}
-  requestAnimationFrame(t=>this.frame(t));};}
+  if(!this._blank){const c=this.canvas.getContext('2d');c.setTransform(1,0,0,1,0,0);c.fillStyle='#07050b';c.fillRect(0,0,this.canvas.width,this.canvas.height);this._blank=true;}};}
 // Menu principal a partir da pausa: salva e recarrega a página, encerrando mundo, sistemas, eventos e laços da sessão anterior
 Game.prototype.toMainMenu=function(){try{this.save();}catch(e){}this.state='loading';document.body.style.transition='opacity .35s';document.body.style.opacity='0';setTimeout(()=>location.reload(),380);};
 

@@ -6,6 +6,21 @@ class Renderer{
   buildAmbient(w,h){const W=320,H=Math.max(1,Math.round(320*h/w)),cv=makeCanvas(W,H),c=cv.getContext('2d');
     let g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,'rgba(255,200,130,.10)');g.addColorStop(0.5,'rgba(255,220,180,0)');g.addColorStop(1,'rgba(40,60,110,.10)');c.fillStyle=g;c.fillRect(0,0,W,H);
     g=c.createRadialGradient(W/2,H/2,Math.min(W,H)*0.35,W/2,H/2,Math.hypot(W,H)*0.6);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(10,6,18,.38)');c.fillStyle=g;c.fillRect(0,0,W,H);this.ambient=cv;}
+  // a mesma luz já no tamanho da tela: copiar 1:1 custa bem menos do que ampliar a cada quadro
+  ambientFull(){const W=this.cv.width,H=this.cv.height;let a=this._amb;if(!a||a.src!==this.ambient||a.width!==W||a.height!==H){a=this._amb=makeCanvas(W,H);a.src=this.ambient;a.getContext('2d').drawImage(this.ambient,0,0,W,H);}return a;}
+  // Imagens já na escala da tela (ScaleCache): com o zoom parado, chão e construções são copiados 1:1 em vez de redimensionados a
+  // cada quadro. No máximo 2 imagens novas por quadro (sem engasgos) e um limite de memória; com o zoom em movimento, desenha direto.
+  scaleBegin(s){const Z=this._sc||(this._sc={s:0,still:0,px:0,frame:0,map:new Map()});Z.frame++;Z.budget=2;
+    if(Math.abs(s-Z.s)>s*1.5e-4){Z.s=s;Z.still=0;for(const K of Z.map.values())K.old=true;}else Z.still++;Z.on=Z.still>8&&Math.abs(s-CONFIG.render.groundScale)>0;return Z;}
+  scaled(src,w,h,opaque){const Z=this._sc;if(!Z.on)return null;let K=Z.map.get(src);if(K&&!K.old){K.f=Z.frame;return K.cv;}if(Z.budget<=0)return null;
+    const W=Math.max(1,Math.round(w*Z.s)),H=Math.max(1,Math.round(h*Z.s));if(W*H<900||W*H>4e6)return null;Z.budget--;
+    if(K){Z.px-=K.cv.width*K.cv.height;Z.map.delete(src);}
+    const lim=Math.max(1.6e7,this.cv.width*this.cv.height*4);if(Z.px+W*H>lim)for(const[k,q]of Z.map)if(q.f<Z.frame-60||q.old){Z.px-=q.cv.width*q.cv.height;q.cv.width=q.cv.height=0;Z.map.delete(k);if(Z.px+W*H<=lim*0.8)break;}
+    if(Z.px+W*H>lim)return null;
+    const cv=makeCanvas(W,H),c=cv.getContext('2d',{alpha:!opaque});c.imageSmoothingEnabled=true;c.drawImage(src,0,0,W,H);Z.map.set(src,{cv,f:Z.frame,old:false});Z.px+=W*H;return cv;}
+  // imagem de um elemento fixo do cenário, 1:1; false = quem chamou desenha do jeito normal (zoom mudando, sem espaço ou contexto transformado)
+  blit(e,img){const c=this.c,T=this._T,K=this.scaled(img||e.sprite.canvas,e.sprite.w,e.sprite.h);if(!K)return false;const m=c.getTransform();if(m.a!==T.s||m.b||m.e!==T.tx||m.f!==T.ty)return false;
+    c.setTransform(1,0,0,1,0,0);c.drawImage(K,Math.round(e.sx*T.s+T.tx),Math.round(e.sy*T.s+T.ty));c.setTransform(T.s,0,0,T.s,T.tx,T.ty);return true;}
   // Atmosfera das ruínas: névoa em movimento, tonalidade própria e partículas suspensas
   drawAtmos(c,a,t){
     if(!a.fog){const fw=Math.ceil(a.w/2),fh=Math.ceil(a.h/2);a.fog=makeCanvas(fw,fh);a.mask=makeCanvas(fw,fh);const m=a.mask.getContext('2d');
@@ -28,7 +43,7 @@ class Renderer{
     const casters=W.entities.filter(e=>e.castShadow!==Entity.prototype.castShadow&&e.shadowType!=='none');
     const aoCasters=W.entities.filter(e=>e.fp&&['building','container','ruinWall','kiosk','busStop','planter','booth'].includes(e.kind));
     for(let y0=0;y0<W.height;y0+=C)for(let x0=0;x0<W.width;x0+=C){
-      const cv=makeCanvas(SZ*S,SZ*S),c=cv.getContext('2d'),clip={x:x0-1,y:y0-1,w:SZ,h:SZ};
+      const cv=makeCanvas(SZ*S,SZ*S),c=cv.getContext('2d',{alpha:false}),clip={x:x0-1,y:y0-1,w:SZ,h:SZ};
       c.setTransform(S,0,0,S,-(x0-1)*S,-(y0-1)*S);
       c.fillStyle=PAL.terrain;c.fillRect(clip.x,clip.y,SZ,SZ);
       for(const op of ops)if(overlap(op.b,clip))op.fn(c,clip);
@@ -46,10 +61,10 @@ class Renderer{
   render(g,alpha,t){
     const c=this.c,cam=g.camera,W=this.world,d=this.dpr,T=cam._t,v=cam.view();
     c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.filter='none';c.shadowBlur=0;c.setLineDash([]); // estado limpo a cada quadro (14.1C: evita tela lavada e rastros se algum efeito vazar)
-    c.fillStyle='#14121a';c.fillRect(0,0,this.cv.width,this.cv.height);
+    c.fillStyle='#14121a';if(v.x<0||v.y<0||v.x+v.w>W.width||v.y+v.h>W.height||!this.chunks.length)c.fillRect(0,0,this.cv.width,this.cv.height); // dentro da cidade o chão cobre a tela inteira
     c.setTransform(T.s,0,0,T.s,T.tx,T.ty);
     c.imageSmoothingEnabled=true;
-    let nch=0;for(const ch of this.chunks)if(ch.x<v.x+v.w&&ch.x+ch.size>v.x&&ch.y<v.y+v.h&&ch.y+ch.size>v.y){c.drawImage(ch.canvas,ch.x,ch.y,ch.size,ch.size);nch++;}
+    this._T=T;this.scaleBegin(T.s);let nch=0;for(const ch of this.chunks)if(ch.x<v.x+v.w&&ch.x+ch.size>v.x&&ch.y<v.y+v.h&&ch.y+ch.size>v.y){const K=this.scaled(ch.canvas,ch.size,ch.size,true);if(K){c.setTransform(1,0,0,1,0,0);c.drawImage(K,Math.round(ch.x*T.s+T.tx),Math.round(ch.y*T.s+T.ty));c.setTransform(T.s,0,0,T.s,T.tx,T.ty);}else c.drawImage(ch.canvas,ch.x,ch.y,ch.size,ch.size);nch++;}
     for(const fx of W.groundFx)if(overlap(fx.b,v))fx.draw(c,t);
     g.objects.drawGround(c,v);
     for(const a of W.dynamic)if(a===g.player||overlap(a.bounds,v))a.drawShadow(c,alpha);
@@ -57,12 +72,14 @@ class Renderer{
     for(const a of W.dynamic)if(a===g.player||overlap(a.bounds,v))vis.push(a);
     vis.sort((a,b)=>a.sortY-b.sortY);
     const pl=g.player,pb=pl.boundsAt(alpha),pp=pl.pos(alpha),dt=g.frameDt;
+    this._world=c;
     for(const e of vis){
       if(e.isStatic){
         if(e.occludes){const tgt=(pp.y<e.sortY&&overlap(pb,e.bounds))?0.4:1;e.fade=damp(e.fade,tgt,10,dt);}
         if(e.fade<0.99){c.globalAlpha=e.fade;e.draw(c,t);c.globalAlpha=1;}else e.draw(c,t);
       } else e.draw(c,t,alpha);
     }
+    this._world=null;
     // destaque do objeto inspecionável
     const tg=g.inspectTarget;
     if(tg&&g.state==='playing'){const k=0.55+0.35*Math.sin(t*5);c.strokeStyle=`rgba(255,214,122,${k})`;c.lineWidth=1.4/cam.zoom*1.4;c.setLineDash([4,3]);
@@ -73,7 +90,7 @@ class Renderer{
     const hv=g.selection.hover;if(hv&&hv!==tg){const r=g.selection.pickRect(hv);c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=1/cam.zoom;c.setLineDash([3/cam.zoom,3/cam.zoom]);c.strokeRect(r.x-1.5,r.y-1.5,r.w+3,r.h+3);c.setLineDash([]);}
     for(const a of W.atmos)if(overlap(a,v))this.drawAtmos(c,a,t);
     this.stats.entities=vis.length;this.stats.chunks=nch;
-    c.setTransform(1,0,0,1,0,0);if(this.ambient)c.drawImage(this.ambient,0,0,this.cv.width,this.cv.height);
+    c.setTransform(1,0,0,1,0,0);if(this.ambient)c.drawImage(this.ambientFull(),0,0);
     // rótulo de inspeção em espaço de tela
     if(g.prompt&&g.state==='playing'&&!g.hud.inspectOpen){const sp=cam.toScreen(pp.x,pp.y-46);c.setTransform(d,0,0,d,0,0);
       const txt=`F  ${g.prompt}`;c.font='600 12px "Segoe UI",system-ui,sans-serif';const w=c.measureText(txt).width+18;

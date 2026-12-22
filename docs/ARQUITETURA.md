@@ -1,6 +1,6 @@
 # Arquitetura — Scarlet Witch & Phoenix
 
-Versão: **V0.16 | Beyond Reality** (arquitetura modular desde a V0.14.2; a 15.5A foi feita antes da 15A). Fonte oficial: `src/`. Versão jogável: `dist/Scarlet_Phoenix.html` (gerada; não editar).
+Versão: **V0.16.1 | Beyond Reality** (arquitetura modular desde a V0.14.2; a 15.5A foi feita antes da 15A). Fonte oficial: `src/`. Versão jogável: `dist/Scarlet_Phoenix.html` (gerada; não editar).
 
 ## Como o jogo é montado
 
@@ -66,9 +66,9 @@ falhas, exemplos, combinações, {r: requisitos, t: alvos do treino})`); o resta
 | ui | 08zb-tempo-jogo | Etapa 16: integra o `Chrono` ao passo fixo (`Game.fixedUpdate`: atualização escalada por ator, atores parados presos no lugar) , atualiza o `SpaceManager`, suspende pessoas levadas à dimensão de bolso, libera a câmera lá dentro , atualiza o `ProbManager` e o `RealityManager` (rupturas, reconstruções, supressões), suspende NPCs escondidos pela realidade e cria as categorias `tempo`, `espaco`, `prob`, `realidades` e `supremaR` no círculo |
 | ui | 08u-circulo-categorias | CATEGORY_DEFS, círculo de categorias (H), barra da categoria, nome em destaque |
 | core | 09-camera | Câmera |
-| core | 10-renderizacao | Renderer (chão em blocos, ordenação, desenho do mundo) |
+| core | 10-renderizacao | Renderer (chão em blocos, ordenação, desenho do mundo; `scaled`/`blit`: imagens guardadas na escala da tela — quem repintar um `sprite.canvas` já exibido precisa criar outro canvas) |
 | ui | 11-hud | HUD, minimapa, inspeção, CONTROLS |
-| core | 12-jogo | Classe Game: laço, estados, ações, pausa, seleção, salvamento |
+| core | 12-jogo | Classe Game: laço (`loop`, protegido por `fault`), ritmo da simulação (`tunePace`: 120 ou 60 passos por segundo; use sempre `dt`, nunca um valor fixo por passo), estados, ações, pausa, seleção, salvamento |
 | tutorials | 08w-tutoriais-dados | Textos dos tutoriais (TUTORIAL_TEXT, TUTORIAL_GERAL), copiados para `ABILITY_DEFS[id].tutorial` |
 | ui | 08v-menu-carregamento | Menu inicial, LoadScreen, Game.loadJobs (carregamento real em etapas), voltar ao menu |
 | ui | 08x-tutoriais-tela | Tela de tutoriais, ficha montada do cadastro (`tutorialOf`) e treinamento prático (`Training14`) |
