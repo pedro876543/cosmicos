@@ -38,6 +38,8 @@ class RealityManager{
   def(id){return REALITY_DEFS[id]||this.customs.find(d=>d.id===id)||REALITY_DEFS.original;}
   all(){return Object.values(REALITY_DEFS).concat(this.customs);}
   saveCustoms(){try{localStorage.setItem('swp_realities',JSON.stringify(this.customs));const P=Object.assign({},REALITY_DEFS.personalizada);localStorage.setItem('swp_reality_personal',JSON.stringify(P));}catch(e){}}
+  // guarda até 6 realidades criadas: sai a mais antiga que não esteja em uso (nem a recém-criada)
+  trimCustoms(keep){while(this.customs.length>6){const i=this.customs.findIndex(d=>d!==keep&&d.id!==this.cur&&!(this.supreme&&this.supreme.def===d));if(i<0)break;this.states.delete(this.customs[i].id);this.customs.splice(i,1);}}
   get visual(){return this.layers.length>0;}
   // camada que vale num ponto para uma propriedade (a camada da Reescrita Suprema fica por cima da realidade ativa)
   layerAt(x,y,prop){for(let i=this.layers.length-1;i>=0;i--){const L=this.layers[i];if(L.props&&!L.props.has(prop))continue;if(L.region&&Math.hypot(x-L.region.x,(y-L.region.y)/0.6)>L.region.R)continue;const v=L.def[prop];if(v===undefined||v===null)continue;return L;}return null;}
@@ -82,7 +84,7 @@ class RealityManager{
     for(const b of g.physics.bodies){if(b.type!=='dynamic'||b.carried||b._pocket||(b.x-p.x)**2+(b.y-p.y)**2>R2)continue;
       const mat=this.val(b.x,b.y,'mat',null);if((b._rMat||null)!==mat&&MT&&budget>0){if(b._rMat&&this.matSnap.has(b)){const x=b.x,y=b.y,z=b.z,a=b.angle;bodyApply(b,this.matSnap.get(b));b.x=x;b.y=y;b.z=z;b.angle=a;this.matSnap.delete(b);b._rMat=null;}
         if(mat&&TRANSMUTE[mat]&&b.material!==mat){this.matSnap.set(b,bodySnap(b));const n0=RL?RL.list.length:0;try{MT.transmute(b,mat);}catch(e){}if(RL&&RL.list.length>n0)RL.list.splice(n0);b._rMat=mat;budget--;}}
-      const gr=this.val(b.x,b.y,'grav',1);if(gr!==1&&b._rGrav!==gr){if(!this.grav.has(b))this.grav.set(b,b.gravMul??1);b.gravMul=gr;b._rGrav=gr;b.sleeping=false;}else if(gr===1&&this.grav.has(b)){b.gravMul=this.grav.get(b);this.grav.delete(b);b._rGrav=null;}}
+      const gr=this.val(b.x,b.y,'grav',1);if(this.ruptures&&this.ruptures.some(q=>q.bodies.has(b)))continue;if(gr!==1&&b._rGrav!==gr){if(!this.grav.has(b))this.grav.set(b,baseGrav(b));b.gravMul=gr;b._rGrav=gr;b.sleeping=false;}else if(gr===1&&this.grav.has(b)){b.gravMul=this.grav.get(b);this.grav.delete(b);b._rGrav=null;}}
     // pessoas: população, roupas, rotinas e velocidade
     for(const n of g.npcs.list){if(n._rExtra)continue;const H=n._rHid,x=H?H.x:n.x,y=H?H.y:n.y;if((x-p.x)**2+(y-p.y)**2>R2*1.4)continue;
       const pop=this.val(x,y,'pop',1),hid=((n.id*2654435761)>>>0)%100/100>=Math.min(1,pop);if(hid&&!H&&n.combat&&n.combat.alive&&!n.seat)this.hide(n);else if(!hid&&H){this.unhide(n);this.hidden.delete(n);}
@@ -97,8 +99,9 @@ const realmOf=g=>{if(!g._realm){g._realm=new RealityManager(g);realityGroundFx(g
  const B=Chrono.prototype.busy;Chrono.prototype.busy=function(){if(B.call(this))return true;const RM=this.g._realm;return!!(RM&&RM.layers.some(L=>L.def.time&&L.def.time!==1));};}
 {const ED=Entity.prototype.draw;Entity.prototype.draw=function(c,...a){const g=window.SWP,RM=g&&g._realm;if(!RM||!RM.layers.length||!this.sprite||!this.isStatic)return ED.call(this,c,...a);
   const k=this.kind,prop=k==='building'?'build':(k==='tree'||k==='hedge'||k==='bush'||k==='planter')?'veg':null;if(!prop)return ED.call(this,c,...a);
-  const tint=RM.val(this.x,this.y,prop,null);if(!tint)return ED.call(this,c,...a);c.drawImage(realityTinted(RM,this.sprite,tint),this.sx,this.sy,this.sprite.w,this.sprite.h);};}
-function realityTinted(RM,spr,tint){let M=RM.tint.get(spr.canvas);if(!M){M=new Map();RM.tint.set(spr.canvas,M);}let cv=M.get(tint);if(cv)return cv;
+  const tint=RM.val(this.x,this.y,prop,null);if(!tint)return ED.call(this,c,...a);const cv=realityTinted(RM,this.sprite,tint,g.renderer);if(!cv)return ED.call(this,c,...a);if(g.renderer._world===c&&g.renderer.blit(this,cv))return;c.drawImage(cv,this.sx,this.sy,this.sprite.w,this.sprite.h);};}
+// no máximo 8 imagens tingidas novas por quadro: a cidade muda em alguns quadros, sem engasgo
+function realityTinted(RM,spr,tint,R){let M=RM.tint.get(spr.canvas);if(!M){M=new Map();RM.tint.set(spr.canvas,M);}let cv=M.get(tint);if(cv)return cv;const Z=R&&R._sc;if(Z){if(Z.tf!==Z.frame){Z.tf=Z.frame;Z.tn=0;}if(++Z.tn>8)return null;}
   if(RM.tintN>260){RM.tint.clear();RM.tintN=0;M=new Map();RM.tint.set(spr.canvas,M);}const src=spr.canvas;cv=makeCanvas(src.width,src.height);const c=cv.getContext('2d');c.drawImage(src,0,0);
   if(tint==='gray'){c.globalCompositeOperation='saturation';c.fillStyle='#808080';c.fillRect(0,0,cv.width,cv.height);c.globalCompositeOperation='destination-in';c.drawImage(src,0,0);}
   else{c.globalCompositeOperation='source-atop';c.fillStyle=tint;c.fillRect(0,0,cv.width,cv.height);}M.set(tint,cv);RM.tintN++;return cv;}
@@ -170,18 +173,18 @@ function creationWizard(m,D,target){const g=m.g,RM=realmOf(g),N=target||{id:'cus
   const steps=[['build','Construções'],['mat','Materiais dos objetos'],['veg','Vegetação'],['light','Iluminação'],['pop','População'],['clothes','Roupas das pessoas'],['routine','Rotinas'],['fisica','Regras físicas'],['time','Regras temporais'],['atmos','Atmosfera']];
   const step=i=>{if(i>=steps.length){finish();return;}const[k,label]=steps[i];CtxMenu.open(g,`Criação de Realidade · ${i+1}/${steps.length}: ${label}`,[N.nome],R_CHOICES[k].map(([n,v])=>({label:n,fn:()=>{if(k==='fisica'){N.grav=v.grav;N.speed=v.speed;}else N[k]=v;N.desc=(N.desc||'');step(i+1);}})).concat([{label:'↷ Pular este passo',fn:()=>step(i+1)}]),{x:m.o.x,y:m.o.y});};
   const finish=()=>{const summ=`${N.build?'construções':'—'} · ${N.mat||'materiais originais'} · luz ${N.light||'normal'} · população ×${N.pop} · tempo ×${N.time} · ${N.atmos||'sem atmosfera'}`;N.desc=`Criada pela Mira: ${summ}.`;
-    if(!target){RM.customs.push(N);if(RM.customs.length>6)RM.customs.shift();}RM.saveCustoms();if(RM.cur===N.id)RM.switchTo(N.id,{force:true});
+    if(!target){RM.customs.push(N);RM.trimCustoms(N);}RM.saveCustoms();if(RM.cur===N.id)RM.switchTo(N.id,{force:true});
     CtxMenu.open(g,`${N.nome} pronta`,[summ],[{label:'Entrar nela agora',fn:()=>{if(rPay(m,ABILITY_DEFS.mira_r_travessia,15))RM.switchTo(N.id);}},{label:'Guardar para depois',fn:()=>m.note(`${N.nome} guardada (Travessia de Realidades, Fenda ou Dreamwalking)`)}],{x:m.o.x,y:m.o.y});m.gainXp(D.id,4);};
   step(0);}
 function rupture(m,p,R,dur){const g=m.g,RM=realmOf(g),cs=g.combat,abs=rAbs(m);const Z={x:p.x,y:p.y,R,t:0,dur,abs,seed:Math.random()*99,bodies:new Map(),acc:0};RM.ruptures=(RM.ruptures||[]);RM.ruptures.push(Z);
-  for(const b of g.physics.bodies)if(b.type==='dynamic'&&!b.carried&&Math.hypot(b.x-p.x,b.y-p.y)<=R){Z.bodies.set(b,{g0:b.gravMul??1,m0:b.mass});b.gravMul=-0.12;bodyMass(b,b.mass*0.3);b.sleeping=false;b.vz+=60;b.av+=(Math.random()-0.5)*4;}
+  for(const b of g.physics.bodies)if(b.type==='dynamic'&&!b.carried&&Math.hypot(b.x-p.x,b.y-p.y)<=R){const P=RM.ruptures.find(q=>q!==Z&&q.bodies.has(b)),S=P?P.bodies.get(b):{g0:baseGrav(b),m0:b.mass};Z.bodies.set(b,S);b.gravMul=-0.12;if(!P)bodyMass(b,b.mass*0.3); /* rupturas sobrepostas guardam sempre os valores originais */b.sleeping=false;b.vz+=60;b.av+=(Math.random()-0.5)*4;}
   for(const q of cs.projectiles.list)if(!q.dead&&Math.hypot(q.x-p.x,q.y-p.y)<=R){const a=Math.random()*TAU;q.dx=Math.cos(a);q.dy=Math.sin(a);}
   cs.sfx.play('rCrack',p,1);g.camera.addTrauma(abs?0.4:0.2);return Z;}
 function ruptureUpdate(g,dt){const RM=g._realm;if(!RM||!RM.ruptures||!RM.ruptures.length)return;const cs=g.combat,o=g.player;
-  for(const Z of RM.ruptures.slice()){Z.t+=dt;if(Z.t>=Z.dur){for(const[b,S]of Z.bodies){b.gravMul=S.g0;if(g.physics.bodies.includes(b))bodyMass(b,S.m0);b.sleeping=false;}for(const e of cs.enemies)if(e._rRup===Z){e._rRup=null;e.combat.attrs.removeMod('ruptura');}RM.ruptures.splice(RM.ruptures.indexOf(Z),1);continue;}
+  for(const Z of RM.ruptures.slice()){Z.t+=dt;if(Z.t>=Z.dur){for(const[b,S]of Z.bodies){if(RM.ruptures.some(q=>q!==Z&&q.bodies.has(b)))continue;b.gravMul=S.g0;b._rGrav=null;RM.grav.delete(b);if(g.physics.bodies.includes(b))bodyMass(b,S.m0);b.sleeping=false;}for(const e of cs.enemies)if(e._rRup===Z){e._rRup=null;e.combat.attrs.removeMod('ruptura');}RM.ruptures.splice(RM.ruptures.indexOf(Z),1);continue;}
     Z.acc+=dt;if(Z.acc<0.5)continue;Z.acc=0;const inn=a=>Math.hypot(a.x-Z.x,a.y-Z.y)<=Z.R;
     for(const e of cs.enemies){if(!e.combat.alive||e._banished)continue;if(inn(e)){e.combat.status.add('rupturaR',{dur:0.8,source:o});if(e._rRup!==Z){e._rRup=Z;e.combat.attrs.addMod({id:'ruptura',key:'velocidade',mul:0.5});}
-        if(Math.random()<0.35){const f=g.world.findFree(e.x+(Math.random()-0.5)*24,e.y+(Math.random()-0.5)*16,e.radius||6);e.x=e.px=f.x;e.y=e.py=f.y;VFX.timed(cs.fx,'sshard',{x:e.x,y:e.y,z:16,to:{x:f.x,y:f.y},dur:0.25,seed:e.id});}
+        if(Math.random()<0.35){const f=g.world.findFree(e.x+(Math.random()-0.5)*24,e.y+(Math.random()-0.5)*16,e.radius||6),x0=e.x,y0=e.y;e.x=e.px=f.x;e.y=e.py=f.y;VFX.timed(cs.fx,'sshard',{x:x0,y:y0,z:16,to:{x:f.x,y:f.y},dur:0.25,seed:e.id});}
         if(Z.abs)Mech.damage(g,o,e,{type:'energetico',amount:4,label:'Ruptura da Realidade',stagger:0.05});}else if(e._rRup===Z){e._rRup=null;e.combat.attrs.removeMod('ruptura');}}
     for(const q of cs.projectiles.list)if(!q.dead&&!q._rRup&&inn(q)){q._rRup=1;const a=Math.random()*TAU;q.dx=Math.cos(a);q.dy=Math.sin(a);}}}
 function collapseMenu(m){const g=m.g,o=m.o,d=m.dim,S=g._space,RM=realmOf(g),items=[];const safe=(n,what)=>{m.note(`Colapso Dimensional: ${what}${n?` — ${n} entidade(s) de volta em segurança`:''}`);VFX.timed(g.combat.fx,'rwave',{x:o.x,y:o.y,z:0,r:260,dur:0.8,seed:9,rev:1});g.combat.sfx.play('rCollapse',o,1);};
@@ -250,7 +253,7 @@ Object.assign(ABILITY_BEHAVIORS,{
       {label:'Criar uma realidade nova (passo a passo)',fn:()=>creationWizard(m,D,null)},
       {label:'Editar a Realidade personalizada',fn:()=>creationWizard(m,D,REALITY_DEFS.personalizada)},
       {label:'Criar uma realidade aleatória',fn:()=>{const N={id:'custom_'+Date.now().toString(36),nome:`Realidade criada ${RM.customs.length+1}`,custom:true};for(const k of['build','mat','veg','light','pop','clothes','routine','time','atmos']){const L=R_CHOICES[k];N[k]=L[(Math.random()*L.length)|0][1];}
-        const f=R_CHOICES.fisica[(Math.random()*3)|0][1];N.grav=f.grav;N.speed=f.speed;N.desc='Criada ao acaso pela Mira.';RM.customs.push(N);if(RM.customs.length>6)RM.customs.shift();RM.saveCustoms();m.note(`${N.nome} criada ao acaso — use a Travessia para entrar`);m.gainXp(D.id,3);}},
+        const f=R_CHOICES.fisica[(Math.random()*3)|0][1];N.grav=f.grav;N.speed=f.speed;N.desc='Criada ao acaso pela Mira.';RM.customs.push(N);RM.trimCustoms(N);RM.saveCustoms();m.note(`${N.nome} criada ao acaso — use a Travessia para entrar`);m.gainXp(D.id,3);}},
       ...(RM.customs.length?[{label:'Apagar a realidade criada mais antiga',fn:()=>{const d=RM.customs[0];if(RM.cur===d.id){m.fail(D,'saia dela antes');return;}RM.customs.shift();RM.states.delete(d.id);RM.saveCustoms();m.note(`${d.nome} apagada`);}}]:[])],{x:m.o.x,y:m.o.y});}},
   mira_r_ruptura:{execute(m,r){const p=r.target,abs=rAbs(m),R=m.areaOf(r.def)*m.power()*(abs?1.6:1),dur=abs?12:r.def.duracao;rupture(m,p,R,dur);m.note(`Ruptura da Realidade por ${dur} s${abs?' (Caos Absoluto: fere os inimigos dentro)':''}`);m.gainXp(r.def.id,3);}},
   mira_r_colapso:{execute(m,r){rRefund(m,r.def);const g=m.g;const D=r.def;const ok=collapseMenu(m);if(ok){const O=CtxMenu.opts;if(O)for(const it of O){const f=it.fn;it.fn=()=>{if(!rPay(m,D))return;f();m.gainXp(D.id,3);};}}}},

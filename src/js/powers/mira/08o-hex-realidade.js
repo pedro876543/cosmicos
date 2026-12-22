@@ -55,10 +55,10 @@ class HexManager{
   log(o,H){const E=this.R.add(o);if(H){H.entries.push(E);E.hex=true;}return E;}
   // entrada e saída: transforma quem entra; ao sair desfaz (ou mantém, se persistente)
   enter(e){const H=this.hex,R=H.rules,S={};H.inside.set(e,S);this.ripple(e);
-    if(e instanceof PhysicsBody){S.g0=e.gravMul??1;S.m0=e.mass;S.i0=e.integrityMax;if(R.massMul!==1)bodyMass(e,e.mass*R.massMul);if(R.resMul!==1){e.integrityMax=Math.round(e.integrityMax*R.resMul);e.integrity=Math.min(e.integrity*R.resMul,e.integrityMax);}return;}
+    if(e instanceof PhysicsBody){S.g0=baseGrav(e);S.m0=e.mass;S.i0=e.integrityMax;if(R.massMul!==1)bodyMass(e,e.mass*R.massMul);if(R.resMul!==1){e.integrityMax=Math.round(e.integrityMax*R.resMul);e.integrity=Math.min(e.integrity*R.resMul,e.integrityMax);}return;}
     if(!e.combat||e===this.o)return;this.applyChar(e,S);}
   exit(e,force){const H=this.hex,S=H&&H.inside.get(e);if(!S)return;H.inside.delete(e);if(!force)this.ripple(e);const keep=H.rules.persist&&!force;
-    if(e instanceof PhysicsBody){e.gravMul=S.g0;if(!e._gone){if(S.m0&&!keep)bodyMass(e,S.m0);if(S.i0&&!keep){e.integrityMax=S.i0;e.integrity=Math.min(e.integrity,S.i0);}}return;}
+    if(e instanceof PhysicsBody){e.gravMul=S.g0;e._rGrav=null;/* a realidade ativa, se houver, reaplica a dela */if(!e._gone){if(S.m0&&!keep)bodyMass(e,S.m0);if(S.i0&&!keep){e.integrityMax=S.i0;e.integrity=Math.min(e.integrity,S.i0);}}return;}
     if(!e.combat)return;for(const k of['hexRotina','hexFlutua'])e.combat.status.remove(k);e.combat.attrs.removeMod('hexvel');e.combat.attrs.removeMod('hextime');
     if(!keep){if(S.bio&&e._bioOrig){e.def=e._bioOrig.def;e._bioOrig=null;}if(S.name0){e.name=S.name0;}if(S.mem&&e.memory)e.memory=e.memory.filter(m=>m!==S.mem);}}
   applyChar(e,S){const R=this.hex.rules,th=R.theme&&THEMES[R.theme];
@@ -254,7 +254,7 @@ Object.assign(ABILITY_BEHAVIORS,{
       {label:'Alterar propriedades físicas (gravidade baixa)',fn:go('física alterada',null,()=>{HM.zones.push({kind:'gravidade',x:p.x,y:p.y,R,t:0,dur:30});setTimeoutFree(HM,p,R,30);})},
       {label:'Nova configuração ambiental',fn:go('nova configuração',null,()=>HM.applyTheme('escarlate',reg,null,90))},
       {label:'Modificar comportamentos (calma geral)',fn:go('calma geral',a=>{if(a.combat&&a!==m.o&&!a._summoned){const s=a.combat.status.add('em_calma',{dur:25,source:m.o});if(s)s.power=6;if(a.enemy&&a.target===m.o){a.target=null;a.brain.set('c_patrulha');}}})}],p);}},
-  mira_suprema_foco:{prepTick(m,r){const o=m.o;if(!(m.fly&&m.fly.active))o.vz=clamp((18-(o.z||0))*4,-60,60)+PHYS.gravity*(1/120);m.g.camera.addTrauma(0.004);const p=r.target;if(Math.random()<0.7)fxConverge(m.g.combat.fx,o.x,o.y,(o.z||0)+14,60,2,['255,60,90','255,210,220'],{dur:0.5,dz:10});},
+  mira_suprema_foco:{prepTick(m,r){const o=m.o;if(!(m.fly&&m.fly.active))o.vz=clamp((18-(o.z||0))*4,-60,60)+PHYS.gravity*CONFIG.sim.step;m.g.camera.addTrauma(0.004);const p=r.target;if(Math.random()<0.7)fxConverge(m.g.combat.fx,o.x,o.y,(o.z||0)+14,60,2,['255,60,90','255,210,220'],{dur:0.5,dz:10});},
     execute(m,r){const W=r.wave,p=r.target,HM=hexOf(m);if(!W)return;m.g.camera.addTrauma(0.45);m.g.combat.sfx.play('slam',p,1.2);HM.waves.push({x:p.x,y:p.y,R:p.R,t:0,dur:1.6,col:'255,40,80',done:new Set(),apply:W.apply,end:W.end,big:true});m.note(`Reescrita da Realidade: ${W.label}`);m.gainXp('mira_suprema',8);}},
 });
 function reMat(m,reg,k){const E=[];let n=0;for(const b of m.g.physics.bodies.slice())if(reg.inside(b.x,b.y)&&b.type==='dynamic'&&n<14){m.matter.transmute(b,k);E.push(m.g.reality.list[m.g.reality.list.length-1]);n++;}m.note(`Reescrita ambiental: ${n} objeto(s) em ${TRANSMUTE[k].nome}`);return{end:()=>{for(const e of E)m.g.reality.revert(e);}};}

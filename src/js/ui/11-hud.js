@@ -65,7 +65,7 @@ class HUD{
     const reg=g.region?g.region.name:'Limite da cidade';
     if(reg!==this.lastRegion){el.region.textContent=reg;el.region.classList.remove('flash');void el.region.offsetWidth;el.region.classList.add('flash');this.lastRegion=reg;}
     const co=`X ${Math.round(p.x)} · Y ${Math.round(p.y)}`;if(co!==this.lastCoords){el.coords.textContent=co;this.lastCoords=co;}
-    this.drawMinimap();
+    if((this._mmT=(this._mmT||0)+dt)>=0.033){this._mmT=0;this.drawMinimap();}
     this.acc+=dt;if(this.acc<CONFIG.hud.refresh)return;this.acc=0;
     el.zoom.textContent=`Zoom ${g.camera.userZoom.toFixed(2)}×`;
     const pf=g.perf;if(this.showFps)el.fps.textContent=`${pf.fps.toFixed(0)} FPS`;

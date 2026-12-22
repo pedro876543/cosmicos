@@ -7,7 +7,7 @@ class Entity{
     this.inspect=null; this.occludes=false; this.fade=1; this.isStatic=true; this.tags=new Set();
   }
   setSprite(spr,sx,sy){this.sprite=spr;this.sx=sx;this.sy=sy;this.bounds={x:sx,y:sy,w:spr.w,h:spr.h};}
-  draw(c){if(this.sprite)c.drawImage(this.sprite.canvas,this.sx,this.sy,this.sprite.w,this.sprite.h);}
+  draw(c){if(!this.sprite)return;const R=window.SWP&&window.SWP.renderer;if(R&&R._world===c&&R.blit(this))return;c.drawImage(this.sprite.canvas,this.sx,this.sy,this.sprite.w,this.sprite.h);}
   castShadow(c){}
   update(dt,world){}
 }

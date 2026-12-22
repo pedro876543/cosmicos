@@ -1,5 +1,29 @@
 # Changelog
 
+## V0.16.1 · Beyond Reality — revisão geral: FPS, travamentos e correções (22/12/2026)
+Nenhum poder, controle ou visual novo.
+- **FPS (simulação).** Em computadores mais lentos, cada quadro atrasado pedia mais passos de simulação (até 12), que
+  atrasavam o quadro seguinte: o jogo caía para 5–10 FPS e não saía de lá. Agora `Game.tunePace` passa de 120 para 60
+  passos por segundo quando os quadros atrasam (e volta quando há folga); há um limite de tempo de simulação por quadro.
+  Os corpos físicos continuam integrados a 1/120.
+- **FPS (custo de cada passo).** Grade física incremental (`gridPut`/`gridDrop`), vizinhança pela grade em
+  `resolveActor` e no desvio dos NPCs (`nearList`), consultas espaciais sem objetos temporários (`queryXY`), aparência e
+  movimento sem cópias, NPCs fora da tela a 40 Hz.
+- **FPS (desenho).** `Renderer.scaled`/`blit`: chão, construções e árvores ficam guardados já na escala da tela e são
+  copiados 1:1; objetos em repouso (`PhysicsBody.drawCached`) idem; luz ambiente pré-ampliada; minimapa a 30 Hz.
+- **Congelamento definitivo.** Um erro em qualquer poder, inimigo ou efeito impedia o agendamento do próximo quadro e o
+  jogo parava para sempre. O próximo quadro agora é sempre agendado (`Game.loop`) e o erro é isolado (`Game.fault`,
+  registrado em `SWP.faults` e no console).
+- **Restauração Total:** sair do Caos Absoluto durante a onda deixava a Mira parada para sempre.
+- **Ruptura da Realidade:** duas rupturas sobrepostas deixavam objetos leves e flutuando para sempre.
+- **Gravidade e massa dos objetos:** Hex, realidades, rupturas, transmutação e reversão temporal registram sempre os
+  valores próprios do objeto (`baseGrav`, `baseMass`), não os temporários.
+- **Dimensão de bolso:** objetos que voltavam a existir depois de ela fechar ficavam fora do mapa; agora retornam.
+- **Onda de Aniquilação:** era barrada por carros baixos; agora os danifica e passa, como um disparo comum.
+- **Criação de Realidade:** ao passar de 6, a realidade em uso podia ser apagada; agora sai a mais antiga fora de uso.
+- **Troca de realidade:** construções e árvores são tingidas aos poucos (8 imagens por quadro), sem engasgo.
+- `tests/estresse_poderes.py`: usa poderes ao acaso com relógio simulado e confere se o mundo volta ao normal.
+
 ## V0.16 · Beyond Reality — etapa 16D, realidades alternativas e reescrita suprema; Etapa 16 concluída (21/12/2026)
 - `powers/mira/08rm-realidades-alternativas.js`: `RealityManager` (`realmOf(g)` → `g._realm`).
   - As realidades são versões modificáveis da mesma cidade: uma camada de construções, materiais, vegetação, luz,

@@ -6,10 +6,10 @@
    ===================================================================== */
 
 /* ---------- 0. VERSÃO E CONFIGURAÇÃO ---------- */
-const VERSION = { id:'0.16', label:'V0.16', stage:'Beyond Reality' };
+const VERSION = { id:'0.16.1', label:'V0.16.1', stage:'Beyond Reality' };
 const CONFIG = {
   world:  { width:2400, height:2200, seed:1306, edge:8 },
-  sim:    { step:1/120, maxSteps:12 },
+  sim:    { step:1/120, maxSteps:12, fine:1/120, eco:1/60, budget:14 }, // step muda entre fine e eco (Game.tunePace); budget: ms de simulação por quadro
   player: { radius:7, walkSpeed:120, runSpeed:215, accel:11, decel:14, turn:18 },
   camera: { follow:7, zoom:1.6, zoomMin:0.75, zoomMax:2.6, zoomRate:0.0016, zoomSmooth:12 },
   render: { chunk:512, groundScale:1.5, spriteScale:2, maxDpr:2, cell:128 },

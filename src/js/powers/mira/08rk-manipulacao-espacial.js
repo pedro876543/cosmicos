@@ -52,7 +52,10 @@ class SpaceManager{
   openPassage(a,b,dur,kind){if(this.passages.length>=SPACE_LIM.passages)this.closePassage(this.passages[0]);const P={id:++this.seq,kind,a,b,t:0,dur,cd:new Map(),seed:Math.random()*99};this.passages.push(P);return P;}
   closePassage(P){const i=this.passages.indexOf(P);if(i>=0)this.passages.splice(i,1);spaceFx(this.g,P.a.x,P.a.y,'close');spaceFx(this.g,P.b.x,P.b.y,'close');}
   // ---- passo fixo ----
-  update(dt){const g=this.g,cs=g.combat,o=g.player;
+  // sem dimensão de bolso aberta, nada pode ficar fora da cidade (ex.: objeto desmaterializado lá dentro que voltou depois de ela fechar)
+  sweep(){const g=this.g,W=g.world,o=g.player,E=this.lastEntry||{x:o.x,y:o.y};for(const b of g.physics.bodies)if(!b.carried&&!b._banished&&(b._pocket||b.x>W.width+30)){this.moveTo(b,E.x+(Math.random()-0.5)*60,E.y+(Math.random()-0.5)*40,false);b.vx=b.vy=0;}
+    for(const a of g.combat.allActors())if(!a._rHid&&!a._banished&&(a._pocket||a.x>W.width+30))this.moveTo(a,E.x,E.y,false);}
+  update(dt){const g=this.g,cs=g.combat,o=g.player;if(this.pocket){if(this.pocket.entry)this.lastEntry=this.pocket.entry;}else if((this._sw=(this._sw||0)+dt)>1){this._sw=0;this.sweep();}
     for(const F of this.fields.slice()){F.t+=dt;if(F.t>=F.dur){this.fields.splice(this.fields.indexOf(F),1);continue;}this.distortTick(F,dt);}
     for(const P of this.passages.slice()){P.t+=dt;if(P.t>=P.dur){this.closePassage(P);this.M.note('A fenda dimensional se fechou');continue;}
       for(const[k,v]of P.cd)if(v-dt<=0)P.cd.delete(k);else P.cd.set(k,v-dt);

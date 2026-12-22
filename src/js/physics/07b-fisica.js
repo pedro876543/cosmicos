@@ -61,11 +61,22 @@ class PhysicsBody extends Entity{
     c.fillStyle=`rgba(0,0,0,${0.3*k})`;
     if(this.shapeType==='circle'){ell(c,p.x+ox,p.y+oy,this.r*(0.9+0.1*k),this.r*0.75*(0.9+0.1*k));c.fill();}
     else{const cs=obbCorners({x:p.x+ox,y:p.y+oy,hw:this.hw,hd:this.hd,angle:p.angle});c.beginPath();cs.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.closePath();c.fill();}}
-  draw(c,t,alpha){const p=this.ipos(alpha);(BodyPainters[this.paint]||BodyPainters.crate).call(BodyPainters,c,this,p,t);if(this.state!=='intacto')BodyPainters.cracks(c,this,p);}
+  draw(c,t,alpha){if(this.sleeping&&!this.carried&&BODY_CACHEABLE.has(this.paint)&&this.drawCached(c))return;this.paintAt(c,this.ipos(alpha),t);}
+  paintAt(c,p,t){(BodyPainters[this.paint]||BodyPainters.crate).call(BodyPainters,c,this,p,t);if(this.state!=='intacto')BodyPainters.cracks(c,this,p);}
+  // Objeto parado: desenhado uma vez em uma imagem na escala da tela e reaproveitado até mudar (posição, giro, estado, cor, tamanho ou zoom)
+  drawCached(c){const g=window.SWP,Z=g&&g.renderer&&g.renderer._sc,T=g&&g.camera&&g.camera._t;if(!Z||!Z.on||!T||c!==g.renderer.c)return false;const s=T.s,C=this.colors;let K=this._bc;
+    if(!K||Math.abs(K.s-s)>s*1.5e-4||K.x!==this.x||K.y!==this.y||K.z!==this.z||K.a!==this.angle||K.st!==this.state||K.pt!==this.paint||K.c!==C||K.cb!==C.body||K.ct!==C.top||K.cs!==C.side||K.h!==this.h||K.w!==this.hw||K.d!==this.hd||K.r!==this.r){
+      if((Z.bodyF===Z.frame?Z.bodyN:0)>=6)return false;if(Z.bodyF!==Z.frame){Z.bodyF=Z.frame;Z.bodyN=0;}Z.bodyN++;
+      const R=Math.max(this.r,Math.hypot(this.hw,this.hd))+14,x0=Math.floor((this.x-R)*s),y0=Math.floor((this.y-this.z-this.h-20)*s),W=Math.ceil(R*2*s)+1,H=Math.ceil((this.h+20+R)*s)+1,cv=K&&K.cv.width===W&&K.cv.height===H?K.cv:makeCanvas(W,H),q=cv.getContext('2d');
+      q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,W,H);q.setTransform(s,0,0,s,-x0,-y0);this.paintAt(q,{x:this.x,y:this.y,z:this.z,angle:this.angle},0);
+      K=this._bc={s,x:this.x,y:this.y,z:this.z,a:this.angle,st:this.state,pt:this.paint,c:C,cb:C.body,ct:C.top,cs:C.side,h:this.h,w:this.hw,d:this.hd,r:this.r,cv,x0,y0};}
+    const m=c.getTransform();if(m.a!==s||m.e!==T.tx||m.f!==T.ty||m.b)return false;c.setTransform(1,0,0,1,0,0);c.drawImage(K.cv,K.x0+T.tx,K.y0+T.ty);c.setTransform(s,0,0,s,T.tx,T.ty);return true;}
   pickRect(){const a=shapeAABB(this.shape);return{x:a.x,y:a.y-this.z-this.h,w:a.w,h:a.h+this.h};}
   outline(c){if(this.shapeType==='circle'){c.beginPath();c.arc(this.x,this.y-this.z,this.r+4,0,TAU);c.stroke();return;}
     const cs=obbCorners({x:this.x,y:this.y-this.z,hw:this.hw+3,hd:this.hd+3,angle:this.angle});c.beginPath();cs.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.closePath();c.stroke();}
 }
+// Pintores que não dependem do tempo: o resultado pode ser guardado em imagem quando o objeto está em repouso
+const BODY_CACHEABLE=new Set(['crate','cardboard','brick','metal','heavy','barrier','chair','table','bin','barrel','bottle','stone','vase','cone','ball']);
 // Pintores procedurais dos corpos físicos (rotação, altura e estado em tempo real)
 const BodyPainters={
   box(c,b,p,top,side,detail){
@@ -143,22 +154,35 @@ class Sensor{
   get active(){return this.occupants.size>0;}
 }
 class PhysicsWorld{
-  constructor(world,bus){this.w=world;this.bus=bus;this.bodies=[];this.sensors=[];this.stats={bodies:0,awake:0,contacts:0,ms:0,sub:1};this._q=[];this.grid=new Map();this.stamp=0;this.objects=null;this.t=0;}
+  constructor(world,bus){this.w=world;this.bus=bus;this.bodies=[];this.sensors=[];this.stats={bodies:0,awake:0,contacts:0,ms:0,sub:1};this._q=[];this._qa=[];this.grid=new Map();this.stamp=0;this.objects=null;this.t=0;}
   add(b){if(!this.bodies.includes(b)){this.bodies.push(b);this.w.addDynamic(b);this.w.inspectables.push(b);}return b;}
   remove(b){for(const arr of[this.bodies,this.w.dynamic,this.w.inspectables]){const i=arr.indexOf(b);if(i>=0)arr.splice(i,1);}}
   addSensor(s){this.sensors.push(s);return s;}
   wake(b){if(b&&b.sleeping){b.sleeping=false;b.sleepT=0;}}
   zOverlap(a,az,ah,b,bz,bh){return az<bz+bh-0.5&&bz<az+ah-0.5;}
   staticNear(aabb){const q=this._q;q.length=0;this.w.colHash.query(expand(aabb,4),q);return q;}
-  buildGrid(){const g=this.grid,C=PHYS.cell;g.clear();for(const b of this.bodies){if(b.carried)continue;const a=shapeAABB(b.shape);b._aabb=a;
-    for(let y=Math.floor(a.y/C);y<=Math.floor((a.y+a.h)/C);y++)for(let x=Math.floor(a.x/C);x<=Math.floor((a.x+a.w)/C);x++){const k=x*4096+y;let l=g.get(k);if(!l)g.set(k,l=[]);l.push(b);}}}
+  // Grade incremental: só os corpos que mudaram de lugar, giro ou tamanho são reinseridos. A lista de corpos trocada
+  // (dimensão de bolso) ou com itens a mais/a menos refaz a grade inteira.
+  buildGrid(){const B=this.bodies,full=this._gridArr!==B||this._gridN!==B.length||this._gridLast!==B[B.length-1];
+    if(full){this.grid.clear();this._gridArr=B;this._gridN=B.length;this._gridLast=B[B.length-1];}
+    for(let i=0;i<B.length;i++){const b=B[i];
+      if(b.carried){if(!full)this.gridDrop(b);else b._gc=null;continue;}
+      const s=b._gs0;if(!full&&b._gc&&b._aabb&&s&&s.x===b.x&&s.y===b.y&&s.a===b.angle&&s.w===b.hw&&s.d===b.hd&&s.r===b.r)continue;
+      this.gridPut(b,full);}}
+  gridPut(b,fresh){const C=PHYS.cell,a=shapeAABB(b.shape),x0=Math.floor(a.x/C),y0=Math.floor(a.y/C),x1=Math.floor((a.x+a.w)/C),y1=Math.floor((a.y+a.h)/C),o=b._gc,g=this.grid;
+    b._aabb=a;const s=b._gs0||(b._gs0={});s.x=b.x;s.y=b.y;s.a=b.angle;s.w=b.hw;s.d=b.hd;s.r=b.r;
+    if(!fresh&&o){if(o.x0===x0&&o.y0===y0&&o.x1===x1&&o.y1===y1)return;this.gridDrop(b);}
+    b._gc={x0,y0,x1,y1};for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const k=x*4096+y,l=g.get(k);if(l)l.push(b);else g.set(k,[b]);}}
+  gridDrop(b){const o=b._gc;if(!o)return;b._gc=null;for(let y=o.y0;y<=o.y1;y++)for(let x=o.x0;x<=o.x1;x++){const l=this.grid.get(x*4096+y),i=l?l.indexOf(b):-1;if(i>=0)l.splice(i,1);}}
+  // corpos perto de um ponto: pela grade quando ela vale para a lista atual; senão, a lista inteira
+  nearList(x,y,r,out){if(this._gridArr!==this.bodies||this._gridN!==this.bodies.length||this._gridLast!==this.bodies[this.bodies.length-1])return this.bodies;return this.near({x:x-r,y:y-r,w:r*2,h:r*2},out);}
   near(a,out){const C=PHYS.cell,s=++this.stamp;out.length=0;for(let y=Math.floor(a.y/C);y<=Math.floor((a.y+a.h)/C);y++)for(let x=Math.floor(a.x/C);x<=Math.floor((a.x+a.w)/C);x++){const l=this.grid.get(x*4096+y);if(l)for(const b of l)if(b._gs!==s){b._gs=s;out.push(b);}}return out;}
   step(dt,actors){
     const t0=performance.now(),G=PHYS.gravity;let contacts=0;const O=this.objects;
     for(const b of this.bodies){b.px=b.x;b.py=b.y;b.pz=b.z;b.pa=b.angle;}
     const active=this.bodies.filter(b=>!b.sleeping&&!b.carried);
     let vmax=0;for(const b of active)vmax=Math.max(vmax,Math.hypot(b.vx,b.vy));
-    const sub=clamp(Math.ceil(vmax*dt/4),1,PHYS.maxSub),h=dt/sub;this.stats.sub=sub;const nb=[];
+    const sub=clamp(Math.ceil(vmax*dt/4),dt>0.0125?2:1,PHYS.maxSub),h=dt/sub;/* no passo econômico (1/60) os corpos continuam integrados a 1/120 */this.stats.sub=sub;const nb=[];
     for(let s=0;s<sub;s++){
       this.buildGrid();
       for(const b of active){
@@ -223,7 +247,7 @@ class PhysicsWorld{
   }
   resolveActor(a,dt){
     const ab={x:a.x-a.radius-2,y:a.y-a.radius-2,w:a.radius*2+4,h:a.radius*2+4};
-    for(const b of this.bodies){if(b.carried)continue;const sa=b._aabb||shapeAABB(b.shape);if(!overlap(ab,sa))continue;if(!this.zOverlap(a,a.z||0,34,b,b.z,b.h))continue;
+    for(const b of this.nearList(a.x,a.y,a.radius+2,this._qa)){if(b.carried)continue;const sa=b._aabb||shapeAABB(b.shape);if(!overlap(ab,sa))continue;if(!this.zOverlap(a,a.z||0,34,b,b.z,b.h))continue;
       const ct=circleVs(a.x,a.y,a.radius,b.shape);if(!ct)continue;
       a.x+=ct.nx*ct.depth;a.y+=ct.ny*ct.depth;
       const vin=-(a.vx*ct.nx+a.vy*ct.ny);

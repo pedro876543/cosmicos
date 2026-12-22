@@ -93,6 +93,7 @@ const NPC_STATES={
   recover:{label:'Retomando atividades',enter(n){n.ai.timer=n.rng.range(1.2,2.4);n.ai.upper=null;if(n.emotion.stress>0.2&&n.rng.chance(0.5))n.say(n.rng.pick(['Ufa...','Acho que já passou.','Que susto.']),1.8);},update(n,dt){n.ai.timer-=dt;if(n.ai.timer<=0)n.brain.resume();}},
   patrol:{label:'Patrulhando',enter(n,d){const R=n.route;if(!R){n.brain.set('idle',{});return;}n.ai.ri=((n.ai.ri??-1)+1)%R.length;const p=R[n.ai.ri];n.brain.set('travel',{x:p.x,y:p.y,then:{state:'stay',data:{dur:n.rng.range(1,2.5),label:'Patrulhando'}}});}},
 };
+const NPC_NEAR=[];
 class Brain{
   constructor(n){this.n=n;this.stateName='idle';this.def=NPC_STATES.idle;this.resumeTo=null;this.pathReq=null;this.stuckT=0;this.lastPos={x:n.x,y:n.y};this.fails=0;}
   set(name,data={}){const n=this.n;if(this.def.exit)this.def.exit(n);if(['flee','observe','investigate'].includes(name)&&!['flee','observe','investigate','shelter','recover','travel','stay'].includes(this.stateName))this.resumeTo=this.stateName;
@@ -111,12 +112,14 @@ class Brain{
     if(this.stateName==='travel'&&A.path&&A.path.length){const wp=A.path[0];mx=wp.x-n.x;my=wp.y-n.y;const l=Math.hypot(mx,my)||1;mx/=l;my/=l;
       let sx=0,sy=0;for(const o of n.game.npcs.near(n,26)){const dx=n.x-o.x,dy=n.y-o.y,d2=dx*dx+dy*dy+1;sx+=dx/d2*60;sy+=dy/d2*60;}
       const pl=n.game.player,pdx=n.x-pl.x,pdy=n.y-pl.y,pd2=pdx*pdx+pdy*pdy+1;if(pd2<26*26){sx+=pdx/pd2*90;sy+=pdy/pd2*90;}
-      for(const b of n.game.physics.bodies){if(b.carried)continue;const dx=b.x-n.x,dy=b.y-n.y,d=Math.hypot(dx,dy),ahead=(dx*mx+dy*my);if(d>34||ahead<0)continue;const rad=(b.r||Math.max(b.hw,b.hd))+9,lat=dx*-my+dy*mx;if(Math.abs(lat)<rad){const s=lat>0?-1:1;sx+=-my*s*1.2*(1-d/34);sy+=mx*s*1.2*(1-d/34);}}
+      for(const b of n.game.physics.nearList(n.x,n.y,36,NPC_NEAR)){if(b.carried)continue;const dx=b.x-n.x,dy=b.y-n.y,d=Math.hypot(dx,dy),ahead=(dx*mx+dy*my);if(d>34||ahead<0)continue;const rad=(b.r||Math.max(b.hw,b.hd))+9,lat=dx*-my+dy*mx;if(Math.abs(lat)<rad){const s=lat>0?-1:1;sx+=-my*s*1.2*(1-d/34);sy+=mx*s*1.2*(1-d/34);}}
       mx+=sx;my+=sy;const l2=Math.hypot(mx,my)||1;mx/=l2;my/=l2;A.aim=Math.atan2(my,mx);}
     const lookAt=A.lookAtPlayer&&this.stateName!=='travel'?Math.atan2(n.game.player.y-n.y,n.game.player.x-n.x):null;
     return{mx,my,run:!!A.run&&this.stateName==='travel',aim:lookAt??A.aim??n.chestYaw};}
 }
 let NPC_SEQ=0;
+// na tela (com folga): estes atualizam a cada passo; os demais, em intervalos
+const npcOnView=n=>{const g=n.game;if(g._vwT!==g.t||!g._vw){g._vwT=g.t;g._vw=g.camera.view();}const v=g._vw;return n.x>v.x-90&&n.x<v.x+v.w+90&&n.y>v.y-70&&n.y<v.y+v.h+110;};
 class NPC extends Character{
   constructor(game,spec){
     super(spec.def,spec.x,spec.y);this.kind='npc';this.npc=true;this.game=game;this.npcId=++NPC_SEQ;this.isTest=!!spec.test;
@@ -155,7 +158,8 @@ class NPC extends Character{
     this.say(txt,3.2);return txt;}
   update(dt,world){
     const pl=this.game.player,d=Math.hypot(pl.x-this.x,pl.y-this.y);this.lod=d<700?0:d<1300?1:2;
-    this.acc+=dt;const every=[1,3,6][this.lod];this.tick=(this.tick||0)+1;if(this.tick%every)return;const h=Math.min(this.acc,1/30);this.acc=0;
+    // intervalo por distância, em tempo (não em passos): fora da tela 40 Hz, longe 40 Hz, muito longe 20 Hz
+    this.acc+=dt;const need=this.lod===2?0.0499:this.lod===1||!npcOnView(this)?0.0249:0;if(this.acc<need){this.px=this.x;this.py=this.y;return;}const h=Math.min(this.acc,1/30);this.acc=0;
     this.think(h);this.brain.update(h);
     if(this.ai.lookAtPlayer>0)this.ai.lookAtPlayer-=h;
     if(this.seat){this.px=this.x;this.py=this.y;this.time+=h;this.moveBlend=damp(this.moveBlend,0,10,h);this.runBlend=0;this.speed=0;const it=this.brain.intent(this);
@@ -277,7 +281,7 @@ class NPCSystem{
       for(let j=i+1;j<L.length;j++){const b=L[j];if(b.seat)continue;const dx=b.x-a.x,dy=b.y-a.y,m=a.radius+b.radius;if(Math.abs(dx)>m||Math.abs(dy)>m)continue;const d=Math.hypot(dx,dy)||0.01;if(d>=m)continue;const p=(m-d)/2,nx=dx/d,ny=dy/d;a.x-=nx*p;a.y-=ny*p;b.x+=nx*p;b.y+=ny*p;}
       const dx=a.x-pl.x,dy=a.y-pl.y,m=a.radius+pl.radius,d=Math.hypot(dx,dy)||0.01;if(d<m){const p=m-d,nx=dx/d,ny=dy/d;a.x+=nx*p*0.85;a.y+=ny*p*0.85;pl.x-=nx*p*0.15;pl.y-=ny*p*0.15;
         if(pl.speed>60&&this.g.t>a.bumpT){a.bumpT=this.g.t+3;a.emotion.irritation=Math.min(1,a.emotion.irritation+0.3);a.remember('esbarrao','Alguém esbarrou em mim',null,0.3);a.say(a.line('irritado'),2);}}
-      if(this.g.world.blocked(a.x,a.y,a.radius-1)){const f=this.g.world.findFree(a.x,a.y,a.radius);a.x=f.x;a.y=f.y;}}}
+      if(a._cbx===a.x&&a._cby===a.y&&(a._cbn=(a._cbn|0)+1)<24)continue;a._cbx=a.x;a._cby=a.y;a._cbn=0;/* parado: confere só de vez em quando */if(this.g.world.blocked(a.x,a.y,a.radius-1)){const f=this.g.world.findFree(a.x,a.y,a.radius);a.x=f.x;a.y=f.y;}}}
   simulateImpact(x,y){this.log.emit({type:'impacto',x,y,intensity:1,danger:0.75,interest:0.8,text:'Um estrondo forte ecoou por perto (evento de teste)',by:null});}
   drawDebug(c,v,cam){
     for(const n of this.list){if(!overlap(expand(v,240),n.bounds))continue;const P=n.perception,col=n.emotionKey==='panico'||n.emotionKey==='medo'?'255,90,90':n.emotionKey==='alerta'||n.emotionKey==='irritado'?'255,200,90':n.emotionKey==='curioso'?'120,200,255':'150,230,160';

@@ -55,7 +55,7 @@ const XRT={prepTick(m,r){const o=m.o,u=clamp(r.t/r.def.preparo,0,1),fx=m.g.comba
       m.note(`Restauração Total concluída: ${z.n} objeto(s) restaurado(s)${z.busy.size?` (${z.busy.size} lugar(es) ocupado(s) ficaram sem refazer ; use de novo quando estiverem livres)`:''}`);}}};
 ABILITY_BEHAVIORS.mira_x_restauracao_total=XRT;
 // se a forma acabar ou a Mira cair, a concentração termina sem deixar a Mira presa
-{const DA=AbsoluteManager.prototype.deactivate;AbsoluteManager.prototype.deactivate=function(...a){const M=this.M;if(M._xrest){M._xrest.dur=M._xrest.age;M._xrest=null;M._xrestBall=null;this.o._frozen=false;}return DA.apply(this,a);};
+{const DA=AbsoluteManager.prototype.deactivate;AbsoluteManager.prototype.deactivate=function(...a){const M=this.M;if(M._xrest){M._xrest.fin=true;/* a zona ainda roda uma vez antes de sair: sem isto ela congelava a Mira de novo, para sempre */M._xrest.dur=M._xrest.age;M._xrest=null;M._xrestBall=null;this.o._frozen=false;}return DA.apply(this,a);};
  const UP=AbsoluteManager.prototype.update;AbsoluteManager.prototype.update=function(dt){const r=UP.call(this,dt);if(this.M._xrest)this.emptyT=0;return r;};
  const CA=AbilityManager.prototype.cancel;AbilityManager.prototype.cancel=function(r,why){if(r&&r.id==='mira_x_restauracao_total'&&r.phase==='preparacao'){this._xrestBall=null;if(!this._xrest)this.o._frozen=false;}return CA.call(this,r,why);};}
 // desenho: esfera crescendo e depois diminuindo, e a onda lenta
@@ -72,6 +72,7 @@ Object.assign(ICON_DRAW,{mira_x_restauracao_total:XI((c,s)=>{c.beginPath();c.arc
 Object.assign(SFX,{xRestore:(S,o,t,g)=>{S.tone(o,t,{type:'sine',f0:65,f1:130,dur:2.4,g:0.12*g,a:0.6});for(const[f,d]of[[392,0],[494,0.25],[587,0.5],[784,0.75]])S.tone(o,t+d,{type:'sine',f0:f,f1:f,dur:1.6,g:0.03*g,a:0.2});}});
 // segurança: se a onda sumir por outro motivo (reinício, limpeza do treino), a Mira não fica presa
 {const UP=AbilityManager.prototype.update;AbilityManager.prototype.update=function(dt){const r=UP.call(this,dt);const z=this._xrest;if(z&&!this.g.combat.zones.includes(z)){this._xrest=null;this._xrestBall=null;this.o._frozen=false;}
+  if(this.o._frozen&&!this._xrest&&!(this.dim&&this.dim.possess)&&!this.runs.some(q=>q.id==='mira_x_restauracao_total'))this.o._frozen=false;
   if(this._xrestBall&&!this._xrest&&!this.runs.some(q=>q.id==='mira_x_restauracao_total')){this._xrestBall=null;this.o._frozen=false;}return r;};}
 // pose de concentração (mãos juntas sustentando a esfera) enquanto a onda percorre a cidade
 {const UA=AbilityManager.prototype.upperAnim;AbilityManager.prototype.upperAnim=function(){if(this._xrest)return{name:'charge',u:1};return UA.call(this);};}
