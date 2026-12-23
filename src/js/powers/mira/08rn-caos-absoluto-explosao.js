@@ -80,11 +80,11 @@ function drawAbxPre(c,A,v,t,lw){const o=A.o,u=A.pre.u,z=o.z||0,x=o.x,y=o.y-z-16,
   else{const R=Math.max(v.w,v.h)*(1.15-0.4*k-0.3*cut);c.globalAlpha=(long?0.76:0.4)*k+0.2*cut;c.drawImage(abxSprite('dark'),x-R,y-R,R*2,R*2);
   c.fillStyle='rgb(6,0,4)';const L=x-R,T=y-R,E=x+R,B=y+R;if(L>v.x)c.fillRect(v.x,v.y,L-v.x,v.h);if(E<v.x+v.w)c.fillRect(E,v.y,v.x+v.w-E,v.h);if(T>v.y)c.fillRect(L,v.y,R*2,T-v.y);if(B<v.y+v.h)c.fillRect(L,B,R*2,v.y+v.h-B);}
   c.globalAlpha=1;c.globalCompositeOperation='lighter';
-  if(u>0.25&&!cut)for(let j=0;j<(A.pre.lite?1:3);j++){const s=Math.floor(t*(7+j)+j*3.3),h=fract(Math.sin(s*12.9+j*7.7)*43758.5);if(h<0.55-u*0.35)continue;const a=h*TAU*7,q=30+fract(h*31)*70,ex=o.x+Math.cos(a)*q,ey=o.y+Math.sin(a)*q*0.6; // raios que descem nas rachaduras
+  if(u>0.25&&!cut&&!A.pre.dk)for(let j=0;j<(A.pre.lite?1:3);j++){const s=Math.floor(t*(7+j)+j*3.3),h=fract(Math.sin(s*12.9+j*7.7)*43758.5);if(h<0.55-u*0.35)continue;const a=h*TAU*7,q=30+fract(h*31)*70,ex=o.x+Math.cos(a)*q,ey=o.y+Math.sin(a)*q*0.6; // raios que descem nas rachaduras
     VFX.filament(c,ex+(fract(h*17)-0.5)*60,v.y-10,ex,ey,{col:j?'255,70,95':'255,215,150',w:1.1+u,a:0.55+0.4*u,seed:s,t,amp:14,seg:12});VFX.glow(c,ex,ey,9+8*u,'255,90,100',0.7);}
   if(A.pulse>0){const q=1-A.pulse,r=74*(1-q)+8;c.strokeStyle=`rgba(255,205,140,${0.7*A.pulse})`;c.lineWidth=lw*(2+3*A.pulse);c.beginPath();c.ellipse(o.x,o.y-z*q,r,r*0.6,0,0,TAU);c.stroke();VFX.glow(c,x,y,26+26*A.pulse,'255,60,90',0.6*A.pulse);}
-  if(u>0.5&&!cut){const w=(u-0.5)*26*(0.85+0.15*Math.sin(t*40));c.globalAlpha=0.5;c.drawImage(abxSprite('beam'),x-w,v.y-4,w*2,o.y-v.y+4);c.globalAlpha=1;}
-  if(cut){const r=70*(1-cut)+4;c.strokeStyle=`rgba(255,241,221,${0.4+0.6*cut})`;c.lineWidth=lw*3;c.beginPath();c.arc(x,y,r,0,TAU);c.stroke();VFX.glow(c,x,y,10+18*cut,'255,241,221',0.6+0.4*cut);}}
+  if(u>0.5&&!cut&&!A.pre.dk){const w=(u-0.5)*26*(0.85+0.15*Math.sin(t*40));c.globalAlpha=0.5;c.drawImage(abxSprite('beam'),x-w,v.y-4,w*2,o.y-v.y+4);c.globalAlpha=1;}
+  if(cut&&!A.pre.dk){const r=70*(1-cut)+4;c.strokeStyle=`rgba(255,241,221,${0.4+0.6*cut})`;c.lineWidth=lw*3;c.beginPath();c.arc(x,y,r,0,TAU);c.stroke();VFX.glow(c,x,y,10+18*cut,'255,241,221',0.6+0.4*cut);}}
 function drawAbxBoom(c,A,v,t,lw){const B=A.bm,q=B.t,k=B.k,x=B.x,y=B.y-B.z-14,f=typeof FXOPT!=='undefined'?FXOPT.flash:1,e=u=>1-Math.pow(1-clamp(u,0,1),3);c.globalCompositeOperation='lighter';
   const s=e(q/0.7);if(q<0.9){const R=(90+260*s)*k*(B.lite?0.6:1);c.save();c.translate(x,y);c.globalAlpha=(1-q/0.9)*(0.35+0.6*f);c.rotate(q*0.5);c.drawImage(abxSprite('rays'),-R,-R,R*2,R*2);if(!B.lite){c.rotate(-q*1.3);c.drawImage(abxSprite('rays'),-R*0.6,-R*0.6,R*1.2,R*1.2);}c.restore();}
   if(q<1.3){const h=1-q/1.3,w=(16+44*Math.pow(h,0.6)*Math.min(1,q/0.05+0.5))*k*(1+0.06*Math.sin(t*60));c.globalAlpha=Math.min(1,h*1.7);c.drawImage(abxSprite('beam'),x-w,v.y-4,w*2,Math.max(1,B.y-v.y+4));c.globalAlpha=1;VFX.ground(c,x,B.y,w*2.6,'255,190,120',0.9*h);

@@ -1,5 +1,11 @@
 # Changelog
 
+## V0.16.4 · Mobile — do Darkhold direto para o Caos Absoluto (23/12/2026)
+- Escolher Caos Absoluto com o Darkhold ativo não volta mais à forma normal (Computador e Celular). Sequência própria em
+  `08ro-darkhold-para-caos.js`: as correntes do livro se partem, as páginas queimam, um eclipse a engole e a explosão solta uma
+  onda negra e páginas em chamas.
+- Sem energia para a transformação, a Mira continua no Darkhold (antes ele era desligado mesmo assim).
+
 ## V0.16.3 · Mobile — joystick de ataque, telecinese no joystick e nova transformação (23/12/2026)
 - **Celular, joystick de ataque:** puxar atira sem parar na direção; tocar dá um tiro; segurar parado carrega a rajada.
 - **Celular, telecinese:** com algo erguido, o joystick move o alvo (velocidade conforme o quanto puxa). Soltar o joystick
