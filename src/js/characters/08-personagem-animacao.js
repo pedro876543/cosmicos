@@ -365,7 +365,7 @@ const Accessories={
 // Controlador do jogador: converte a entrada em intenção (direção de movimento e mira independentes).
 class PlayerController{
   constructor(game){this.g=game;}
-  intent(a){const I=this.g.input;const mx=(I.isDown('moveRight')?1:0)-(I.isDown('moveLeft')?1:0),my=(I.isDown('moveDown')?1:0)-(I.isDown('moveUp')?1:0);
+  intent(a){const I=this.g.input;const S=I.stick,mx=S?S.x:(I.isDown('moveRight')?1:0)-(I.isDown('moveLeft')?1:0),my=S?S.y:(I.isDown('moveDown')?1:0)-(I.isDown('moveUp')?1:0);
     let aim=null;if(I.mouse.moved){const w=this.g.mouseWorld;aim=Math.atan2(w.y-(a.y-16),w.x-a.x);}else if(mx||my)aim=Math.atan2(my,mx);
-    return{mx,my,run:I.isDown('run'),aim};}
+    return{mx,my,run:S?S.run:I.isDown('run'),aim};}
 }

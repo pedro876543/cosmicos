@@ -15,9 +15,9 @@ const GFX_PRESETS={
 const GFX_NAMES={baixa:'Baixa',media:'Média',alta:'Alta',ultra:'Ultra',custom:'Personalizada'};
 const GFX=Object.assign({preset:'alta'},GFX_PRESETS.alta);
 const ENV_BASE=Object.assign({},ENV_LIM);
-try{const s=JSON.parse(localStorage.getItem('swp_gfx')||'null');if(s&&s.preset)Object.assign(GFX,s);}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(Platform.key('swp_gfx'))||'null');if(s&&s.preset)Object.assign(GFX,s);}catch(e){}
 function gfxApply(g){Object.assign(ENV_LIM,{frag:Math.round(ENV_BASE.frag*GFX.env),marks:Math.round(ENV_BASE.marks*GFX.env),fires:Math.max(2,Math.round(ENV_BASE.fires*GFX.env)),facade:Math.round(ENV_BASE.facade*GFX.env)});
-  if(g&&g.settings)fxoptApply(g.settings);try{localStorage.setItem('swp_gfx',JSON.stringify(GFX));}catch(e){}if(g&&g.renderer&&g.onResize)g.onResize();gfxSync();}
+  if(g&&g.settings)fxoptApply(g.settings);try{localStorage.setItem(Platform.key('swp_gfx'),JSON.stringify(GFX));}catch(e){}if(g&&g.renderer&&g.onResize)g.onResize();gfxSync();}
 // as opções da 15D passam a combinar com a qualidade escolhida
 fxoptApply=function(s){FXOPT.particles=Math.min(GFX.particles,s&&s.fxPart?0.5:9);FXOPT.shake=GFX.shake*(s&&s.fxShake?0.35:1);FXOPT.flash=GFX.flash*(s&&s.fxFlash?0.35:1);};
 {const TU=VFX.tune;VFX.tune=function(){const r=TU.apply(this,arguments);if(this.lockQ==null)this.q=Math.min(this.q,Math.min(1,FXOPT.particles));return r;};
@@ -29,7 +29,7 @@ fxoptApply=function(s){FXOPT.particles=Math.min(GFX.particles,s&&s.fxPart?0.5:9)
  const FD=FxSystem.prototype.distort;if(FD)FxSystem.prototype.distort=function(...a){if(GFX.distort<0.5)return;return FD.apply(this,a);};
  const SM=VFX.smoke;VFX.smoke=function(fx,x,y,z,pal,n,o){return SM.call(this,fx,x,y,z,pal,n*GFX.smoke,o);};
  const RB=VFX.ribbon;VFX.ribbon=function(c,T,o={}){if(GFX.trails<0.35)return;return RB.call(this,c,T,GFX.trails===1?o:Object.assign({},o,{a:(o.a??0.5)*Math.min(1.2,GFX.trails)}));};
- const RZ=Renderer.prototype.resize;Renderer.prototype.resize=function(){const r=RZ.call(this),cap=GFX.res<0.7?1:GFX.res<0.9?1.25:CONFIG.render.maxDpr,d=Math.min(devicePixelRatio||1,cap)*GFX.res;
+ const RZ=Renderer.prototype.resize;Renderer.prototype.resize=function(){const r=RZ.call(this),cap=Platform.cel?2:GFX.res<0.7?1:GFX.res<0.9?1.25:CONFIG.render.maxDpr,d=Math.min(devicePixelRatio||1,cap)*GFX.res;
    if(Math.abs(d-this.dpr)>1e-3){this.dpr=d;this.cv.width=Math.max(1,Math.floor(innerWidth*d));this.cv.height=Math.max(1,Math.floor(innerHeight*d));}return r;};}
 // interface: um seletor com os quatro níveis e "Ajustes avançados" com cada componente, no menu e na pausa
 function gfxBlock(pfx){const el=document.createElement('div');el.className='gfx-box';el.dataset.pfx=pfx;

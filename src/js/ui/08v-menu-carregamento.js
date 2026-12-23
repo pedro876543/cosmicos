@@ -91,7 +91,7 @@ Game.prototype.loadJobs=function(){const J=[],add=(label,w,fn)=>J.push({label,w,
     D.lever.action={label:'Soltar objetos do alto',run:()=>{this.testArea.drop();return'Objetos da área de testes erguidos e soltos: observe quedas, quiques e danos.';}};
     Object.defineProperty(D.sw,'action',{get:()=>({label:this.testArea.barrier.running?'Desligar barreira':'Ligar barreira',run:()=>{const b=this.testArea.barrier;b.running=!b.running;return b.running?'Barreira ligada.':'Barreira desligada.';}})});});
   add('Inicializando inteligência artificial',2,()=>{this.npcs=new NPCSystem(this);});
-  {const plan=[['civil',8],['pedestre',6],['comerciante',4],['trabalhador',4],['policial',3],['seguranca',2],['pesquisador',2],['visitante',3]],L=[];let i=0;for(const[cat,n]of plan)for(let k=0;k<n;k++)L.push([cat,i++]);
+  {const plan=[['civil',8],['pedestre',6],['comerciante',4],['trabalhador',4],['policial',3],['seguranca',2],['pesquisador',2],['visitante',3]],L=[];let i=0;for(const[cat,n]of plan)for(let k=0;k<Platform.npcs(n);k++)L.push([cat,i++]);
     for(let k=0;k<L.length;k+=4){const part=L.slice(k,k+4);add('Inicializando inteligência artificial',6,()=>{for(const[cat,ii]of part)this.npcs.spawn(cat,null,ii);});}}
   add('Carregando habilidades',3,()=>{this.combat=new CombatSystem(this);this.registerSystem(this.combat);this.abilities=new AbilityManager(this.player,this);
     this.registry={ABILITY_DEFS,ABILITY_BEHAVIORS,ACTIVATIONS,TARGET_MODES,ABILITY_SETS,STATUS_DEFS,DAMAGE_TYPES,PROJECTILE_TYPES,PROJECTILE_BEHAVIORS,FX_PRESETS,ENEMY_TYPES,Targeting,Mech,CHARACTER_DEFS,Character,CharacterPreview,ENERGY_STYLES,STUB_WORLD,DOMINIO_NIVEIS,MIRA_BOLTS,MIRA_POSES};});

@@ -1,5 +1,17 @@
 # Changelog
 
+## V0.16.2 · Mobile — versão para celular, parte 1 de 2 (23/12/2026)
+O modo Computador não mudou.
+- **Menu inicial:** escolha entre Computador e Celular (`core/01b-plataforma.js`). O jogo sugere conforme o aparelho e
+  lembra a escolha; cada modo tem salvamento e qualidade gráfica próprios.
+- **Toque (`ui/08zc-celular-toque.js`):** direcional, Ataque (segurar carrega a rajada), Poder, Esquiva, Defesa,
+  Telecinese, Voo/Subir/Descer, interação, pinça para zoom, X para cancelar. Tocar mira sozinho; arrastar o botão mira.
+- **Poderes (`ui/08zd-celular-jogo.js`):** 32 da Mira em 8 categorias e 8 da Nara em 2, no botão Poderes; botão
+  Manifestação (normal, Darkhold, Caos Absoluto), que já abre a categoria correspondente.
+- **Leveza:** metade das pessoas, qualidade Baixa por padrão, 60 passos por segundo.
+- Pausa e salva ao sair do jogo; pede para virar o celular quando está em pé.
+- `tests/celular_toque.py`. Parte 2 (pendente): menus grandes, tutoriais adaptados e acabamento.
+
 ## V0.16.1 · Beyond Reality — revisão geral: FPS, travamentos e correções (22/12/2026)
 Nenhum poder, controle ou visual novo.
 - **FPS (simulação).** Em computadores mais lentos, cada quadro atrasado pedia mais passos de simulação (até 12), que

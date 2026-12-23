@@ -270,7 +270,7 @@ function drawHexWall(c,H,t,lw,grow){const P=hexPoly(H.x,H.y,H.R*grow),h=46*grow;
   c.restore();}
 function drawHex(c,g,t,lw,v){const M=g.abilities,HM=M&&M.hexm;if(!HM)return;
   if(HM.placing){const p=HM.placePoint(),R=HM.placing.R,P=hexPoly(p.x,p.y,R);c.save();c.setLineDash([4*lw,3*lw]);c.strokeStyle='rgba(255,110,140,.9)';c.lineWidth=lw*1.5;c.beginPath();P.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.closePath();c.stroke();c.setLineDash([]);
-    c.font='4px system-ui';c.textAlign='center';c.fillStyle='rgba(255,200,215,.95)';c.fillText(`Hex · raio ${Math.round(R)} (rolagem) · clique confirma`,p.x,p.y-R*0.6-6);c.restore();}
+    c.font='4px system-ui';c.textAlign='center';c.fillStyle='rgba(255,200,215,.95)';c.fillText(Platform.cel?`Hex · raio ${Math.round(R)}`:`Hex · raio ${Math.round(R)} (rolagem) · clique confirma`,p.x,p.y-R*0.6-6);c.restore();}
   const run=M.runs.find(r=>r.id==='mira_hex_foco');if(run&&run.target){const p=run.target,u=clamp(run.t/run.def.preparo,0,1);c.save();c.globalCompositeOperation='lighter';c.strokeStyle=`rgba(255,80,110,${0.4+0.5*u})`;c.lineWidth=lw*2;const P=hexPoly(p.x,p.y,p.R*u);c.beginPath();P.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.closePath();c.stroke();c.restore();}
   for(const Z of HM.themeZones){const k=Math.min(1,(Z.dur-Z.t)/1.5)*Math.min(1,Z.t/0.5),T=Z.theme&&THEMES[Z.theme];c.save();
     if(T&&T.ground){if(T.ground==='gray'){c.globalCompositeOperation='saturation';c.fillStyle=`rgba(128,128,128,${k})`;}else{c.globalCompositeOperation='source-over';c.fillStyle=T.ground.replace(/[\d.]+\)$/,m=>(parseFloat(m)*k)+')');}ell(c,Z.x,Z.y,Z.R,Z.R*0.6);c.fill();}

@@ -2,8 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Scarlet Witch & Phoenix — V0.16.1 | Beyond Reality</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scarlet Witch & Phoenix — V0.16.2 | Mobile</title>
 <meta name="claude:search" content="Protótipo jogável de um RPG de ação top-down 2.5D feito em Canvas, com tela inicial animada e seleção entre duas heroínas originais: uma tecelã de runas carmesim e uma telepata de energia rosa e violeta, cada uma com visual, animações, efeitos, interface e círculo de habilidades próprios. O jogador explora uma cidade moderna com centro comercial, bairro residencial, praça, parque com lago, área industrial, região abandonada, ruínas místicas e uma área de testes física; dá para pegar, carregar, empurrar e quebrar objetos, abrir portões e conversar com moradores que têm rotinas e reagem ao que acontece, guiando um personagem provisório com teclado e mouse. Tem um motor de habilidades experimentais (projétil, esfera carregada, barreira, feixe contínuo, onda de repulsão e recuperação) com barra de dez espaços, círculo rúnico de seleção e catálogo, combate básico de teste (golpes em sequência, defesa e esquiva), inimigos provisórios corpo a corpo, de longa distância e resistentes numa zona de treinamento, estados como atordoado e derrubado, efeitos sonoros procedurais, tela de derrota com reaparecimento, minimapa, barras de vida e energia, inspeção de objetos, menu de pausa com modo de treinamento e painel de desempenho.">
 <style>
 :root{--panel:rgba(17,15,24,.8);--line:rgba(255,255,255,.09);--ink:#efedf5;--muted:#a39fb3;--acc:#ff5a76;--en1:#7b47e0;--en2:#e9a84a;--acc2:#ffd27a}
@@ -198,6 +198,100 @@ body.abs-on #catalog h2{color:#ffd27a}
 #gallery.hidden{display:none}#gallery label{display:block;margin:5px 0}#gallery select{width:100%;font:inherit;background:#221d2c;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:3px 6px;margin-top:2px}
 #gallery .gal-h{display:flex;justify-content:space-between;align-items:center;font-weight:600;margin-bottom:4px}#gallery .gal-row{display:flex;gap:6px;margin-top:8px}#gallery .gal-msg{margin-top:6px;opacity:.8;min-height:14px}
 
+
+/* ---------- Seletor Computador/Celular (menu inicial, nos dois modos) ---------- */
+#platSel{display:flex;gap:8px;width:min(280px,80vw);margin-bottom:4px}
+#platSel button{flex:1;cursor:pointer;font:600 13px/1.2 inherit;font-family:inherit;color:var(--muted);background:rgba(14,10,20,.55);border:1px solid rgba(255,255,255,.14);border-radius:9px;padding:8px 6px;min-height:46px}
+#platSel button small{display:block;font-weight:400;font-size:11px;margin-top:2px;opacity:.8}
+#platSel button[aria-pressed=true]{color:#fff;border-color:#ffd27a;background:rgba(60,28,44,.8)}
+#platSel button:focus-visible{outline:2px solid #ffd27a;outline-offset:2px}
+#touch,#celGira{display:none}
+
+/* ---------- Modo celular ---------- */
+body.cel{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px);-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;position:fixed;inset:0}
+body.cel *{-webkit-tap-highlight-color:transparent}
+body.cel button,body.cel .ab,body.cel label,body.cel select,body.cel summary{touch-action:manipulation}
+@media (orientation:portrait){body.cel #celGira{display:flex;position:fixed;inset:0;z-index:60;align-items:center;justify-content:center;background:#07050b;text-align:center}}
+#celGira svg{width:76px;height:76px;color:#ff8aa0}#celGira b{display:block;font-size:19px;margin-top:10px}#celGira span{color:var(--muted);font-size:14px}
+
+/* menu e telas */
+body.cel #start{overflow:auto;align-items:flex-start;padding:calc(10px + var(--st)) var(--sr) calc(10px + var(--sb)) var(--sl)}
+body.cel #optVol{width:120px;min-width:120px;flex:none}body.cel #defeat .note{display:none}
+body.cel #start .menu{margin:auto;width:min(620px,92vw)}
+body.cel .menu .kicker{margin-bottom:6px;font-size:10px}
+body.cel .menu h1 .t1{font-size:clamp(30px,10vh,46px)}body.cel .menu h1 .t2{font-size:clamp(18px,6vh,28px);margin-top:2px}
+body.cel .menu .tag{margin:6px 0 10px;font-size:11px}
+body.cel .menu .stack{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:440px;margin:0 auto}
+body.cel .menu .stack .btn{width:100%;min-height:44px;letter-spacing:.06em}
+body.cel #platSel{grid-column:1/-1;width:100%;margin:0}
+body.cel #btnTutorials,body.cel #btnTutPause{display:none}
+body.cel .controls{grid-template-columns:1fr;font-size:13px}body.cel .controls div{gap:16px}body.cel .controls div>span:first-child{order:2;text-align:right;color:#d8d5e2}
+body.cel #ctlStart{max-height:none!important}
+body.cel #select .sel-wrap{padding:8px 0;width:min(820px,94vw)}body.cel .sel-wrap>h2{font-size:20px}body.cel .sel-wrap>.sub{margin:2px 0 6px}
+body.cel .sel-cards{grid-template-columns:1fr 1fr;gap:10px}
+body.cel .sel-card{grid-template-columns:104px minmax(0,1fr);gap:10px;padding:10px}body.cel .sel-card canvas{width:104px;height:130px;margin:0}
+body.cel .sel-card h3{font-size:18px}body.cel .sel-card p{font-size:12px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+body.cel .sel-card h4,body.cel .sel-card ul,body.cel .sel-card .chips,body.cel .sel-card .stat,body.cel .sel-card h4+p{display:none}
+body.cel .sel-card .btn.primary{min-height:44px;padding:8px}
+body.cel #loadScr .ld{display:grid;grid-template-columns:130px 1fr;column-gap:18px;text-align:left;align-items:center}
+body.cel #loadScr .ld>*{grid-column:2}body.cel #loadHero{grid-column:1!important;grid-row:1/span 7;width:130px;height:148px;margin:0}
+body.cel #loadScr .ld-title{font-size:22px}body.cel #loadScr .ld-bar{margin:10px 0 6px}body.cel #loadScr .ld-tip{margin-top:8px;min-height:36px}
+body.cel #pause .card{width:min(680px,94vw);max-height:96vh;padding:14px 18px}body.cel #pause h2{font-size:19px}body.cel #pause .sub{margin:2px 0 8px}
+body.cel #pause .row{margin-top:10px;gap:10px}body.cel #pause .note{display:none}
+body.cel #pause .tog:has(#chkPerf),body.cel #pause .tog:has(#chkNpc),body.cel #pause .tog:has(#chkTrain){display:none}
+
+/* interface durante o jogo */
+body.cel #vitals{top:calc(8px + var(--st));left:calc(8px + var(--sl));width:176px;padding:6px 8px}
+body.cel #vitals .name{margin-bottom:2px;gap:6px}body.cel #portrait{width:28px;height:28px}body.cel #pTitle,body.cel #vitals .name small,body.cel #cds{display:none}
+body.cel #vitals .bar{margin-top:4px}
+body.cel #mapBox{top:calc(8px + var(--st));right:calc(8px + var(--sr));padding:4px}body.cel #minimap{width:100px;height:92px}body.cel #mapBox .cap{display:none}
+body.cel #loc,body.cel #hint,body.cel #abSet,body.cel #abChargeW{display:none!important}
+body.cel #fps{top:calc(8px + var(--st));right:auto;left:calc(194px + var(--sl))}
+body.cel #toast{top:calc(8px + var(--st));padding:6px 12px;max-width:min(320px,42vw)}body.cel #toast b{font-size:13px}
+body.cel #abBar{bottom:calc(8px + var(--sb));padding:5px 6px;z-index:4}
+body.cel .ab{width:44px;height:44px}body.cel .ab img{width:34px;height:34px}body.cel .ab.vazio,body.cel .ab b{display:none}
+body.cel #inspect{bottom:116px;padding:8px 12px;width:min(360px,46vw)}
+body.cel #abFlash{bottom:122px;font-size:16px}body.cel #abFlash small{display:none}
+body.cel #manifSel ul,body.cel #manifSel .mf-h span,body.cel #manifSel .mf-k{display:none}body.cel #manifSel .mf-card{padding:14px 12px}
+body.cel #catRing{touch-action:manipulation}
+.cel-ctx{left:50%!important;top:50%!important;transform:translate(-50%,-50%);width:min(380px,70vw);max-width:none!important;max-height:92vh;overflow:auto;z-index:56!important;touch-action:pan-y}
+.cel-ctx .btn.sm{min-height:42px;font-size:13.5px}
+
+/* controles de toque */
+body.cel.ready #touch{display:block;position:fixed;inset:0;z-index:3;touch-action:none;user-select:none;-webkit-user-select:none}
+#touch.off,body.catOpen #touch{display:none!important}
+#tWorld{position:absolute;inset:0;touch-action:none}
+#tStick{position:absolute;left:0;top:0;width:124px;height:124px;border-radius:50%;border:2px solid rgba(255,255,255,.28);background:rgba(17,15,24,.35);opacity:0;pointer-events:none}
+#tStick.on{opacity:1}#tStick.run{border-color:var(--acc2)}
+#tStick b{position:absolute;left:36px;top:36px;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.4)}
+.tb{position:absolute;width:52px;height:52px;border-radius:50%;background:rgba(17,15,24,.62);border:1.5px solid rgba(255,255,255,.24);color:#f3eef8;display:flex;align-items:center;justify-content:center;touch-action:none}
+.tb>i{position:absolute;inset:0;border-radius:50%;pointer-events:none}
+.tb::before{content:'';position:absolute;inset:-5px;border-radius:50%}
+.tb svg{position:relative;width:46%;height:46%;pointer-events:none}.tb img{position:relative;width:62%;height:62%;pointer-events:none}
+.tb span{position:absolute;left:50%;bottom:-3px;transform:translateX(-50%);white-space:nowrap;font-size:10.5px;font-weight:600;color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000;pointer-events:none}
+.tb.press{background:rgba(80,40,60,.85);border-color:var(--acc2)}.tb.on{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 55%,transparent)}
+.tb.alvo{border-color:#ffd27a;box-shadow:0 0 0 2px rgba(255,210,122,.4)}.tb.no img{opacity:.4}.tb.hide{display:none}
+#tb-atk{right:calc(16px + var(--sr));bottom:calc(18px + var(--sb));width:82px;height:82px;border-color:color-mix(in srgb,var(--acc) 70%,transparent)}
+#tb-ab{right:calc(108px + var(--sr));bottom:calc(14px + var(--sb));width:70px;height:70px}
+#tb-dodge{right:calc(100px + var(--sr));bottom:calc(100px + var(--sb))}
+#tb-def{right:calc(32px + var(--sr));bottom:calc(116px + var(--sb))}
+#tb-tk{right:calc(164px + var(--sr));bottom:calc(94px + var(--sb));width:48px;height:48px}
+#tb-fly{right:calc(88px + var(--sr));bottom:calc(166px + var(--sb));width:48px;height:48px}
+#tb-down{right:calc(152px + var(--sr));bottom:calc(156px + var(--sb));width:48px;height:48px}
+#tb-cancel{right:calc(226px + var(--sr));bottom:calc(112px + var(--sb));width:50px;height:50px;border-color:rgba(255,120,130,.7)}#tb-cancel.on{background:rgba(170,30,50,.85)}
+#tb-pause{top:calc(8px + var(--st));right:calc(124px + var(--sr));width:40px;height:40px;border-radius:10px}
+#tPills{position:absolute;left:50%;bottom:calc(68px + var(--sb));transform:translateX(-50%);display:flex;gap:6px}
+#tPills button,#tAct{font:600 12.5px/1.15 inherit;font-family:inherit;color:#f3eef8;background:rgba(17,15,24,.78);border:1px solid rgba(255,255,255,.22);border-radius:9px;padding:4px 12px;min-height:38px;white-space:nowrap}
+#tPills small{display:block;font-size:10px;font-weight:400;color:var(--muted)}
+#tPills #tCat{border-color:color-mix(in srgb,var(--acc) 60%,transparent)}
+#tAct{position:absolute;left:50%;bottom:calc(114px + var(--sb));transform:translateX(-50%);border-color:#ffd27a;max-width:44vw;overflow:hidden;text-overflow:ellipsis}
+#tTip{position:absolute;left:50%;top:calc(56px + var(--st));transform:translateX(-50%);padding:6px 12px;border-radius:9px;background:rgba(17,15,24,.82);font-size:13px;opacity:0;pointer-events:none;transition:opacity .15s;max-width:50vw;text-align:center}#tTip.on{opacity:1}
+@media (max-width:700px){body.cel .ab{width:38px;height:38px}body.cel .ab img{width:28px;height:28px}#tb-cancel{right:calc(214px + var(--sr));bottom:calc(128px + var(--sb))}#tPills button{padding:4px 8px;font-size:11.5px}}
+body.cel #pause .card{display:flex;flex-direction:column}body.cel #ctlPause{order:5;margin-top:12px}
+body.cel #tb-ab span{max-width:92px;overflow:hidden;text-overflow:ellipsis}
+body.cel .menu .stack{max-width:min(440px,max(300px,calc(100vw - 390px)))}
+@media (max-width:620px){body.cel #abBar{left:calc(50% - 46px)}#tPills{left:calc(50% - 60px)}#tAct{left:calc(50% - 50px)}.ab{width:36px;height:36px}body.cel .ab{width:35px;height:35px;margin:0 -1px}}
+
 </style>
 </head>
 <body>
@@ -328,7 +422,7 @@ body.abs-on #catalog h2{color:#ffd27a}
    ===================================================================== */
 
 /* ---------- 0. VERSÃO E CONFIGURAÇÃO ---------- */
-const VERSION = { id:'0.16.1', label:'V0.16.1', stage:'Beyond Reality' };
+const VERSION = { id:'0.16.2', label:'V0.16.2', stage:'Mobile' };
 const CONFIG = {
   world:  { width:2400, height:2200, seed:1306, edge:8 },
   sim:    { step:1/120, maxSteps:12, fine:1/120, eco:1/60, budget:14 }, // step muda entre fine e eco (Game.tunePace); budget: ms de simulação por quadro
@@ -369,6 +463,21 @@ function rrect(c,x,y,w,h,r){r=Math.min(r,w/2,h/2);c.beginPath();c.moveTo(x+r,y);
 function ell(c,x,y,rx,ry){c.beginPath();c.ellipse(x,y,rx,ry,0,0,TAU);}
 class EventBus{constructor(){this.h={};}on(e,f){(this.h[e]||(this.h[e]=[])).push(f);}emit(e,d){const a=this.h[e];if(a)for(const f of a)f(d);}}
 
+/* ---------- 1B. PLATAFORMA: COMPUTADOR OU CELULAR (V0.16.2) ----------
+   A escolha é feita no menu inicial, antes de a cidade ser criada, e fica guardada no navegador. O jogo é o mesmo; o modo celular troca os
+   controles (ui/08zc-celular-toque.js), usa menos poderes (ui/08zd-celular-jogo.js), menos moradores e começa na qualidade Baixa.
+   Quem precisa saber o modo consulta Platform.cel. Progresso e qualidade gráfica são guardados separadamente em cada modo. */
+const Platform={
+  KEY:'swp_plataforma',mode:'pc',hooks:[],
+  get cel(){return this.mode==='cel';},
+  // aparelho com toque como entrada principal
+  suggest(){try{return matchMedia('(pointer:coarse)').matches&&(navigator.maxTouchPoints||0)>0?'cel':'pc';}catch(e){return'pc';}},
+  saved(){try{const v=localStorage.getItem(this.KEY);return v==='pc'||v==='cel'?v:null;}catch(e){return null;}},
+  set(m,keep){this.mode=m==='cel'?'cel':'pc';if(keep)try{localStorage.setItem(this.KEY,this.mode);}catch(e){}for(const f of this.hooks)f(this.mode);},
+  key(k){return this.cel?k+'_cel':k;}, // chave de armazenamento própria do modo
+  npcs(n){return this.cel?Math.max(1,Math.round(n*0.5)):n;},
+};
+
 /* ---------- 2. ENTRADA ---------- */
 // Ações ativas nesta etapa
 const BINDINGS = {
@@ -386,7 +495,7 @@ class Input{
   constructor(canvas){
     this.canvas=canvas; this.down=new Set(); this.queue=[]; this.codeMap=new Map(); this.actionCodes={};
     this.mouse={x:0,y:0,inside:false,moved:false,buttons:[false,false,false]};
-    this.wheel=0; this.lastReserved=null;
+    this.wheel=0; this.lastReserved=null; this.stick=null; // direcional por toque: {x,y,run}
     this.bind(BINDINGS,false); this.bind(RESERVED_BINDINGS,true);
     const prevent=new Set(['Tab','F2','AltLeft','AltRight','Space']);
     addEventListener('keydown',e=>{
@@ -2517,9 +2626,9 @@ const Accessories={
 // Controlador do jogador: converte a entrada em intenção (direção de movimento e mira independentes).
 class PlayerController{
   constructor(game){this.g=game;}
-  intent(a){const I=this.g.input;const mx=(I.isDown('moveRight')?1:0)-(I.isDown('moveLeft')?1:0),my=(I.isDown('moveDown')?1:0)-(I.isDown('moveUp')?1:0);
+  intent(a){const I=this.g.input;const S=I.stick,mx=S?S.x:(I.isDown('moveRight')?1:0)-(I.isDown('moveLeft')?1:0),my=S?S.y:(I.isDown('moveDown')?1:0)-(I.isDown('moveUp')?1:0);
     let aim=null;if(I.mouse.moved){const w=this.g.mouseWorld;aim=Math.atan2(w.y-(a.y-16),w.x-a.x);}else if(mx||my)aim=Math.atan2(my,mx);
-    return{mx,my,run:I.isDown('run'),aim};}
+    return{mx,my,run:S?S.run:I.isDown('run'),aim};}
 }
 
 /* ---------- 8B. NPCs, NAVEGAÇÃO, PERCEPÇÃO, EMOÇÕES E MEMÓRIA ---------- */
@@ -4423,9 +4532,9 @@ const CharFlow={
 };
 // Progresso simples por sessão (configurações e evolução das habilidades) — sem sistema complexo de salvamento
 const SAVE_KEY='swp-sessao-v2';
-function readSave(){try{const s=localStorage.getItem(SAVE_KEY);return s?JSON.parse(s):null;}catch(e){return null;}}
+function readSave(){try{const s=localStorage.getItem(Platform.key(SAVE_KEY));return s?JSON.parse(s):null;}catch(e){return null;}}
 function writeSave(g){try{if(!g.charId)return;const chars={};for(const[id,S]of Object.entries(g.sessions||{})){const M=S.abilities;chars[id]={sets:M.sets.map(s=>s.slots),setIdx:M.setIdx,sel:M.sel,special:M.specialId||null,mastery:Object.fromEntries([...M.st].filter(([k])=>ABILITY_DEFS[k]).map(([k,s])=>[k,{xp:s.xp,level:s.level,uses:s.uses}]))};}
-  localStorage.setItem(SAVE_KEY,JSON.stringify({v:1,char:g.charId,settings:g.settings,chars,at:Date.now()}));}catch(e){}}
+  localStorage.setItem(Platform.key(SAVE_KEY),JSON.stringify({v:1,char:g.charId,settings:g.settings,chars,at:Date.now()}));}catch(e){}}
 function loadSave(g,d){if(d.settings)Object.assign(g.settings,d.settings);for(const[id,C]of Object.entries(d.chars||{})){if(!CHARACTER_DEFS[id])continue;const M=CharFlow.ensure(g,id).abilities;
   (C.sets||[]).forEach((s,i)=>{if(M.sets[i])M.sets[i].slots=s.map(x=>x&&ABILITY_DEFS[x]&&(!M.available||M.available.has(x))?x:null).concat(Array(10).fill(null)).slice(0,10);});M.setIdx=clamp(C.setIdx|0,0,4);M.sel=clamp(C.sel|0,0,9);if(C.special&&ABILITY_DEFS[C.special])M.specialId=C.special;{const DF=CHARACTER_DEFS[id].abilities,have=new Set(M.sets.flatMap(x=>x.slots).filter(Boolean));DF.sets.forEach((x,i)=>x.forEach((a,k)=>{if(a&&!have.has(a)&&M.sets[i]&&!M.sets[i].slots[k]){M.sets[i].slots[k]=a;have.add(a);}}));}
   for(const[k,v]of Object.entries(C.mastery||{})){const s=M.st.get(k);if(s){s.xp=v.xp||0;s.level=v.level||1;s.uses=v.uses||0;}}}}
@@ -7149,7 +7258,7 @@ function drawHexWall(c,H,t,lw,grow){const P=hexPoly(H.x,H.y,H.R*grow),h=46*grow;
   c.restore();}
 function drawHex(c,g,t,lw,v){const M=g.abilities,HM=M&&M.hexm;if(!HM)return;
   if(HM.placing){const p=HM.placePoint(),R=HM.placing.R,P=hexPoly(p.x,p.y,R);c.save();c.setLineDash([4*lw,3*lw]);c.strokeStyle='rgba(255,110,140,.9)';c.lineWidth=lw*1.5;c.beginPath();P.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.closePath();c.stroke();c.setLineDash([]);
-    c.font='4px system-ui';c.textAlign='center';c.fillStyle='rgba(255,200,215,.95)';c.fillText(`Hex · raio ${Math.round(R)} (rolagem) · clique confirma`,p.x,p.y-R*0.6-6);c.restore();}
+    c.font='4px system-ui';c.textAlign='center';c.fillStyle='rgba(255,200,215,.95)';c.fillText(Platform.cel?`Hex · raio ${Math.round(R)}`:`Hex · raio ${Math.round(R)} (rolagem) · clique confirma`,p.x,p.y-R*0.6-6);c.restore();}
   const run=M.runs.find(r=>r.id==='mira_hex_foco');if(run&&run.target){const p=run.target,u=clamp(run.t/run.def.preparo,0,1);c.save();c.globalCompositeOperation='lighter';c.strokeStyle=`rgba(255,80,110,${0.4+0.5*u})`;c.lineWidth=lw*2;const P=hexPoly(p.x,p.y,p.R*u);c.beginPath();P.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.closePath();c.stroke();c.restore();}
   for(const Z of HM.themeZones){const k=Math.min(1,(Z.dur-Z.t)/1.5)*Math.min(1,Z.t/0.5),T=Z.theme&&THEMES[Z.theme];c.save();
     if(T&&T.ground){if(T.ground==='gray'){c.globalCompositeOperation='saturation';c.fillStyle=`rgba(128,128,128,${k})`;}else{c.globalCompositeOperation='source-over';c.fillStyle=T.ground.replace(/[\d.]+\)$/,m=>(parseFloat(m)*k)+')');}ell(c,Z.x,Z.y,Z.R,Z.R*0.6);c.fill();}
@@ -11050,13 +11159,13 @@ class CategoryRing{
     // centro: categoria sob o mouse (ou a atual)
     const ci=this.hover>=0?this.hover:cur,C=L[ci];c.textAlign='center';
     if(C){const ok=catUsable(M,C),cnt=catCount(M,C),cr=inner*(hc&&hc.sets&&hc.sets.length>1?0.62:0.9);
-      c.fillStyle='#fff';c.font='700 15px "Segoe UI",system-ui,sans-serif';wrapText(c,C.nome,0,-cr*0.42,cr*1.7,16,2);
-      c.font='500 10.5px "Segoe UI",system-ui,sans-serif';c.fillStyle=this.msg&&this.msg.i===ci&&this.msg.t<1.2?'#ffb0b0':`rgba(${c2},.95)`;c.fillText(C.futuro?'Etapa futura':ok?`${cnt} habilidade${cnt>1?'s':''}${C.sets.length>1?` · ${C.sets.length} páginas`:''}`:catLockText(M,C),0,-cr*0.42+(C.nome.length>18?36:20));
-      if(C.desc){c.fillStyle='rgba(225,220,235,.78)';c.font='10px "Segoe UI",system-ui,sans-serif';wrapText(c,C.desc,0,cr*0.05,cr*1.65,12.5,3);}
+      c.fillStyle='#fff';c.font='700 15px "Segoe UI",system-ui,sans-serif';const two=Platform.cel?c.measureText(C.nome).width>cr*1.7:C.nome.length>18;wrapText(c,C.nome,0,-cr*0.42,cr*1.7,16,2);
+      c.font='500 10.5px "Segoe UI",system-ui,sans-serif';c.fillStyle=this.msg&&this.msg.i===ci&&this.msg.t<1.2?'#ffb0b0':`rgba(${c2},.95)`;c.fillText(C.futuro?'Etapa futura':ok?`${cnt} habilidade${cnt>1?'s':''}${C.sets.length>1?` · ${C.sets.length} páginas`:''}`:catLockText(M,C),0,-cr*0.42+(two?36:20));
+      if(C.desc){c.fillStyle='rgba(225,220,235,.78)';c.font='10px "Segoe UI",system-ui,sans-serif';wrapText(c,C.desc,0,Platform.cel?-cr*0.42+(two?51:36):cr*0.05,cr*1.65,12.5,3);}
       if(this.msg&&this.msg.i===ci&&this.msg.t<2.2&&this.msg.txt!==catLockText(M,C)){c.fillStyle=`rgba(255,190,190,${1-Math.max(0,this.msg.t-1.6)/0.6})`;c.font='600 10.5px "Segoe UI",system-ui,sans-serif';c.fillText(this.msg.txt,0,cr*0.72);}}
     c.restore();
     c.globalAlpha=k;c.textAlign='center';c.fillStyle='#fff';c.font='600 17px "Segoe UI",system-ui,sans-serif';c.fillText(`${g.player.def.name||g.player.def.nome||''} · Categorias de poder`,cx,cy-R*1.1-26);
-    c.fillStyle='rgba(225,220,235,.72)';c.font='12px "Segoe UI",system-ui,sans-serif';c.fillText('Clique numa categoria (no anel interno, escolha a página) · H ou Esc fecha · jogo pausado',cx,cy+R*1.1+30);c.globalAlpha=1;}
+    c.fillStyle='rgba(225,220,235,.72)';c.font='12px "Segoe UI",system-ui,sans-serif';c.fillText(Platform.cel?'Toque numa categoria · toque fora para fechar':'Clique numa categoria (no anel interno, escolha a página) · H ou Esc fecha · jogo pausado',cx,cy+R*1.1+30);c.globalAlpha=1;}
 }
 function wrapText(c,txt,x,y,w,lh,max){const words=txt.split(' ');let line='',n=0;for(let i=0;i<words.length;i++){const tst=line?line+' '+words[i]:words[i];if(c.measureText(tst).width>w&&line){c.fillText(n===max-1&&i<words.length?line+'…':line,x,y);n++;y+=lh;line=words[i];if(n>=max)return;}else line=tst;}if(line)c.fillText(line,x,y);}
 function catLock(c,x,y,col){c.save();c.strokeStyle=col;c.fillStyle=col;c.lineWidth=1.3;c.beginPath();c.arc(x,y-3,2.6,Math.PI,0);c.stroke();c.fillRect(x-3.6,y-3,7.2,5.6);c.restore();}
@@ -11473,7 +11582,7 @@ class Renderer{
     this.stats.entities=vis.length;this.stats.chunks=nch;
     c.setTransform(1,0,0,1,0,0);if(this.ambient)c.drawImage(this.ambientFull(),0,0);
     // rótulo de inspeção em espaço de tela
-    if(g.prompt&&g.state==='playing'&&!g.hud.inspectOpen){const sp=cam.toScreen(pp.x,pp.y-46);c.setTransform(d,0,0,d,0,0);
+    if(g.prompt&&g.state==='playing'&&!g.hud.inspectOpen&&!Platform.cel){const sp=cam.toScreen(pp.x,pp.y-46);c.setTransform(d,0,0,d,0,0);
       const txt=`F  ${g.prompt}`;c.font='600 12px "Segoe UI",system-ui,sans-serif';const w=c.measureText(txt).width+18;
       c.fillStyle='rgba(17,15,24,.85)';rrect(c,sp.x-w/2,sp.y-12,w,22,11);c.fill();c.strokeStyle='rgba(255,214,122,.6)';c.lineWidth=1;c.stroke();
       c.fillStyle='#ffd27a';c.textAlign='left';c.textBaseline='middle';c.fillText('F',sp.x-w/2+9,sp.y-0.5);c.fillStyle='#efedf5';c.fillText(txt.slice(1),sp.x-w/2+9+c.measureText('F').width,sp.y-0.5);
@@ -11834,7 +11943,7 @@ Game.prototype.loadJobs=function(){const J=[],add=(label,w,fn)=>J.push({label,w,
     D.lever.action={label:'Soltar objetos do alto',run:()=>{this.testArea.drop();return'Objetos da área de testes erguidos e soltos: observe quedas, quiques e danos.';}};
     Object.defineProperty(D.sw,'action',{get:()=>({label:this.testArea.barrier.running?'Desligar barreira':'Ligar barreira',run:()=>{const b=this.testArea.barrier;b.running=!b.running;return b.running?'Barreira ligada.':'Barreira desligada.';}})});});
   add('Inicializando inteligência artificial',2,()=>{this.npcs=new NPCSystem(this);});
-  {const plan=[['civil',8],['pedestre',6],['comerciante',4],['trabalhador',4],['policial',3],['seguranca',2],['pesquisador',2],['visitante',3]],L=[];let i=0;for(const[cat,n]of plan)for(let k=0;k<n;k++)L.push([cat,i++]);
+  {const plan=[['civil',8],['pedestre',6],['comerciante',4],['trabalhador',4],['policial',3],['seguranca',2],['pesquisador',2],['visitante',3]],L=[];let i=0;for(const[cat,n]of plan)for(let k=0;k<Platform.npcs(n);k++)L.push([cat,i++]);
     for(let k=0;k<L.length;k+=4){const part=L.slice(k,k+4);add('Inicializando inteligência artificial',6,()=>{for(const[cat,ii]of part)this.npcs.spawn(cat,null,ii);});}}
   add('Carregando habilidades',3,()=>{this.combat=new CombatSystem(this);this.registerSystem(this.combat);this.abilities=new AbilityManager(this.player,this);
     this.registry={ABILITY_DEFS,ABILITY_BEHAVIORS,ACTIVATIONS,TARGET_MODES,ABILITY_SETS,STATUS_DEFS,DAMAGE_TYPES,PROJECTILE_TYPES,PROJECTILE_BEHAVIORS,FX_PRESETS,ENEMY_TYPES,Targeting,Mech,CHARACTER_DEFS,Character,CharacterPreview,ENERGY_STYLES,STUB_WORLD,DOMINIO_NIVEIS,MIRA_BOLTS,MIRA_POSES};});
@@ -12148,9 +12257,9 @@ const GFX_PRESETS={
 const GFX_NAMES={baixa:'Baixa',media:'Média',alta:'Alta',ultra:'Ultra',custom:'Personalizada'};
 const GFX=Object.assign({preset:'alta'},GFX_PRESETS.alta);
 const ENV_BASE=Object.assign({},ENV_LIM);
-try{const s=JSON.parse(localStorage.getItem('swp_gfx')||'null');if(s&&s.preset)Object.assign(GFX,s);}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(Platform.key('swp_gfx'))||'null');if(s&&s.preset)Object.assign(GFX,s);}catch(e){}
 function gfxApply(g){Object.assign(ENV_LIM,{frag:Math.round(ENV_BASE.frag*GFX.env),marks:Math.round(ENV_BASE.marks*GFX.env),fires:Math.max(2,Math.round(ENV_BASE.fires*GFX.env)),facade:Math.round(ENV_BASE.facade*GFX.env)});
-  if(g&&g.settings)fxoptApply(g.settings);try{localStorage.setItem('swp_gfx',JSON.stringify(GFX));}catch(e){}if(g&&g.renderer&&g.onResize)g.onResize();gfxSync();}
+  if(g&&g.settings)fxoptApply(g.settings);try{localStorage.setItem(Platform.key('swp_gfx'),JSON.stringify(GFX));}catch(e){}if(g&&g.renderer&&g.onResize)g.onResize();gfxSync();}
 // as opções da 15D passam a combinar com a qualidade escolhida
 fxoptApply=function(s){FXOPT.particles=Math.min(GFX.particles,s&&s.fxPart?0.5:9);FXOPT.shake=GFX.shake*(s&&s.fxShake?0.35:1);FXOPT.flash=GFX.flash*(s&&s.fxFlash?0.35:1);};
 {const TU=VFX.tune;VFX.tune=function(){const r=TU.apply(this,arguments);if(this.lockQ==null)this.q=Math.min(this.q,Math.min(1,FXOPT.particles));return r;};
@@ -12162,7 +12271,7 @@ fxoptApply=function(s){FXOPT.particles=Math.min(GFX.particles,s&&s.fxPart?0.5:9)
  const FD=FxSystem.prototype.distort;if(FD)FxSystem.prototype.distort=function(...a){if(GFX.distort<0.5)return;return FD.apply(this,a);};
  const SM=VFX.smoke;VFX.smoke=function(fx,x,y,z,pal,n,o){return SM.call(this,fx,x,y,z,pal,n*GFX.smoke,o);};
  const RB=VFX.ribbon;VFX.ribbon=function(c,T,o={}){if(GFX.trails<0.35)return;return RB.call(this,c,T,GFX.trails===1?o:Object.assign({},o,{a:(o.a??0.5)*Math.min(1.2,GFX.trails)}));};
- const RZ=Renderer.prototype.resize;Renderer.prototype.resize=function(){const r=RZ.call(this),cap=GFX.res<0.7?1:GFX.res<0.9?1.25:CONFIG.render.maxDpr,d=Math.min(devicePixelRatio||1,cap)*GFX.res;
+ const RZ=Renderer.prototype.resize;Renderer.prototype.resize=function(){const r=RZ.call(this),cap=Platform.cel?2:GFX.res<0.7?1:GFX.res<0.9?1.25:CONFIG.render.maxDpr,d=Math.min(devicePixelRatio||1,cap)*GFX.res;
    if(Math.abs(d-this.dpr)>1e-3){this.dpr=d;this.cv.width=Math.max(1,Math.floor(innerWidth*d));this.cv.height=Math.max(1,Math.floor(innerHeight*d));}return r;};}
 // interface: um seletor com os quatro níveis e "Ajustes avançados" com cada componente, no menu e na pausa
 function gfxBlock(pfx){const el=document.createElement('div');el.className='gfx-box';el.dataset.pfx=pfx;
@@ -12267,6 +12376,230 @@ window.SWP_PROB=g=>probOf(g);window.SWP_MECH=Mech;
   {id:'realidades',nome:'Realidades alternativas',icone:'mira_r_travessia',sets:[RALT_SET_IDX],desc:'Travessia e criação de realidades, ruptura, colapso dimensional, reconstrução, identidade, supressão coletiva e renascimento.'});
  i=L.findIndex(c=>c.id==='supremasX');L.splice(i<0?L.length:i+1,0,{id:'supremaR',nome:'Reescrita suprema',icone:'mira_r_suprema',sets:[RSUP_SET_IDX],desc:'Caos Absoluto: Reescrita Suprema — reescreve uma região ou a cidade inteira como outra realidade, ou restaura a original.'});}
 window.SWP_REALM=g=>realmOf(g);
+
+/* ---------- 8ZC. CONTROLES POR TOQUE (V0.16.2) ----------
+   Só existem no modo celular. O jogo continua lendo Input (teclas, botões do mouse e cursor); esta camada traduz os dedos para ele:
+   - lado esquerdo: direcional que aparece onde o dedo encosta (Input.stick; no fim do curso, corre);
+   - botões de ataque e de habilidade: tocar usa a mira automática; arrastar mira; soltar executa (ou mantém, conforme a habilidade);
+   - habilidades de escolher alvo ou área: arrastar e soltar confirma; tocar abre a escolha e o próximo toque na tela confirma; X cancela;
+   - dois dedos: zoom (ou altura do que a telecinese segura). */
+const TOUCH_ICONS={
+  atk:'<circle cx="12" cy="12" r="3.2" fill="currentColor"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/>',
+  dodge:'<path d="M4 6l6 6-6 6M11 6l6 6-6 6"/>',up:'<path d="M12 20V5M5 12l7-7 7 7"/>',down:'<path d="M12 4v15M5 12l7 7 7-7"/>',
+  def:'<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/>',
+  fly:'<path d="M3 15c5 0 6-8 9-8s4 8 9 8c-3 1-5 .5-6.5-1L12 17l-2.5-3C8 15.5 6 16 3 15z"/>',
+  tk:'<path d="M9 9h6v6H9z"/><ellipse cx="12" cy="12" rx="9.5" ry="4.2" transform="rotate(-25 12 12)"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18"/>',pause:'<path d="M8 5v14M16 5v14"/>',
+};
+const touchSvg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${TOUCH_ICONS[k]}</svg>`;
+const HOLD_ATIV=new Set(['segurar','canalizacao','carregamento','liberacao']);
+
+class TouchControls{
+  constructor(g){this.g=g;this.I=g.input;this.ptr=new Map();this.dir=Math.PI/2;this.aim=null;this.pt=null;this.keep=0;this.pinch=null;this.sig={};
+    const el=this.el=document.createElement('div');el.id='touch';
+    const b=(id,ic,lb)=>`<div class="tb" id="tb-${id}" data-b="${id}"><i></i>${ic?touchSvg(ic):'<img alt="">'}<span>${lb}</span></div>`;
+    el.innerHTML=`<div id="tWorld"></div><div id="tStick"><b></b></div>
+      ${b('atk','atk','Ataque')}${b('ab','','')}${b('dodge','dodge','Esquiva')}${b('def','def','Defesa')}${b('tk','tk','Telecinese')}${b('fly','fly','Voo')}${b('down','down','Descer')}${b('cancel','x','Cancelar')}
+      <div id="tb-pause" class="tb sm" data-b="pause">${touchSvg('pause')}</div><button id="tAct" type="button"></button><div id="tTip"></div>
+      <div id="tPills"><button type="button" id="tCat"></button><button type="button" id="tForm"></button></div>`;
+    document.body.appendChild(el);const q=s=>el.querySelector(s);this.world=q('#tWorld');this.stickEl=q('#tStick');this.knob=q('#tStick b');this.b={};for(const e of el.querySelectorAll('[data-b]'))this.b[e.dataset.b]=e;
+    this.act=q('#tAct');this.tip=q('#tTip');this.cat=q('#tCat');this.form=q('#tForm');this.abImg=this.b.ab.querySelector('img');this.abLb=this.b.ab.querySelector('span');
+    el.addEventListener('pointerdown',e=>this.down(e));for(const n of['pointerup','pointercancel'])addEventListener(n,e=>this.up(e,n==='pointercancel'));addEventListener('pointermove',e=>this.move(e));
+    for(const n of['touchstart','touchmove'])el.addEventListener(n,e=>{if(!e.target.closest('button'))e.preventDefault();},{passive:false}); // sem rolagem, lupa nem mouse simulado
+    el.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('gesturestart',e=>{if(Platform.cel)e.preventDefault();});
+    this.cat.onclick=()=>{if(g.state==='playing')this.push('ringToggle');};this.form.onclick=()=>{if(g.state==='playing')this.push('transform');};
+    // pegar, soltar, conversar e acionar: a mesma ação da tecla F
+    this.act.onclick=()=>{if(g.state==='playing'&&g.prompt){this.I.down.add('KeyF');this.push('inspect');this._f=2;}};}
+  push(action,o){this.I.queue.push(Object.assign({action},o));}
+  get M(){return this.g.abilities;}
+  get p(){return this.g.player;}
+  get playing(){return this.g.state==='playing'&&this.p.combat.alive;}
+  // escolha de alvo, área, tamanho do Hex ou destino em andamento
+  placing(){const M=this.M;return!!(M.targeting||(M.hexm&&M.hexm.placing)||(M.dim&&M.dim.placing)||(this.g._space&&this.g._space.place));}
+  gripping(){const T=this.M.tk;return!!(T&&T.grip.some(e=>e.mode!=='orbit'&&e.mode!=='freeze'));}
+  foe(R,cone,skip){const g=this.g,p=this.p;let best=null,bd=R;for(const a of g.combat.enemies){if(!a.combat.alive||Targeting.ally(g,a)||a._pocket!==p._pocket||a._rHid||skip&&skip.held(a))continue;const d=Math.hypot(a.x-p.x,a.y-p.y);if(d>bd)continue;
+      if(cone!=null&&Math.abs(angDiff(this.dir,Math.atan2(a.y-p.y,a.x-p.x)))>cone)continue;bd=d;best=a;}return best;}
+  spot(e){return e.combat?{x:e.x,y:e.y-(e.z||0)-14}:{x:e.x,y:e.y-(e.z||0)-(e.h||8)*0.5};}
+  // alvo válido mais próximo de um ponto, para a habilidade escolhida
+  near(x,y,mode,R,reach,ok){const g=this.g,p=this.p,out=[];const add=(e,w)=>{if(e===p||e.carried||e.state==='destruido'||ok&&!ok(e))return;if(reach&&Math.hypot(e.x-p.x,e.y-p.y)>reach)return;const s=this.spot(e),d=Math.hypot(s.x-x,s.y-y)*w;if(d<R)out.push([d,e,s]);};
+    if(mode!=='objeto')for(const a of g.combat.allActors()){if(!a.combat||!a.combat.alive)continue;if(mode==='inimigo'&&(!a.enemy||Targeting.ally(g,a)))continue;if(mode==='npc'&&!a.npc)continue;if(mode==='mente'&&!a.brain)continue;add(a,a.enemy?0.6:1);}
+    if(!['inimigo','npc','mente'].includes(mode))for(const b of g.physics.bodies)if(b.type==='dynamic')add(b,1.35);
+    out.sort((a,b)=>a[0]-b[0]);return out.length?out[0]:null;}
+  // mira automática da habilidade: inimigo perto; senão, algo válido; senão, à frente
+  auto(D){const p=this.p,reach=D?(this.M.reach(D)||0):0,R=D?Math.max(60,Math.min(reach||240,300)):300,area=D&&D.ativacao==='selecaoArea';
+    if(D&&(D.ativacao==='selecaoAlvo'||D.alvo==='tk')){const e=this.foe(R);if(e&&!['npc','objeto'].includes(D.alvo))return{e};const n=this.near(p.x+Math.cos(this.dir)*50,p.y+Math.sin(this.dir)*50,D.alvo,R,R);if(n)return{e:n[1]};return this.ahead(70);}
+    const e=this.foe(R,D&&D.alvo==='cursor'?null:undefined);if(e&&!(D&&D.id==='mira_s_teleporte'))return{e};return this.ahead(area?Math.min(120,reach*0.6):120);}
+  ahead(d){return{ox:Math.cos(this.dir)*d,oy:Math.sin(this.dir)*d-13};}
+  // o cursor do jogo passa a ser um ponto do mundo: um alvo (acompanha) ou um deslocamento a partir da heroína
+  point(a){if(!a)return null;if(a.e){if(a.e.combat&&!a.e.combat.alive)return null;return this.spot(a.e);}return{x:this.p.x+a.ox,y:this.p.y+a.oy};}
+  cursor(w){const g=this.g,m=this.I.mouse,s=g.camera.toScreen(w.x,w.y);m.x=s.x;m.y=s.y;m.moved=true;g.mouseWorld={x:w.x,y:w.y};}
+  // ponto indicado por um botão arrastado: a direção do dedo, com alcance proporcional
+  dragPoint(P){const D=P.D,p=this.p,l=Math.hypot(P.dx,P.dy)||1,k=clamp(l/74,0,1),cir=D&&(['selecaoArea','selecaoAlvo'].includes(D.ativacao)||D.alvo==='cursor'||D.alvo==='tk'),R=cir?(this.M.reach(D)||200)*k:130;
+    const a={ox:P.dx/l*R,oy:P.dy/l*R-(cir?0:13)};
+    if(cir&&(D.ativacao==='selecaoAlvo'||D.alvo==='tk')){const n=this.near(p.x+a.ox,p.y+a.oy,D.alvo,46,(this.M.reach(D)||200)*1.02);if(n)return{e:n[1]};}
+    else if(!cir){const e=this.foe(260);if(e){const s=this.spot(e);if(Math.abs(angDiff(Math.atan2(P.dy,P.dx),Math.atan2(s.y+13-p.y,s.x-p.x)))<0.16)return{e};}} // ajuda leve de mira
+    return a;}
+
+  down(e){if(!Platform.cel||e.target.closest('button'))return;const g=this.g;g.sfx.init();const t=e.target.closest('[data-b]'),b=t&&t.dataset.b;
+    if(b==='pause'){if(g.state==='playing')this.push('pause');return;}
+    if(!this.playing)return;const P={id:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,dx:0,dy:0,b:b||null,moved:false,t:g.t};
+    if(!b){const left=e.clientX<innerWidth*0.4&&e.clientY>innerHeight*0.24,has=[...this.ptr.values()].some(q=>q.kind==='stick');P.kind=left&&!has?'stick':'world';
+      if(P.kind==='world'){const W=[...this.ptr.values()].filter(q=>q.kind==='world');if(W.length===1){this.pinch={a:W[0],b:P,d:Math.hypot(W[0].x-P.x,W[0].y-P.y)};W[0].noTap=P.noTap=true;}
+        else if(this.placing()||this.gripping())this.fromFinger(P);}
+      this.ptr.set(P.id,P);if(P.kind==='stick')this.drawStick(P);return;}
+    P.kind='btn';t.classList.add('press');this.ptr.set(P.id,P);
+    if(b==='atk'){P.D=null;if(this.placing()){P.mode='confirm';return;}if(this.gripping()){P.mode='throw';return;}
+      P.mode='atk';this.aim=this.auto(null);this.setNow();this.I.mouse.buttons[0]=true;this.push('attack',{mouse:true});}
+    else if(b==='ab'){const id=this.M.selectedId(),D=P.D=id?ABILITY_DEFS[id]:null;if(this.placing()){P.mode='confirm';return;}
+      if(!D){this.say('Escolha um poder na barra ou em Poderes');return;}
+      if(D.ativacao==='alternancia'&&this.M.find(id)){P.mode='off';return;}
+      this.aim=this.auto(D);this.setNow();
+      if(HOLD_ATIV.has(D.ativacao)){P.mode='hold';this.I.mouse.buttons[2]=true;this.push('shoot',{mouse:true});}
+      else if(D.ativacao==='selecaoArea'||D.ativacao==='selecaoAlvo'){P.mode='sel';this.push('shoot',{mouse:true});}
+      else P.mode='tap';}
+    else if(b==='dodge'){this.I.down.add('Space');this.push('dodge');}
+    else if(b==='down')this.I.down.add('ControlLeft');
+    else if(b==='def'){this.aim=this.auto(null);this.setNow();this.I.down.add('KeyE');this.push('defend');}
+    else if(b==='fly')this.push('flight');
+    else if(b==='tk')this.tkToggle();
+    else if(b==='cancel')this.cancel();}
+  fromFinger(P){const w=this.g.camera.toWorld(P.x,P.y),T=this.M.targeting,D=T&&T.def;let a={ox:w.x-this.p.x,oy:w.y-this.p.y};if(D&&T.mode==='alvo'){const n=this.near(w.x,w.y,D.alvo,40);if(n)a={e:n[1]};}this.aim=a;this.setNow();}
+  setNow(){const w=this.point(this.aim);if(w)this.cursor(w);}
+  move(e){const P=this.ptr.get(e.pointerId);if(!P)return;P.x=e.clientX;P.y=e.clientY;P.dx=P.x-P.x0;P.dy=P.y-P.y0;if(!P.moved&&Math.hypot(P.dx,P.dy)>13)P.moved=true;
+    if(P.kind==='stick'){this.drawStick(P);return;}
+    if(this.pinch&&(P===this.pinch.a||P===this.pinch.b)){const q=this.pinch,d=Math.hypot(q.a.x-q.b.x,q.a.y-q.b.y);if(this.gripping()){if(Math.abs(d-q.d)>16){this.I.wheel+=d>q.d?-60:60;q.d=d;}}else{this.I.wheel+=(q.d-d)*3;q.d=d;}return;}
+    if(P.kind==='world'){if(this.placing()||this.gripping())this.fromFinger(P);return;}
+    if(P.b==='cancel')return;if(P.moved&&['atk','hold','sel','tap','throw','confirm'].includes(P.mode)||P.b==='def'&&P.moved){this.aim=this.dragPoint(P);P.over=this.overCancel(P);}}
+  overCancel(P){const r=this.b.cancel.getBoundingClientRect();return r.width>0&&P.x>r.left-14&&P.x<r.right+14&&P.y>r.top-14&&P.y<r.bottom+14;}
+  up(e,lost){const P=this.ptr.get(e.pointerId);if(!P)return;this.ptr.delete(e.pointerId);if(P.b&&this.b[P.b])this.b[P.b].classList.remove('press');if(this.pinch&&(P===this.pinch.a||P===this.pinch.b)){this.pinch=null;return;}
+    if(P.kind==='stick'){this.stickEl.classList.remove('on');this.setStick(0,0);return;}
+    const m=this.I.mouse;if(P.b==='dodge')this.I.down.delete('Space');if(P.b==='down')this.I.down.delete('ControlLeft');if(P.b==='def')this.I.down.delete('KeyE');
+    if(P.mode==='atk'){m.buttons[0]=false;this.keep=0.5;return;}
+    if(P.mode==='hold'){m.buttons[2]=false;if(P.over){for(const r of this.M.runs.slice())if(r.phase==='carregamento'||r.phase==='preparacao')this.M.cancel(r,'cancelada');}this.push('abilityUp',{mouse:true});this.keep=0.5;return;}
+    if(!this.playing)return;
+    if(P.kind==='world'){if(!P.noTap&&!lost&&this.placing()){this.fromFinger(P);this.confirm();}return;}
+    if(lost)return;
+    if(P.mode==='throw'){if(!P.moved){const f=this.foe(320,null,this.M.tk);if(f)this.aim={e:f};else{const w=this.point(this.aim)||this.point(this.ahead(60)),a=Math.atan2(w.y+13-this.p.y,w.x-this.p.x);this.aim={ox:Math.cos(a)*260,oy:Math.sin(a)*260-13};}}else this.aim=this.dragPoint(P);if(P.over)return;this.setNow();this.push('attack',{mouse:true});this.I.down.delete('KeyQ');this.keep=0.4;return;}
+    if(P.mode==='off'){this.push('shoot',{mouse:true});this.push('abilityUp',{mouse:true});return;}
+    if(P.mode==='tap'){if(P.over)return;this.setNow();this.push('shoot',{mouse:true});this.push('abilityUp',{mouse:true});this.keep=0.6;return;}
+    if(P.mode==='sel'){if(P.over){this.cancel();return;}if(P.moved)this.confirm();else if(this.placing())this.say(P.D.ativacao==='selecaoArea'?'Toque no lugar · toque no botão de novo confirma':'Toque no alvo · toque no botão de novo confirma');return;}
+    if(P.mode==='confirm'){if(P.over)this.cancel();else this.confirm();}}
+  confirm(){this.setNow();this.push('attack',{mouse:true});this.keep=0.6;}
+  cancel(){const M=this.M;if(M.targeting)M.targeting=null;else if(this.placing())this.push('pause');for(const r of M.runs.slice())if(r.phase==='carregamento')M.cancel(r,'cancelada');this.aim=null;this.say('');}
+  // Telecinese livre: um toque ergue o alvo mais próximo; o dedo na tela move; ataque arremessa; outro toque solta
+  tkToggle(){const T=this.M.tk;if(!T)return;if(this.I.down.has('KeyQ')||this.gripping()){this.I.down.delete('KeyQ');T.releaseAll('solto');this.aim=null;return;}
+    const R=T.range(),n=this.near(this.p.x+Math.cos(this.dir)*40,this.p.y+Math.sin(this.dir)*40,'tk',R,R,e=>!T.can(e));if(!n){this.say('Nada para erguer por perto');return;}
+    this.aim={e:n[1]};this.setNow();this.I.down.add('KeyQ');this.push('tk');this._tkWait=4;this.keep=0.3;this.say('Mova o dedo na tela para levar · Ataque arremessa');}
+  setStick(x,y){const I=this.I,l=Math.hypot(x,y);for(const k of['KeyW','KeyA','KeyS','KeyD'])I.down.delete(k);if(l<0.18){I.stick=null;I.down.delete('ShiftLeft');return;}
+    const a=Math.atan2(y,x);this.dir=a;I.stick={x:x/l,y:y/l,run:l>0.9};const c=Math.cos(a),s=Math.sin(a);if(c>0.38)I.down.add('KeyD');if(c<-0.38)I.down.add('KeyA');if(s>0.38)I.down.add('KeyS');if(s<-0.38)I.down.add('KeyW');
+    const F=this.M.fly;if(F&&F.active&&l>0.9)I.down.add('ShiftLeft');else I.down.delete('ShiftLeft');} // Shift muda o efeito de alguns poderes: em terra, a corrida vem só do direcional
+  drawStick(P){const R=54,l=Math.hypot(P.dx,P.dy);if(l>R*1.35){P.x0=P.x-P.dx/l*R*1.35;P.y0=P.y-P.dy/l*R*1.35;P.dx=P.x-P.x0;P.dy=P.y-P.y0;}const k=Math.min(1,R/(l||1));
+    this.stickEl.classList.add('on');this.stickEl.style.transform=`translate(${P.x0-62}px,${P.y0-62}px)`;this.knob.style.transform=`translate(${P.dx*k}px,${P.dy*k}px)`;this.setStick(P.dx/R,P.dy/R);this.stickEl.classList.toggle('run',l/R>0.9);}
+  release(){for(const P of this.ptr.values())if(P.b&&this.b[P.b])this.b[P.b].classList.remove('press');this.ptr.clear();this.pinch=null;this.aim=null;this.stickEl.classList.remove('on');this.I.stick=null;this.I.down.clear();this.I.mouse.buttons.fill(false);}
+  say(t){this.tip.textContent=t;this.tip.classList.toggle('on',!!t);clearTimeout(this._tt);if(t)this._tt=setTimeout(()=>this.tip.classList.remove('on'),3000);}
+
+  // antes de cada quadro: posiciona o cursor do jogo conforme o que os dedos estão fazendo
+  update(dt){const g=this.g,I=this.I;if(this._f&&--this._f<=0)I.down.delete('KeyF');
+    if(!this.playing){if(this.ptr.size||I.stick)this.release();if(g.state!=='playing')return;}
+    this.keep=Math.max(0,this.keep-dt);const grip=this.gripping(),place=this.placing();
+    if(I.down.has('KeyQ')&&!grip){if(this._tkWait>0)this._tkWait--;else I.down.delete('KeyQ');} // não conseguiu erguer, ou o alvo se perdeu
+    if(grip){if(this.aim&&this.aim.e&&!place&&!this.dragging()){const w=this.spot(this.aim.e);this.aim={ox:clamp(w.x-this.p.x,-70,70)||Math.cos(this.dir)*50,oy:clamp(w.y-this.p.y,-60,50)};}
+      if(!this.aim)this.aim=this.ahead(55);}
+    const busy=place||grip||this.dragging()||this.keep>0||[...this.ptr.values()].some(P=>P.kind==='btn'&&['atk','hold','sel'].includes(P.mode)||P.b==='def');
+    if(!busy)this.aim=null;let w=this.point(this.aim);if(!w){this.aim=null;w=this.point(this.ahead(120));}this.cursor(w);I.mouse.inside=busy;}
+  dragging(){for(const P of this.ptr.values())if(P.kind==='btn'&&P.moved)return true;return false;}
+
+  // aparência dos botões (só muda o que precisa)
+  put(k,v,f){if(this.sig[k]!==v){this.sig[k]=v;f(v);}}
+  draw(){const g=this.g,M=this.M,p=this.p,cb=p.combat,on=this.playing;this.put('on',on,v=>this.el.classList.toggle('off',!v));if(!on)return;
+    const cls=(b,c,v)=>this.put(b+c,!!v,x=>this.b[b].classList.toggle(c,x)),cd=(b,f)=>this.put(b+'cd',Math.round(clamp(f,0,1)*50)*2,x=>{this.b[b].firstChild.style.background=x?`linear-gradient(to top,rgba(6,4,10,.72) ${x}%,transparent ${x}%)`:'none';});
+    const id=M.selectedId(),SI=id?M.slotInfo(id):null;this.put('ab',id||'',v=>{this.abImg.src=v?iconURL(v):'';this.abImg.style.display=v?'':'none';});
+    const lb=!SI?'Escolha':SI.cd>0.05?SI.cd.toFixed(1)+' s':SI.active&&SI.D.ativacao==='alternancia'?'Desligar':this.placing()?'Confirmar':SI.D.nome;this.put('abl',lb,v=>{this.abLb.textContent=v;});
+    cd('ab',SI?SI.cdFrac:0);cls('ab','on',SI&&SI.active);cls('ab','no',SI&&SI.noEnergy&&!SI.active);cls('ab','alvo',this.placing());
+    const F=M.fly,air=!!(F&&F.active);cls('fly','hide',!F);cls('fly','on',air);cls('down','hide',!air);cls('tk','hide',!M.tk);cls('tk','on',this.gripping());cls('def','on',cb.defending);
+    this.put('air',air,v=>{this.b.dodge.querySelector('svg').outerHTML=touchSvg(v?'up':'dodge');this.b.dodge.querySelector('span').textContent=v?'Subir':'Esquiva';});
+    cd('dodge',air?0:!cb.can('dodge')?1:cb.cd.dodge/DODGE.cd);cls('atk','alvo',this.gripping());this.put('atkl',this.gripping()?'Arremessar':this.placing()?'Confirmar':'Ataque',v=>{this.b.atk.querySelector('span').textContent=v;});
+    cls('cancel','hide',!(this.placing()||[...this.ptr.values()].some(P=>P.moved&&['sel','tap','hold'].includes(P.mode))));cls('cancel','on',[...this.ptr.values()].some(P=>P.over));
+    const pr=g.prompt&&!g.prompt.startsWith('Inspecionar')&&!this.placing()?g.prompt:'';this.put('act',pr,v=>{this.act.textContent=v;this.act.style.display=v?'':'none';});
+    const C=catsOf(M)[catOfSet(M,M.setIdx)];this.put('cat',C?C.nome:'Poderes',v=>{this.cat.innerHTML=`<small>Poderes</small>${v}`;});
+    this.put('form',!g.manifSel||!M.abs?'':MANIF_LIST[g.manifSel.cur()].nome,v=>{this.form.style.display=v?'':'none';this.form.innerHTML=`<small>Manifestação</small>${v}`;});}
+}
+
+/* ---------- 8ZD. VERSÃO CELULAR: MENU, PODERES E DESEMPENHO (V0.16.2) ----------
+   Seletor Computador/Celular no menu inicial, seleção reduzida de poderes (32 da Mira, 8 da Nara), telas adaptadas e opções leves.
+   As habilidades são as mesmas da versão de computador: aqui só se escolhe quais aparecem e em que categoria. */
+const CEL_CATS={
+  mira:[
+    {id:'caos',nome:'Magia do Caos',icone:'mira_projetil',ids:['mira_projetil','mira_esfera','mira_torrente','mira_onda','mira_eclosao','mira_vortice'],desc:'Disparos, ondas e explosões.'},
+    {id:'tk',nome:'Telecinese',icone:'mira_tk_levitacao',ids:['mira_tk_levitacao','mira_tk_arremesso','mira_tk_repulsao','mira_tk_coletiva'],desc:'Erguer, arremessar e repelir.'},
+    {id:'defesa',nome:'Defesa e movimento',rotulo:'Defesa e voo',icone:'mira_escudo',ids:['mira_escudo','mira_cupula','mira_voo','mira_impulso','mira_s_teleporte'],desc:'Escudo, cúpula, voo e teletransporte.'},
+    {id:'mente',nome:'Mente',icone:'mira_controle',ids:['mira_controle','mira_sono','mira_pesadelo'],desc:'Controlar, adormecer e assustar.'},
+    {id:'realidade',nome:'Realidade',icone:'mira_reescrita',ids:['mira_hex','mira_reescrita','mira_transmutar','mira_r_travessia'],desc:'Hex, reescrita, transmutação e outras realidades.'},
+    {id:'tempo',nome:'Tempo',icone:'mira_t_paralisacao',ids:['mira_t_paralisacao','mira_t_reversao'],desc:'Parar e voltar o tempo.'},
+    {id:'darkhold',nome:'Darkhold',icone:'mira_dk_correntes',ids:['mira_darkhold','mira_dk_correntes','mira_dk_invocacao'],desc:'Magia proibida: exige a Manifestação Sombria.'},
+    {id:'absoluto',nome:'Caos Absoluto',icone:'mira_x_singularidade',ids:['mira_x_tempestade','mira_x_singularidade','mira_x_aniquilacao','mira_x_julgamento','mira_x_restauracao_total'],desc:'Os maiores poderes: exigem o Caos Absoluto.'},
+  ],
+  nara:[
+    {id:'forca',nome:'Força telecinética',icone:'nara_tk_repulsao',ids:['nara_tk_repulsao','nara_tk_arremesso','nara_tk_atracao','nara_tk_tempestade'],desc:'Empurrar, arremessar, puxar e a tempestade.'},
+    {id:'controle',nome:'Controle telecinético',icone:'nara_tk_suspensao',ids:['nara_tk_suspensao','nara_tk_imobilizacao','nara_tk_compressao','nara_tk_coletiva'],desc:'Suspender, prender e comprimir.'},
+  ]};
+const PC_CATS={mira:CATEGORY_DEFS.mira.slice(),nara:CATEGORY_DEFS.nara.slice()},PC_CONTROLS=CONTROLS.slice(),PC_TIPS=LOAD_TIPS.slice();
+const CEL_CONTROLS=[['Lado\u00a0esquerdo','Andar (até o fim: correr)'],['Ataque','Tocar: mira sozinho · arrastar: mira · segurar: carrega a rajada (Mira)'],['Poder','Tocar usa · arrastar mira · soltar lança'],['Alvo\u00a0ou\u00a0área','Arraste e solte, ou toque no botão e depois no lugar'],
+  ['Barra\u00a0de\u00a0baixo','Escolher o poder'],['Poderes','Categorias (pausa o jogo)'],['Manifestação','Normal, Darkhold ou Caos Absoluto (Mira)'],['Telecinese','Erguer · dedo na tela leva · Ataque arremessa'],['Voo','Liga e desliga · Subir e Descer'],['Dois\u00a0dedos','Zoom · altura do que a telecinese segura']];
+const CEL_TIPS=['Toque em Ataque para atirar no inimigo mais próximo; segure para carregar uma rajada maior.','Arraste o botão do poder para mirar e solte para lançar.','O botão Poderes abre as categorias e pausa o jogo.','Toque em Telecinese para erguer algo e em Ataque para arremessar.',
+  'O botão Manifestação muda a Mira para Darkhold ou Caos Absoluto.','Arraste o poder até o X para desistir.','Se o jogo ficar pesado, use a qualidade Baixa e feche outros aplicativos.'];
+// Conjuntos do celular: ficam depois dos de computador, que são esvaziados; assim os índices usados pelo resto do jogo não mudam
+function celSets(M,id){const L=CEL_CATS[id];if(!L)return;const n=ABILITY_SETS.length;for(let i=0;i<n;i++)if(M.sets[i])M.sets[i].slots=Array(10).fill(null);M.sets.length=n;
+  for(const C of L)M.sets.push({id:'cel_'+C.id,nome:C.nome,slots:C.ids.concat(Array(10).fill(null)).slice(0,10)});
+  M.available=new Set(L.flatMap(C=>C.ids).concat(id==='nara'?['nara_telecinese']:['mira_telecinese']));M.setIdx=n;M.sel=0;M.specialId=null;M.refreshPassives();}
+{const E=CharFlow.ensure;CharFlow.ensure=function(g,id){const novo=!(g.sessions&&g.sessions[id]),S=E.call(this,g,id);if(novo&&Platform.cel)celSets(S.abilities,id);return S;};}
+{const L=loadSave;loadSave=function(g,d){const r=L.call(this,g,d);if(Platform.cel)for(const id in g.sessions||{})celSets(g.sessions[id].abilities,id);return r;};}
+
+// Aplica o modo: categorias, textos, salvamento e qualidade próprios (antes de a cidade existir)
+Platform.hooks.push(mode=>{const cel=mode==='cel',put=(A,B)=>{A.length=0;A.push(...B);};document.body.classList.toggle('cel',cel);
+  for(const id of['mira','nara']){put(CATEGORY_DEFS[id],cel?CEL_CATS[id].map((C,i)=>Object.assign({},C,{sets:[ABILITY_SETS.length+i]})):PC_CATS[id]);
+    CHARACTER_DEFS[id].categorias=CATEGORY_DEFS[id].filter(c=>!c.futuro&&c.id!=='exp').map(c=>c.nome);}
+  put(CONTROLS,cel?CEL_CONTROLS:PC_CONTROLS);put(LOAD_TIPS,cel?CEL_TIPS:PC_TIPS);
+  CONFIG.sim.step=cel?CONFIG.sim.eco:CONFIG.sim.fine;
+  let q=null;try{q=JSON.parse(localStorage.getItem(Platform.key('swp_gfx'))||'null');}catch(e){}Object.assign(GFX,q&&q.preset?q:Object.assign({preset:cel?'baixa':'alta'},GFX_PRESETS[cel?'baixa':'alta']));gfxSync();
+  const $=id=>document.getElementById(id),html=CONTROLS.map(([k,v])=>`<div><span>${v}</span><span>${cel?`<b>${k}</b>`:k.split(' ').map(x=>`<kbd>${x}</kbd>`).join(' ')}</span></div>`).join('');for(const id of['ctlStart','ctlPause'])if($(id))$(id).innerHTML=html;
+  for(const b of document.querySelectorAll('#platSel [data-plat]'))b.setAttribute('aria-pressed',String(b.dataset.plat===mode));
+  const sv=readSave(),bc=$('btnContinue');if(bc){const ok=sv&&CHARACTER_DEFS[sv.char];bc.style.display=ok?'':'none';if(ok)bc.textContent=`Continuar com ${CHARACTER_DEFS[sv.char].name}`;}
+  const h=document.querySelector('#select .sub');if(h)h.textContent=cel?'Toque na prévia para girar a personagem.':'Clique na prévia para girar a personagem. Ao confirmar, a cidade é carregada.';});
+
+// Tela cheia deitada (Android); no iPhone o navegador não permite, e o aviso de girar o aparelho continua valendo
+function celFull(){if(!Platform.cel||document.fullscreenElement)return;try{const r=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen({navigationUI:'hide'});if(r&&r.then)r.then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{});}catch(e){}}
+
+{const BM=Game.prototype.bindMenu;Game.prototype.bindMenu=function(...a){const r=BM.apply(this,a),$=id=>document.getElementById(id);
+  if(!$('platSel')){const d=document.createElement('div');d.id='platSel';d.setAttribute('role','group');d.setAttribute('aria-label','Onde você vai jogar');
+    d.innerHTML='<button type="button" data-plat="pc">Computador<small>teclado e mouse</small></button><button type="button" data-plat="cel">Celular<small>toque na tela</small></button>';$('btnStart').insertAdjacentElement('beforebegin',d);
+    d.onclick=e=>{const b=e.target.closest('[data-plat]');if(b&&!this._loading&&!this.ready)Platform.set(b.dataset.plat,true);};
+    const ro=document.createElement('div');ro.id='celGira';ro.innerHTML='<div><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="6" width="16" height="28" rx="3"/><path d="M8 30c0 7 6 11 14 11M22 41l-4-4M22 41l-4 4"/></svg><b>Vire o celular de lado</b><span>O jogo usa a tela deitada.</span></div>';document.body.appendChild(ro);
+    for(const id of['btnStart','btnContinue','btnResume'])$(id).addEventListener('click',celFull);
+    for(const[b,q]of[['btnSettings','setPanel'],['btnCredits','credPanel']])$(b).addEventListener('click',()=>{if(Platform.cel&&$(q).classList.contains('open'))$(q).scrollIntoView({block:'center'});});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden&&Platform.cel&&this.ready){this.save();if(this.state==='playing')this.setPaused(true);}});}
+  Platform.set(Platform.saved()||Platform.suggest(),false);return r;};}
+{const IN=Game.prototype.bindUI;Game.prototype.bindUI=function(...a){const r=IN.apply(this,a);if(Platform.cel){if(!this.touch)this.touch=new TouchControls(this);document.getElementById('ctlPause').innerHTML=document.getElementById('ctlStart').innerHTML;}return r;};}
+// Avisos feitos para teclado e mouse perdem a tecla no celular
+const celTxt=t=>String(t).replace(/ Opções em Esc → Modo de treinamento\./,'').replace(/ · interface e .*adaptados\.$/,'').replace(/ ?\((?:tecla )?(?:Tab|Esc|[A-Z])(?: → \d)?\)/g,'').replace(/ ?\((?:tecla )?[A-Z] → \d\)/g,'').replace(/ ?\(clique\)/g,' (toque no lugar)').replace(/sob o cursor/g,'por perto').replace(/com o cursor /g,'');
+{const T=HUD.prototype.toast;HUD.prototype.toast=function(t,d){return T.call(this,Platform.cel?celTxt(t):t,Platform.cel&&d?celTxt(d):d);};}
+{const F=AbilityManager.prototype.fail;AbilityManager.prototype.fail=function(d,w){return F.call(this,d,Platform.cel?celTxt(w):w);};}
+// Com o celular em pé o jogo espera; e a categoria acompanha a manifestação (Darkhold e Caos Absoluto)
+const celPortrait=()=>innerHeight>innerWidth;
+{const F=Game.prototype.frame;Game.prototype.frame=function(now){const T=this.touch;if(!Platform.cel||!T||!this.ready)return F.call(this,now);
+  if(celPortrait()&&this.state==='playing')this.setPaused(true);
+  T.update(this.frameDt||0.016);const r=F.call(this,now);T.draw();
+  const M=this.abilities,fm=this.manifSel&&M.abs?this.manifSel.cur():0;if(fm!==this._celF){const was=this._celF;this._celF=fm;if(was!=null){const L=catsOf(M),cur=L[catOfSet(M,M.setIdx)],go=k=>selectCategory(this,L.findIndex(c=>c.id===k),0);
+    if(fm===2){go('absoluto');M.selectSlot(0);}else if(fm===1){go('darkhold');M.selectSlot(1);}else if(cur&&(cur.id==='absoluto'||cur.id==='darkhold')){go('caos');M.selectSlot(0);}}}
+  return r;};}
+{const S=AbilityManager.prototype.selectSet;AbilityManager.prototype.selectSet=function(i){const r=S.call(this,i);if(Platform.cel&&!this.set.slots[this.sel])this.sel=0;return r;};}
+// Barra só com os espaços usados
+{const U=AbilityHUD.prototype.update;AbilityHUD.prototype.update=function(dt,t){const r=U.call(this,dt,t);if(Platform.cel){const s=this.M.set.slots.map(x=>x?1:0).join('');if(s!==this._cs){this._cs=s;this.cells.forEach((el,i)=>el.classList.toggle('vazio',!this.M.set.slots[i]));}}return r;};}
+// Círculo de categorias: tocar fora fecha
+{const P=CategoryRing.prototype.pick;CategoryRing.prototype.pick=function(i,page){if(i<0&&Platform.cel)return this.close();return P.call(this,i,page);};}
+// Menus de escolha dentro da tela, com botão de cancelar
+{const O=CtxMenu.open;CtxMenu.open=function(g,title,lines,opts,at){O.call(this,g,title,lines,opts,at);if(!Platform.cel||!this.el)return;const d=this.el,b=document.createElement('button');b.className='btn sm';b.style.cssText='display:block;width:100%;margin-top:8px;text-align:center';b.textContent='Cancelar';b.onclick=e=>{e.stopPropagation();this.close();};d.lastChild.replaceWith(b);
+  d.classList.add('cel-ctx');d.style.left=d.style.top='';for(const x of d.querySelectorAll('button'))x.textContent=celTxt(x.textContent.replace(/^\d+\. /,''));};}
 
 /* ---------- 99. INÍCIO ----------
    Cria o jogo depois que todos os módulos (inclusive os que alteram a classe Game) foram carregados. Deve ser sempre o último do manifesto.
