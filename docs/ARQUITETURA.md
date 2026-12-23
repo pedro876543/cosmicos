@@ -1,6 +1,6 @@
 # Arquitetura — Scarlet Witch & Phoenix
 
-Versão: **V0.16.2 | Mobile** (arquitetura modular desde a V0.14.2; a 15.5A foi feita antes da 15A). Fonte oficial: `src/`. Versão jogável: `dist/Scarlet_Phoenix.html` (gerada; não editar).
+Versão: **V0.16.3 | Mobile** (arquitetura modular desde a V0.14.2; a 15.5A foi feita antes da 15A). Fonte oficial: `src/`. Versão jogável: `dist/Scarlet_Phoenix.html` (gerada; não editar).
 
 ## Como o jogo é montado
 
@@ -65,8 +65,9 @@ falhas, exemplos, combinações, {r: requisitos, t: alvos do treino})`); o resta
 | ui | 08z-opcoes-sandbox | Etapa 15D: opções de efeitos (`FXOPT`: partículas, tremores, flashes), controles de poder do sandbox (`g.training.sbx`), tema `body.abs-on`, categoria `supremasX` |
 | ui | 08za-qualidade-galeria | Etapa 15.5C: `GFX`/`GFX_PRESETS`/`gfxApply` (qualidade e resolução, guardadas em `localStorage.swp_gfx`), `PowerGallery` (`g.gallery`) |
 | ui | 08zb-tempo-jogo | Etapa 16: integra o `Chrono` ao passo fixo (`Game.fixedUpdate`: atualização escalada por ator, atores parados presos no lugar) , atualiza o `SpaceManager`, suspende pessoas levadas à dimensão de bolso, libera a câmera lá dentro , atualiza o `ProbManager` e o `RealityManager` (rupturas, reconstruções, supressões), suspende NPCs escondidos pela realidade e cria as categorias `tempo`, `espaco`, `prob`, `realidades` e `supremaR` no círculo |
-| ui | 08zc-celular-toque | Modo celular: `TouchControls` (`g.touch`): direcional, botões, mira automática e por arraste. Traduz o toque em teclas/mouse de `Input`; só age com `Platform.cel` |
-| ui | 08zd-celular-jogo | Modo celular: `CEL_CATS` (32 poderes da Mira, 8 da Nara; conjuntos a partir de `ABILITY_SETS.length`), seletor no menu, textos, tela cheia, pausa ao sair. Estilos em `src/styles/celular.css` (sempre sob `body.cel`) |
+| powers/mira | 08rn-caos-absoluto-explosao | Transformação do Caos Absoluto (`ABX`): concentração, implosão, explosão, câmera lenta e rachaduras (`AbxScar`); versão leve com FPS < 42. Fica depois de 12-jogo porque envolve `Game.fixedUpdate` |
+| ui | 08zc-celular-toque | Modo celular: `TouchControls` (`g.touch`): direcional, joystick de ataque (que vira o da telecinese), botões, mira automática e por arraste; sensibilidade em `TSTICK`, zoom fixo em `CEL_VIEW`. Traduz o toque em teclas/mouse de `Input`; só age com `Platform.cel` |
+| ui | 08zd-celular-jogo | Modo celular: `CEL_CATS` (50 poderes da Mira, 10 da Nara; conjuntos a partir de `ABILITY_SETS.length`), seletor no menu, textos, tela cheia, pausa ao sair. Estilos em `src/styles/celular.css` (sempre sob `body.cel`) |
 | ui | 08u-circulo-categorias | CATEGORY_DEFS, círculo de categorias (H), barra da categoria, nome em destaque |
 | core | 09-camera | Câmera |
 | core | 10-renderizacao | Renderer (chão em blocos, ordenação, desenho do mundo; `scaled`/`blit`: imagens guardadas na escala da tela — quem repintar um `sprite.canvas` já exibido precisa criar outro canvas) |

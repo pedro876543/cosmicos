@@ -62,6 +62,7 @@
     "src/js/ui/08z-opcoes-sandbox.js",
     "src/js/ui/08za-qualidade-galeria.js",
     "src/js/ui/08zb-tempo-jogo.js",
+    "src/js/powers/mira/08rn-caos-absoluto-explosao.js",
     "src/js/ui/08zc-celular-toque.js",
     "src/js/ui/08zd-celular-jogo.js",
     "src/js/core/99-inicio.js"

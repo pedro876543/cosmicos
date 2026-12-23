@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Scarlet Witch & Phoenix — V0.16.2 | Mobile</title>
+<title>Scarlet Witch & Phoenix — V0.16.3 | Mobile</title>
 <meta name="claude:search" content="Protótipo jogável de um RPG de ação top-down 2.5D feito em Canvas, com tela inicial animada e seleção entre duas heroínas originais: uma tecelã de runas carmesim e uma telepata de energia rosa e violeta, cada uma com visual, animações, efeitos, interface e círculo de habilidades próprios. O jogador explora uma cidade moderna com centro comercial, bairro residencial, praça, parque com lago, área industrial, região abandonada, ruínas místicas e uma área de testes física; dá para pegar, carregar, empurrar e quebrar objetos, abrir portões e conversar com moradores que têm rotinas e reagem ao que acontece, guiando um personagem provisório com teclado e mouse. Tem um motor de habilidades experimentais (projétil, esfera carregada, barreira, feixe contínuo, onda de repulsão e recuperação) com barra de dez espaços, círculo rúnico de seleção e catálogo, combate básico de teste (golpes em sequência, defesa e esquiva), inimigos provisórios corpo a corpo, de longa distância e resistentes numa zona de treinamento, estados como atordoado e derrubado, efeitos sonoros procedurais, tela de derrota com reaparecimento, minimapa, barras de vida e energia, inspeção de objetos, menu de pausa com modo de treinamento e painel de desempenho.">
 <style>
 :root{--panel:rgba(17,15,24,.8);--line:rgba(255,255,255,.09);--ink:#efedf5;--muted:#a39fb3;--acc:#ff5a76;--en1:#7b47e0;--en2:#e9a84a;--acc2:#ffd27a}
@@ -261,9 +261,9 @@ body.cel #catRing{touch-action:manipulation}
 body.cel.ready #touch{display:block;position:fixed;inset:0;z-index:3;touch-action:none;user-select:none;-webkit-user-select:none}
 #touch.off,body.catOpen #touch{display:none!important}
 #tWorld{position:absolute;inset:0;touch-action:none}
-#tStick{position:absolute;left:0;top:0;width:124px;height:124px;border-radius:50%;border:2px solid rgba(255,255,255,.28);background:rgba(17,15,24,.35);opacity:0;pointer-events:none}
+#tStick{position:absolute;left:0;top:0;width:140px;height:140px;border-radius:50%;border:2px solid rgba(255,255,255,.28);background:rgba(17,15,24,.35);opacity:0;pointer-events:none}
 #tStick.on{opacity:1}#tStick.run{border-color:var(--acc2)}
-#tStick b{position:absolute;left:36px;top:36px;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.4)}
+#tStick b{position:absolute;left:42px;top:42px;width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.4)}
 .tb{position:absolute;width:52px;height:52px;border-radius:50%;background:rgba(17,15,24,.62);border:1.5px solid rgba(255,255,255,.24);color:#f3eef8;display:flex;align-items:center;justify-content:center;touch-action:none}
 .tb>i{position:absolute;inset:0;border-radius:50%;pointer-events:none}
 .tb::before{content:'';position:absolute;inset:-5px;border-radius:50%}
@@ -271,14 +271,16 @@ body.cel.ready #touch{display:block;position:fixed;inset:0;z-index:3;touch-actio
 .tb span{position:absolute;left:50%;bottom:-3px;transform:translateX(-50%);white-space:nowrap;font-size:10.5px;font-weight:600;color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000;pointer-events:none}
 .tb.press{background:rgba(80,40,60,.85);border-color:var(--acc2)}.tb.on{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 55%,transparent)}
 .tb.alvo{border-color:#ffd27a;box-shadow:0 0 0 2px rgba(255,210,122,.4)}.tb.no img{opacity:.4}.tb.hide{display:none}
-#tb-atk{right:calc(16px + var(--sr));bottom:calc(18px + var(--sb));width:82px;height:82px;border-color:color-mix(in srgb,var(--acc) 70%,transparent)}
-#tb-ab{right:calc(108px + var(--sr));bottom:calc(14px + var(--sb));width:70px;height:70px}
-#tb-dodge{right:calc(100px + var(--sr));bottom:calc(100px + var(--sb))}
-#tb-def{right:calc(32px + var(--sr));bottom:calc(116px + var(--sb))}
-#tb-tk{right:calc(164px + var(--sr));bottom:calc(94px + var(--sb));width:48px;height:48px}
-#tb-fly{right:calc(88px + var(--sr));bottom:calc(166px + var(--sb));width:48px;height:48px}
-#tb-down{right:calc(152px + var(--sr));bottom:calc(156px + var(--sb));width:48px;height:48px}
-#tb-cancel{right:calc(226px + var(--sr));bottom:calc(112px + var(--sb));width:50px;height:50px;border-color:rgba(255,120,130,.7)}#tb-cancel.on{background:rgba(170,30,50,.85)}
+#tb-atk{right:calc(14px + var(--sr));bottom:calc(16px + var(--sb));width:112px;height:112px;background:rgba(17,15,24,.42);border:2px solid color-mix(in srgb,var(--acc) 65%,transparent)}
+#tb-atk b{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:color-mix(in srgb,var(--acc) 38%,rgba(30,20,34,.85));border:1.5px solid rgba(255,255,255,.4);pointer-events:none}
+#tb-atk svg{position:absolute;z-index:1;width:26px;height:26px}#tb-atk span{bottom:-2px;z-index:1}#tb-atk.press svg{opacity:0}
+#tb-ab{right:calc(138px + var(--sr));bottom:calc(14px + var(--sb));width:66px;height:66px}
+#tb-dodge{right:calc(132px + var(--sr));bottom:calc(92px + var(--sb));width:50px;height:50px}
+#tb-def{right:calc(70px + var(--sr));bottom:calc(136px + var(--sb));width:50px;height:50px}
+#tb-tk{right:calc(10px + var(--sr));bottom:calc(134px + var(--sb));width:50px;height:50px}
+#tb-fly{right:calc(124px + var(--sr));bottom:calc(154px + var(--sb));width:46px;height:46px}
+#tb-down{right:calc(187px + var(--sr));bottom:calc(98px + var(--sb));width:46px;height:46px}
+#tb-cancel{right:calc(196px + var(--sr));bottom:calc(158px + var(--sb));width:50px;height:50px;border-color:rgba(255,120,130,.7)}#tb-cancel.on{background:rgba(170,30,50,.85)}
 #tb-pause{top:calc(8px + var(--st));right:calc(124px + var(--sr));width:40px;height:40px;border-radius:10px}
 #tPills{position:absolute;left:50%;bottom:calc(68px + var(--sb));transform:translateX(-50%);display:flex;gap:6px}
 #tPills button,#tAct{font:600 12.5px/1.15 inherit;font-family:inherit;color:#f3eef8;background:rgba(17,15,24,.78);border:1px solid rgba(255,255,255,.22);border-radius:9px;padding:4px 12px;min-height:38px;white-space:nowrap}
@@ -286,11 +288,15 @@ body.cel.ready #touch{display:block;position:fixed;inset:0;z-index:3;touch-actio
 #tPills #tCat{border-color:color-mix(in srgb,var(--acc) 60%,transparent)}
 #tAct{position:absolute;left:50%;bottom:calc(114px + var(--sb));transform:translateX(-50%);border-color:#ffd27a;max-width:44vw;overflow:hidden;text-overflow:ellipsis}
 #tTip{position:absolute;left:50%;top:calc(56px + var(--st));transform:translateX(-50%);padding:6px 12px;border-radius:9px;background:rgba(17,15,24,.82);font-size:13px;opacity:0;pointer-events:none;transition:opacity .15s;max-width:50vw;text-align:center}#tTip.on{opacity:1}
-@media (max-width:700px){body.cel .ab{width:38px;height:38px}body.cel .ab img{width:28px;height:28px}#tb-cancel{right:calc(214px + var(--sr));bottom:calc(128px + var(--sb))}#tPills button{padding:4px 8px;font-size:11.5px}}
+body.cel{--bx:0px}body.cel #abBar{left:calc(50% - var(--bx))}#tPills{left:calc(50% - var(--bx))}#tAct{left:calc(50% - var(--bx))}
+@media (max-width:860px){body.cel{--bx:16px}}
+@media (max-width:800px){body.cel{--bx:28px}body.cel .ab{width:38px;height:38px}body.cel .ab img{width:28px;height:28px}}
+@media (max-width:700px){body.cel{--bx:46px}body.cel .ab{width:35px;height:35px}body.cel .ab img{width:26px;height:26px}#tPills button{padding:4px 8px;font-size:11.5px}}
+@media (max-width:620px){body.cel{--bx:64px}body.cel .ab{width:31px;height:31px;margin:0 -1px}body.cel .ab img{width:23px;height:23px}}
 body.cel #pause .card{display:flex;flex-direction:column}body.cel #ctlPause{order:5;margin-top:12px}
 body.cel #tb-ab span{max-width:92px;overflow:hidden;text-overflow:ellipsis}
 body.cel .menu .stack{max-width:min(440px,max(300px,calc(100vw - 390px)))}
-@media (max-width:620px){body.cel #abBar{left:calc(50% - 46px)}#tPills{left:calc(50% - 60px)}#tAct{left:calc(50% - 50px)}.ab{width:36px;height:36px}body.cel .ab{width:35px;height:35px;margin:0 -1px}}
+
 
 </style>
 </head>
@@ -422,7 +428,7 @@ body.cel .menu .stack{max-width:min(440px,max(300px,calc(100vw - 390px)))}
    ===================================================================== */
 
 /* ---------- 0. VERSÃO E CONFIGURAÇÃO ---------- */
-const VERSION = { id:'0.16.2', label:'V0.16.2', stage:'Mobile' };
+const VERSION = { id:'0.16.3', label:'V0.16.3', stage:'Mobile' };
 const CONFIG = {
   world:  { width:2400, height:2200, seed:1306, edge:8 },
   sim:    { step:1/120, maxSteps:12, fine:1/120, eco:1/60, budget:14 }, // step muda entre fine e eco (Game.tunePace); budget: ms de simulação por quadro
@@ -2340,7 +2346,7 @@ class Character extends Actor{
     const l=Math.hypot(mx,my);if(l>0){mx/=l;my/=l;} // diagonais normalizadas
     const aim=cb&&(cb.down>0.05||!cb.alive)?this.chestYaw:it.aim!=null?it.aim:this.chestYaw;
     let mul=1;if(l>0){const c=Math.cos(angDiff(this.chestYaw,Math.atan2(my,mx)));mul=c<0?lerp(M.strafeMul,M.backMul,-c):lerp(M.strafeMul,1,c);}
-    const max=(it.run&&l>0?M.runSpeed:M.walkSpeed)*mul*(this.carrying?0.85:1)*(cb?cb.speedMul():1),tvx=mx*max,tvy=my*max;
+    const max=(it.run&&l>0?M.runSpeed:M.walkSpeed)*(it.mag??1)*mul*(this.carrying?0.85:1)*(cb?cb.speedMul():1),tvx=mx*max,tvy=my*max;
     const k=l>0?((this.vx*tvx+this.vy*tvy)<0?M.decel*1.25:M.accel):M.decel;
     const nvx=damp(this.vx,tvx,k,dt),nvy=damp(this.vy,tvy,k,dt);
     this.ax=(nvx-this.vx)/dt;this.ay=(nvy-this.vy)/dt;this.vx=nvx;this.vy=nvy;
@@ -2628,7 +2634,7 @@ class PlayerController{
   constructor(game){this.g=game;}
   intent(a){const I=this.g.input;const S=I.stick,mx=S?S.x:(I.isDown('moveRight')?1:0)-(I.isDown('moveLeft')?1:0),my=S?S.y:(I.isDown('moveDown')?1:0)-(I.isDown('moveUp')?1:0);
     let aim=null;if(I.mouse.moved){const w=this.g.mouseWorld;aim=Math.atan2(w.y-(a.y-16),w.x-a.x);}else if(mx||my)aim=Math.atan2(my,mx);
-    return{mx,my,run:S?S.run:I.isDown('run'),aim};}
+    return{mx,my,run:S?S.run:I.isDown('run'),mag:S?S.mag:1,aim};}
 }
 
 /* ---------- 8B. NPCs, NAVEGAÇÃO, PERCEPÇÃO, EMOÇÕES E MEMÓRIA ---------- */
@@ -5797,7 +5803,7 @@ class Flight{
     const r=this.M.find('mira_voo');if(r)this.M.finish(r,'pouso');}
   clear(){const o=this.o;this.stop();o.z=0;o.vz=0;this.trail.length=0;this.rings.length=0;this.landT=0;}
   // Impulso Escarlate: explosão controlada que lança a Mira na direção do movimento (ou da mira), em terra ou no ar
-  dirNow(){const I=this.g.input,mx=(I.isDown('moveRight')?1:0)-(I.isDown('moveLeft')?1:0),my=(I.isDown('moveDown')?1:0)-(I.isDown('moveUp')?1:0);return mx||my?Math.atan2(my,mx):this.M.aim();}
+  dirNow(){const I=this.g.input;if(I.stick)return Math.atan2(I.stick.y,I.stick.x);const mx=(I.isDown('moveRight')?1:0)-(I.isDown('moveLeft')?1:0),my=(I.isDown('moveDown')?1:0)-(I.isDown('moveUp')?1:0);return mx||my?Math.atan2(my,mx):this.M.aim();}
   impulseFx(ang,strong){const o=this.o,cs=this.g.combat,z=(o.z||0)+9;cs.fx.burst(strong?'cBurst':'cBurstSmall',o.x-Math.cos(ang)*4,o.y-Math.sin(ang)*4,z,{scale:strong?0.75:0.5});cs.fx.burst('cMuzzle',o.x,o.y,z,{dir:ang+Math.PI});
     cs.sfx.play('impulse',o,strong?1:0.7);this.dash={x0:o.x,y0:o.y,z,ang,t:0,dur:strong?0.42:0.32,strong};}
   impulse(strong){const o=this.o,cb=o.combat,ang=this.dirNow();cb.startDodge(ang,IMPULSE_FULL);this.impulseFx(ang,true);
@@ -8242,7 +8248,7 @@ function drawAbsReturn(c,a,t,alpha,k){const p=a.pos(alpha),z=a.z||0,u=1-k/0.9;c.
 // Sequência visual da transformação (runas que surgem aos poucos, colunas de energia, levitação, distorção, escurecimento discreto)
 PREP_DRAW.mira_abs_ativar=function(c,M,r,t,lw){const o=M.o,u=clamp(r.t/Math.max(r.def.preparo,0.01),0,1),z=o.z||0,y0=o.y;
   // escurecimento discreto do ambiente em volta (sem esconder NPCs)
-  c.save();c.globalAlpha=0.22*smooth01(u/0.6);c.fillStyle='#10030a';c.beginPath();c.ellipse(o.x,y0,90,54,0,0,TAU);c.fill();c.restore();
+  c.save();c.globalAlpha=0.22*smooth01(Math.min(1,u/0.6));c.fillStyle='#10030a';c.beginPath();c.ellipse(o.x,y0,90,54,0,0,TAU);c.fill();c.restore();
   if(u>0.55)VFX.distort(c,o.x,o.y-z-14,26+u*18,0.03+0.05*(u-0.55),0.4);
   c.save();c.globalCompositeOperation='lighter';
   // 3) runas surgindo uma a uma no chão e subindo em colunas
@@ -11582,7 +11588,7 @@ class Renderer{
     this.stats.entities=vis.length;this.stats.chunks=nch;
     c.setTransform(1,0,0,1,0,0);if(this.ambient)c.drawImage(this.ambientFull(),0,0);
     // rótulo de inspeção em espaço de tela
-    if(g.prompt&&g.state==='playing'&&!g.hud.inspectOpen&&!Platform.cel){const sp=cam.toScreen(pp.x,pp.y-46);c.setTransform(d,0,0,d,0,0);
+    if(g.prompt&&g.state==='playing'&&!g.hud.inspectOpen&&!Platform.cel&&!(g.abilities&&g.abilities._abs&&(g.abilities._abs.pre||g.abilities._abs.bm))){const sp=cam.toScreen(pp.x,pp.y-46);c.setTransform(d,0,0,d,0,0);
       const txt=`F  ${g.prompt}`;c.font='600 12px "Segoe UI",system-ui,sans-serif';const w=c.measureText(txt).width+18;
       c.fillStyle='rgba(17,15,24,.85)';rrect(c,sp.x-w/2,sp.y-12,w,22,11);c.fill();c.strokeStyle='rgba(255,214,122,.6)';c.lineWidth=1;c.stroke();
       c.fillStyle='#ffd27a';c.textAlign='left';c.textBaseline='middle';c.fillText('F',sp.x-w/2+9,sp.y-0.5);c.fillStyle='#efedf5';c.fillText(txt.slice(1),sp.x-w/2+9+c.measureText('F').width,sp.y-0.5);
@@ -12377,12 +12383,117 @@ window.SWP_PROB=g=>probOf(g);window.SWP_MECH=Mech;
  i=L.findIndex(c=>c.id==='supremasX');L.splice(i<0?L.length:i+1,0,{id:'supremaR',nome:'Reescrita suprema',icone:'mira_r_suprema',sets:[RSUP_SET_IDX],desc:'Caos Absoluto: Reescrita Suprema — reescreve uma região ou a cidade inteira como outra realidade, ou restaura a original.'});}
 window.SWP_REALM=g=>realmOf(g);
 
-/* ---------- 8ZC. CONTROLES POR TOQUE (V0.16.2) ----------
+/* ---------- 8RN. TRANSFORMAÇÃO DO CAOS ABSOLUTO: CONCENTRAÇÃO, IMPLOSÃO E EXPLOSÃO (V0.16.3) ----------
+   Vale para Computador e Celular. Envolve a sequência da 15A (8RB) sem trocar o traje, a aura nem a amplificação dos poderes:
+   1) concentração: a câmera aproxima, o mundo escurece em volta, o chão racha a partir da Mira, raios descem e um coração bate;
+   2) implosão: a luz é sugada para o corpo dela e tudo quase apaga;
+   3) explosão: instante congelado, clarão, coluna de luz até o céu, raios, três ondas de choque, mandala rúnica e câmera lenta;
+   4) resto: brasas caindo e rachaduras incandescentes que esfriam no chão.
+   A explosão empurra tudo em volta com mais força e atordoa inimigos próximos por instantes; não causa dano. Respeita as opções de
+   tremor, clarão e partículas (8Z) e a opção de animações curtas. */
+const ABX={prep:3.6,cut:0.84,dur:2.1,wave:360,push:[190,240],stunR:150,stun:1.4,scar:6,beats:[0.12,0.3,0.45,0.57,0.67,0.75,0.81]};
+ABILITY_DEFS.mira_abs_ativar.preparo=ABX.prep;ABILITY_DEFS.mira_abs_ativar.recuperacao=0.8;
+Object.assign(SFX,{
+  abxRise:(S,o,t,g)=>{const d=ABX.prep*ABX.cut;S.tone(o,t,{type:'sawtooth',f0:38,f1:150,dur:d,g:0.1*g,lp:420,a:d*0.8});S.tone(o,t,{type:'triangle',f0:110,f1:660,dur:d,g:0.05*g,a:d*0.9});S.hiss(o,t,{dur:d,g:0.09*g,type:'bandpass',f:200,f1:3600,q:0.9,a:d*0.9});},
+  abxBeat:(S,o,t,g)=>{S.tone(o,t,{type:'sine',f0:78,f1:36,dur:0.24,g:0.34*g});S.tone(o,t+0.13,{type:'sine',f0:64,f1:32,dur:0.2,g:0.2*g});},
+  abxSuck:(S,o,t,g)=>{S.hiss(o,t,{dur:0.5,g:0.16*g,type:'bandpass',f:4200,f1:180,q:1.2,a:0.3});S.tone(o,t,{type:'sine',f0:900,f1:60,dur:0.5,g:0.1*g,a:0.2});},
+  abxBoom:(S,o,t,g)=>{S.tone(o,t,{type:'sine',f0:130,f1:26,dur:1.7,g:0.6*g});S.tone(o,t,{type:'sawtooth',f0:90,f1:30,dur:0.9,g:0.24*g,lp:300});S.hiss(o,t,{dur:0.16,g:0.4*g,type:'highpass',f:1400});S.hiss(o,t,{dur:2.1,g:0.36*g,f:3200,f1:90});
+    for(const[f,d]of[[392,0.12],[523,0.16],[784,0.2],[1175,0.26],[1568,0.34]]){S.tone(o,t+d,{type:'triangle',f0:f,f1:f*1.003,dur:1.9,g:0.035*g,a:0.12});}},
+  abxAfter:(S,o,t,g)=>{S.tone(o,t,{type:'sine',f0:70,f1:28,dur:1.1,g:0.3*g});S.hiss(o,t,{dur:1.3,g:0.12*g,f:900,f1:120});},
+});
+
+// aparelho lento (FPS medido abaixo de 42): sem zoom contínuo, que obriga a redesenhar o cenário, e menos camadas grandes
+const abxLite=g=>!!(g.perf&&g.perf.fps>0&&g.perf.fps<42);
+
+// 8RN.1 Imagens prontas (desenhadas uma vez): escurecimento com centro aberto, coluna de luz e leque de raios
+const abxImg={};
+function abxSprite(k){if(abxImg[k])return abxImg[k];let cv,c;
+  if(k==='dark'){cv=makeCanvas(256,256);c=cv.getContext('2d');const g=c.createRadialGradient(128,128,10,128,128,128);g.addColorStop(0,'rgba(14,1,8,0)');g.addColorStop(0.28,'rgba(14,1,8,.45)');g.addColorStop(0.7,'rgba(9,0,6,.93)');g.addColorStop(1,'rgba(6,0,4,1)');c.fillStyle=g;c.fillRect(0,0,256,256);}
+  else if(k==='beam'){cv=makeCanvas(128,8);c=cv.getContext('2d');const g=c.createLinearGradient(0,0,128,0);for(const[p,q]of[[0,'255,40,80,0'],[0.22,'255,50,85,.35'],[0.38,'255,150,100,.8'],[0.46,'255,241,221,1'],[0.54,'255,241,221,1'],[0.62,'255,150,100,.8'],[0.78,'255,50,85,.35'],[1,'255,40,80,0']])g.addColorStop(p,`rgba(${q})`);c.fillStyle=g;c.fillRect(0,0,128,8);}
+  else{cv=makeCanvas(384,384);c=cv.getContext('2d');const r=new RNG(77);c.translate(192,192);for(let i=0;i<30;i++){const a=i/30*TAU+r.range(-0.08,0.08),w=r.range(0.012,0.06),L=r.range(110,190),g=c.createRadialGradient(0,0,4,0,0,L);g.addColorStop(0,'rgba(255,241,221,.95)');g.addColorStop(0.35,i%2?'rgba(247,199,128,.55)':'rgba(255,60,90,.6)');g.addColorStop(1,'rgba(255,40,80,0)');
+      c.fillStyle=g;c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(a-w)*L,Math.sin(a-w)*L);c.lineTo(Math.cos(a+w)*L,Math.sin(a+w)*L);c.closePath();c.fill();}}
+  return abxImg[k]=cv;}
+
+// 8RN.2 Rachaduras no chão: crescem com a concentração, estouram na explosão e esfriam depois
+function abxCracks(x,y){const r=new RNG((x*13+y*7)|0),L=[];for(let i=0;i<11;i++){let a=i/11*TAU+r.range(-0.2,0.2),px=0,py=0;const P=[[0,0]],n=7,len=r.range(70,135);for(let s=0;s<n;s++){a+=r.range(-0.42,0.42);px+=Math.cos(a)*len/n;py+=Math.sin(a)*len/n*0.6;P.push([px,py]);if(s>1&&s<6&&r.next()<0.45){const b=a+(r.next()<0.5?-1:1)*r.range(0.5,1),l=r.range(10,26);L.push({at:s/n,P:[[px,py],[px+Math.cos(b)*l*0.6,py+Math.sin(b)*l*0.36],[px+Math.cos(b+0.3)*l,py+Math.sin(b+0.3)*l*0.6]]});}}L.push({at:0,P});}return L;}
+class AbxScar{
+  constructor(A,x,y){this.A=A;this.x=x;this.y=y;this.k=0;this.cool=0;this.lines=abxCracks(x,y);this.b={x:x-140,y:y-90,w:280,h:180};}
+  draw(c,t){const hot=1-this.cool,k=this.k;if(k<=0||hot<=0)return;const base=Math.min(1,hot*1.6);c.save();c.translate(this.x,this.y);c.lineCap='round';c.lineJoin='round';
+    if(this.boom){c.globalAlpha=0.5*base;c.drawImage(glowSprite('8,2,6'),-62,-37,124,74);c.globalAlpha=1;}
+    const path=()=>{c.beginPath();for(const l of this.lines){const f=clamp((k-l.at*0.8)/(1-l.at*0.8||1),0,1)*(l.P.length-1);if(f<=0)continue;c.moveTo(l.P[0][0],l.P[0][1]);for(let i=1;i<=Math.ceil(f);i++){const u=Math.min(1,f-(i-1)),A=l.P[i-1],B=l.P[i];c.lineTo(A[0]+(B[0]-A[0])*u,A[1]+(B[1]-A[1])*u);}}};
+    path();c.strokeStyle=`rgba(10,2,8,${0.75*base})`;c.lineWidth=3.2;c.stroke();c.globalCompositeOperation='lighter';const p=0.75+0.25*Math.sin(t*9);
+    c.strokeStyle=`rgba(255,50,80,${0.55*hot*p})`;c.lineWidth=2.6;c.stroke();c.strokeStyle=`rgba(255,205,140,${0.95*hot*hot*p})`;c.lineWidth=0.9;c.stroke();c.restore();}
+}
+
+// 8RN.3 Concentração e implosão
+{const B=ABILITY_BEHAVIORS.mira_abs_ativar,PT=B.prepTick;B.prepTick=function(m,r,...a){PT.call(this,m,r,...a);const A=m.abs,o=m.o,g=m.g,cs=g.combat,fx=cs.fx,d=r.def.preparo,u=clamp(r.t/Math.max(d,0.01),0,1),long=d>1.5,cam=g.camera,D=r.data;
+   if(!D.abx){D.abx={beat:0};A.pre={u:0,long,lite:abxLite(g)};A.dropScar();A.scar=new AbxScar(A,o.x,o.y);g.world.groundFx.push(A.scar);if(o===g.player&&!A.pre.lite)cam.pushZoom('absx',long?1.24:1.1);if(long)cs.sfx.play('abxRise',o,1);}
+   const S=D.abx,z=o.z||0;A.pre.u=u;A.scar.k=0.55*smooth01(clamp((u-0.12)/0.72,0,1));
+   if(long&&S.beat<ABX.beats.length&&u>=ABX.beats[S.beat]){const k=(S.beat+1)/ABX.beats.length;S.beat++;A.pulse=1;cs.sfx.play('abxBeat',o,0.6+0.5*k);cam.addTrauma(0.1+0.16*k);VFX.frags(fx,o.x,o.y,2,VFX_PAL.absoluto,3+Math.round(5*k),{spd:26+40*k,up:50+50*k});}
+   if(u>=ABX.cut&&!S.cut){S.cut=1;if(o===g.player&&!A.pre.lite)cam.pushZoom('absx2',1.16);cs.sfx.play('abxSuck',o,1);}
+   // sobe mais alto que antes; quem já voa mantém a altitude
+   if(!(m.fly&&m.fly.active)&&u>0.4){const zt=26*smooth01((u-0.4)/0.42);if(o.z<zt)o.z=zt;o.vz=0;A.hoverZ=Math.max(A.hoverZ,o.z);}
+   if(u<ABX.cut){if(Math.random()<(0.25+u*0.4)*VFX.q){const an=Math.random()*TAU,R=20+Math.random()*70;VFX.embers(fx,o.x+Math.cos(an)*R,o.y+Math.sin(an)*R*0.6,1,VFX_PAL.absoluto,1,{spd:12,up:60+60*u,grav:-30,life:1});}}
+   else fxConverge(fx,o.x,o.y,z+16,90,2,['255,241,221','255,77,105'],{dur:0.22,dz:20});};}
+
+// 8RN.4 Explosão
+Object.assign(AbsoluteManager.prototype,{
+  dropScar(){if(!this.scar)return;const L=this.g.world.groundFx,i=L.indexOf(this.scar);if(i>=0)L.splice(i,1);this.scar=null;},
+  boom(){const o=this.o,g=this.g,cs=g.combat,fx=cs.fx,cam=g.camera,long=!this.pre||this.pre.long,z=o.z||0,pl=o===g.player;this.pre=null;
+    if(!this.scar){this.scar=new AbxScar(this,o.x,o.y);g.world.groundFx.push(this.scar);}this.scar.boom=true;this.scar.k=1;this.scar.cool=0;
+    const lite=abxLite(g);this.bm={t:0,x:o.x,y:o.y,z,k:long?1:0.75,lite};this.hs=long?0.11:0.06;this.slow=long?0.5:0.2;
+    if(pl){cam.zoomMods.delete('absx');cam.zoomMods.delete('absx2');if(!lite){cam.pushZoom('absb',long?0.72:0.86,0.35);cam.zoomMods.get('absb').cur=long?0.76:0.9;}cam.addTrauma(1);}
+    Mech.radial(g,o,o.x,o.y,ABX.push[0],ABX.push[1],{});for(const e of cs.enemies)if(e.combat.alive&&isFoe(o,e)&&e._pocket===o._pocket&&!e._rHid&&Math.hypot(e.x-o.x,e.y-o.y)<ABX.stunR)e.combat.status.add('atordoado',{dur:ABX.stun,source:o});
+    const P=VFX_PAL.absoluto;VFX.embers(fx,o.x,o.y,z+14,P,46,{min:60,spd:260,up:120,grav:90,life:1.6});VFX.frags(fx,o.x,o.y,z+8,P,22,{spd:190,up:150});for(let i=0,n=lite?5:10;i<n;i++){const a=i/n*TAU;VFX.smoke(fx,o.x+Math.cos(a)*24,o.y+Math.sin(a)*14,3,P,1,{size:1.5,a:0.7,spd:40});fx.burst('dust',o.x+Math.cos(a)*30,o.y+Math.sin(a)*18,1,{scale:1.2});}
+    cs.sfx.play('abxBoom',o,1);},
+  boomTick(dt){if(this.pulse>0)this.pulse=Math.max(0,this.pulse-dt*3);const B=this.bm,o=this.o,g=this.g,fx=g.combat.fx;
+    if(this.pre&&!this.active&&!this.M.find('mira_abs_ativar')){this.pre=null;g.camera.popZoom('absx');g.camera.popZoom('absx2');if(this.scar)this.scar.cool=Math.max(this.scar.cool,0.5);} // interrompida
+    if(B){B.t+=dt;if(B.t>0.5&&!B.after){B.after=1;if(o===g.player)g.camera.addTrauma(0.4);g.combat.sfx.play('abxAfter',o,0.9);}
+      if(Math.random()<dt*26*(1-B.t/ABX.dur)){const a=Math.random()*TAU,R=Math.random()*130;VFX.embers(fx,B.x+Math.cos(a)*R,B.y+Math.sin(a)*R*0.6,70+Math.random()*50,VFX_PAL.absoluto,1,{spd:12,up:-10,grav:26,life:1.8});}
+      if(B.t>=ABX.dur)this.bm=null;}
+    if(this.scar&&!this.pre){this.scar.cool+=dt/ABX.scar;if(this.scar.cool>=1)this.dropScar();}},
+});
+{const AC=AbsoluteManager.prototype.activate;AbsoluteManager.prototype.activate=function(...a){const r=AC.apply(this,a);if(r)this.boom();return r;};
+ const CL=AbsoluteManager.prototype.clear;AbsoluteManager.prototype.clear=function(...a){const r=CL.apply(this,a);this.bm=null;this.pre=null;this.hs=this.slow=0;this.dropScar();for(const k of['absx','absx2','absb'])this.g.camera.popZoom(k);return r;};}
+// instante congelado e câmera lenta: todo o mundo recebe um passo menor (o relógio dos efeitos da explosão continua normal)
+{const F=Game.prototype.fixedUpdate;Game.prototype.fixedUpdate=function(dt){const M=this.abilities,A=M&&M._abs;if(!A)return F.call(this,dt);A.boomTick(dt);if(A.hs>0){A.hs-=dt;return;}
+  if(A.slow>0){const k=lerp(1,0.3,clamp(A.slow/0.5,0,1));A.slow=Math.max(0,A.slow-dt);return F.call(this,dt*k);}return F.call(this,dt);};}
+
+// 8RN.5 Desenho no mundo: escuridão, raios, coluna, leque, ondas e mandala
+function drawAbxPre(c,A,v,t,lw){const o=A.o,u=A.pre.u,z=o.z||0,x=o.x,y=o.y-z-16,cut=clamp((u-ABX.cut)/(1-ABX.cut),0,1),long=A.pre.long,k=smooth01(clamp(u/0.5,0,1));
+  if(A.pre.lite){c.globalAlpha=(long?0.5:0.3)*k+0.25*cut;c.fillStyle='rgb(9,1,6)';c.fillRect(v.x,v.y,v.w,v.h);VFX.glow(c,x,y,46,'255,60,90',0.5*k);}
+  else{const R=Math.max(v.w,v.h)*(1.15-0.4*k-0.3*cut);c.globalAlpha=(long?0.76:0.4)*k+0.2*cut;c.drawImage(abxSprite('dark'),x-R,y-R,R*2,R*2);
+  c.fillStyle='rgb(6,0,4)';const L=x-R,T=y-R,E=x+R,B=y+R;if(L>v.x)c.fillRect(v.x,v.y,L-v.x,v.h);if(E<v.x+v.w)c.fillRect(E,v.y,v.x+v.w-E,v.h);if(T>v.y)c.fillRect(L,v.y,R*2,T-v.y);if(B<v.y+v.h)c.fillRect(L,B,R*2,v.y+v.h-B);}
+  c.globalAlpha=1;c.globalCompositeOperation='lighter';
+  if(u>0.25&&!cut)for(let j=0;j<(A.pre.lite?1:3);j++){const s=Math.floor(t*(7+j)+j*3.3),h=fract(Math.sin(s*12.9+j*7.7)*43758.5);if(h<0.55-u*0.35)continue;const a=h*TAU*7,q=30+fract(h*31)*70,ex=o.x+Math.cos(a)*q,ey=o.y+Math.sin(a)*q*0.6; // raios que descem nas rachaduras
+    VFX.filament(c,ex+(fract(h*17)-0.5)*60,v.y-10,ex,ey,{col:j?'255,70,95':'255,215,150',w:1.1+u,a:0.55+0.4*u,seed:s,t,amp:14,seg:12});VFX.glow(c,ex,ey,9+8*u,'255,90,100',0.7);}
+  if(A.pulse>0){const q=1-A.pulse,r=74*(1-q)+8;c.strokeStyle=`rgba(255,205,140,${0.7*A.pulse})`;c.lineWidth=lw*(2+3*A.pulse);c.beginPath();c.ellipse(o.x,o.y-z*q,r,r*0.6,0,0,TAU);c.stroke();VFX.glow(c,x,y,26+26*A.pulse,'255,60,90',0.6*A.pulse);}
+  if(u>0.5&&!cut){const w=(u-0.5)*26*(0.85+0.15*Math.sin(t*40));c.globalAlpha=0.5;c.drawImage(abxSprite('beam'),x-w,v.y-4,w*2,o.y-v.y+4);c.globalAlpha=1;}
+  if(cut){const r=70*(1-cut)+4;c.strokeStyle=`rgba(255,241,221,${0.4+0.6*cut})`;c.lineWidth=lw*3;c.beginPath();c.arc(x,y,r,0,TAU);c.stroke();VFX.glow(c,x,y,10+18*cut,'255,241,221',0.6+0.4*cut);}}
+function drawAbxBoom(c,A,v,t,lw){const B=A.bm,q=B.t,k=B.k,x=B.x,y=B.y-B.z-14,f=typeof FXOPT!=='undefined'?FXOPT.flash:1,e=u=>1-Math.pow(1-clamp(u,0,1),3);c.globalCompositeOperation='lighter';
+  const s=e(q/0.7);if(q<0.9){const R=(90+260*s)*k*(B.lite?0.6:1);c.save();c.translate(x,y);c.globalAlpha=(1-q/0.9)*(0.35+0.6*f);c.rotate(q*0.5);c.drawImage(abxSprite('rays'),-R,-R,R*2,R*2);if(!B.lite){c.rotate(-q*1.3);c.drawImage(abxSprite('rays'),-R*0.6,-R*0.6,R*1.2,R*1.2);}c.restore();}
+  if(q<1.3){const h=1-q/1.3,w=(16+44*Math.pow(h,0.6)*Math.min(1,q/0.05+0.5))*k*(1+0.06*Math.sin(t*60));c.globalAlpha=Math.min(1,h*1.7);c.drawImage(abxSprite('beam'),x-w,v.y-4,w*2,Math.max(1,B.y-v.y+4));c.globalAlpha=1;VFX.ground(c,x,B.y,w*2.6,'255,190,120',0.9*h);
+    for(let j=0;j<2;j++)VFX.filament(c,x+(j?-1:1)*w*0.5,B.y,x+(j?1:-1)*w*0.4,v.y-10,{col:j?'255,241,221':'255,70,95',w:1.6,a:0.8*h,seed:j+Math.floor(t*14)*5,t,amp:w*0.5,seg:14});}
+  for(const[d,r,w,col]of[[0,1,7,'255,241,221'],[0.1,0.86,13,'255,60,90'],[0.32,0.7,5,'247,199,128']]){const u=(q-d)/1.05;if(u<=0||u>=1)continue;const R=(14+e(u)*ABX.wave*r)*k,a=Math.pow(1-u,1.4);c.strokeStyle=`rgba(${col},${a})`;c.lineWidth=lw*w*(1-u*0.75);c.beginPath();c.ellipse(x,B.y,R,R*0.6,0,0,TAU);c.stroke();
+    if(!d&&!B.lite){c.globalAlpha=0.35*a;c.drawImage(glowSprite('255,90,90'),x-R,B.y-R*0.6,R*2,R*1.2);c.globalAlpha=1;}}
+  // mandala rúnica atrás e em volta dela
+  const m=e(q/0.45),a=clamp((ABX.dur-q)/1.1,0,1)*0.85;if(a>0.01){const R=(20+44*m)*k,n=arcQ()<0.6?0:18;ARC.ring(c,x,y,R,R,{col:'247,199,128',a,lw:0.9,rot:q*0.7,n,gs:2.6,seed:3});ARC.ring(c,x,y,R*0.8,R*0.8,{col:'255,77,105',a:a*0.9,lw:0.8,rot:-q*1.1,ticks:36});
+    ARC.star(c,x,y,R*0.78,R*0.78,8,3,q*0.5,'247,199,128',a*0.8);ARC.star(c,x,y,R*0.55,R*0.55,6,1,-q*0.8,'255,77,105',a*0.8);}
+  if(q<0.8)for(let j=0;j<(B.lite?4:8);j++){const an=j*TAU/8+q*1.6,R=(26+90*e(q/0.5))*k;VFX.filament(c,x,y,x+Math.cos(an)*R,y+Math.sin(an)*R*0.75,{col:j%2?'255,205,140':'255,60,90',w:1.4,a:1-q/0.8,seed:j*9+Math.floor(t*16),t,amp:R*0.16});}
+  VFX.glow(c,x,y,(60+60*(1-s))*k,'255,241,221',Math.max(0,1-q/0.6));}
+{const D=AbilityFx.draw;AbilityFx.draw=function(c,g,v,cam,t){const M=g.abilities,A=M&&M._abs;if(A&&(A.pre||A.bm)){c.save();if(A.pre)drawAbxPre(c,A,v,t,1/cam.zoom);else drawAbxBoom(c,A,v,t,1/cam.zoom);c.restore();}return D.call(this,c,g,v,cam,t);};}
+// clarão de tela inteira (um só, curto; menor com "Reduzir flashes")
+{const S=CombatSystem.prototype.drawScreen;CombatSystem.prototype.drawScreen=function(c,cam,v){const M=this.g.abilities,B=M&&M._abs&&M._abs.bm;if(B&&B.t<0.5){const q=1-B.t/0.5;c.save();c.fillStyle=B.t<0.1?'rgb(255,244,228)':'rgb(255,150,130)';c.globalAlpha=(B.t<0.1?0.95:0.7*q*q)*FXOPT.flash*B.k;c.fillRect(0,0,cam.vw,cam.vh);c.restore();}return S.call(this,c,cam,v);};}
+
+/* ---------- 8ZC. CONTROLES POR TOQUE (V0.16.3) ----------
    Só existem no modo celular. O jogo continua lendo Input (teclas, botões do mouse e cursor); esta camada traduz os dedos para ele:
    - lado esquerdo: direcional que aparece onde o dedo encosta (Input.stick; no fim do curso, corre);
-   - botões de ataque e de habilidade: tocar usa a mira automática; arrastar mira; soltar executa (ou mantém, conforme a habilidade);
+   - joystick de ataque: tocar atira no mais próximo; puxar atira sem parar naquela direção; segurar parado carrega a rajada (puxar mira, soltar lança);
+   - telecinese ligada: o mesmo joystick leva o que está erguido (quanto mais puxa, mais rápido); soltar NÃO arremessa, o alvo fica parado
+     no ar. Quem arremessa é o botão de poder, que vira "Arremessar";
+   - botão de habilidade: tocar usa a mira automática; arrastar mira; soltar executa (ou mantém, conforme a habilidade);
    - habilidades de escolher alvo ou área: arrastar e soltar confirma; tocar abre a escolha e o próximo toque na tela confirma; X cancela;
-   - dois dedos: zoom (ou altura do que a telecinese segura). */
+   - dois dedos: altura do que a telecinese segura. O zoom é fixo (CEL_VIEW). */
 const TOUCH_ICONS={
   atk:'<circle cx="12" cy="12" r="3.2" fill="currentColor"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/>',
   dodge:'<path d="M4 6l6 6-6 6M11 6l6 6-6 6"/>',up:'<path d="M12 20V5M5 12l7-7 7 7"/>',down:'<path d="M12 4v15M5 12l7 7 7-7"/>',
@@ -12392,18 +12503,23 @@ const TOUCH_ICONS={
   x:'<path d="M6 6l12 12M18 6L6 18"/>',pause:'<path d="M8 5v14M16 5v14"/>',
 };
 const touchSvg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${TOUCH_ICONS[k]}</svg>`;
+// sensibilidade: faixa sem efeito no centro, curso (px) até o máximo e curva (maior = mais suave perto do centro)
+const TSTICK={walk:{R:62,dead:0.14,run:0.95},atk:{R:44,dead:0.3},tk:{R:46,dead:0.12,pow:1.7,v:125},aim:{R:108,min:52,dead:15,pow:1.35},drag:0.55,smooth:20};
+const CEL_VIEW=345; // altura do mundo visível no celular, igual em qualquer aparelho
 const HOLD_ATIV=new Set(['segurar','canalizacao','carregamento','liberacao']);
 
+// no máximo um pedido de disparo a cada 0,1 s (o ritmo real é o do combate)
+const tapGate=T=>{const t=performance.now();if(t-(T._at||0)<100)return false;T._at=t;return true;};
 class TouchControls{
   constructor(g){this.g=g;this.I=g.input;this.ptr=new Map();this.dir=Math.PI/2;this.aim=null;this.pt=null;this.keep=0;this.pinch=null;this.sig={};
     const el=this.el=document.createElement('div');el.id='touch';
     const b=(id,ic,lb)=>`<div class="tb" id="tb-${id}" data-b="${id}"><i></i>${ic?touchSvg(ic):'<img alt="">'}<span>${lb}</span></div>`;
     el.innerHTML=`<div id="tWorld"></div><div id="tStick"><b></b></div>
-      ${b('atk','atk','Ataque')}${b('ab','','')}${b('dodge','dodge','Esquiva')}${b('def','def','Defesa')}${b('tk','tk','Telecinese')}${b('fly','fly','Voo')}${b('down','down','Descer')}${b('cancel','x','Cancelar')}
+      ${b('atk','atk','Ataque').replace('</div>','<b></b></div>')}${b('ab','','')}${b('dodge','dodge','Esquiva')}${b('def','def','Defesa')}${b('tk','tk','Telecinese')}${b('fly','fly','Voo')}${b('down','down','Descer')}${b('cancel','x','Cancelar')}
       <div id="tb-pause" class="tb sm" data-b="pause">${touchSvg('pause')}</div><button id="tAct" type="button"></button><div id="tTip"></div>
       <div id="tPills"><button type="button" id="tCat"></button><button type="button" id="tForm"></button></div>`;
     document.body.appendChild(el);const q=s=>el.querySelector(s);this.world=q('#tWorld');this.stickEl=q('#tStick');this.knob=q('#tStick b');this.b={};for(const e of el.querySelectorAll('[data-b]'))this.b[e.dataset.b]=e;
-    this.act=q('#tAct');this.tip=q('#tTip');this.cat=q('#tCat');this.form=q('#tForm');this.abImg=this.b.ab.querySelector('img');this.abLb=this.b.ab.querySelector('span');
+    this.act=q('#tAct');this.tip=q('#tTip');this.cat=q('#tCat');this.form=q('#tForm');this.abImg=this.b.ab.querySelector('img');this.abLb=this.b.ab.querySelector('span');this.atkKnob=this.b.atk.querySelector('b');
     el.addEventListener('pointerdown',e=>this.down(e));for(const n of['pointerup','pointercancel'])addEventListener(n,e=>this.up(e,n==='pointercancel'));addEventListener('pointermove',e=>this.move(e));
     for(const n of['touchstart','touchmove'])el.addEventListener(n,e=>{if(!e.target.closest('button'))e.preventDefault();},{passive:false}); // sem rolagem, lupa nem mouse simulado
     el.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('gesturestart',e=>{if(Platform.cel)e.preventDefault();});
@@ -12434,23 +12550,24 @@ class TouchControls{
   point(a){if(!a)return null;if(a.e){if(a.e.combat&&!a.e.combat.alive)return null;return this.spot(a.e);}return{x:this.p.x+a.ox,y:this.p.y+a.oy};}
   cursor(w){const g=this.g,m=this.I.mouse,s=g.camera.toScreen(w.x,w.y);m.x=s.x;m.y=s.y;m.moved=true;g.mouseWorld={x:w.x,y:w.y};}
   // ponto indicado por um botão arrastado: a direção do dedo, com alcance proporcional
-  dragPoint(P){const D=P.D,p=this.p,l=Math.hypot(P.dx,P.dy)||1,k=clamp(l/74,0,1),cir=D&&(['selecaoArea','selecaoAlvo'].includes(D.ativacao)||D.alvo==='cursor'||D.alvo==='tk'),R=cir?(this.M.reach(D)||200)*k:130;
-    const a={ox:P.dx/l*R,oy:P.dy/l*R-(cir?0:13)};
+  dragPoint(P){const D=P.D,p=this.p,X=P.ax??P.dx,Y=P.ay??P.dy,l=Math.hypot(X,Y)||1,T=TSTICK.aim,tr=clamp(this.room(P)-6,T.min,T.R),k=Math.pow(clamp((l-T.dead)/(tr-T.dead),0,1),T.pow),cir=D&&(['selecaoArea','selecaoAlvo'].includes(D.ativacao)||D.alvo==='cursor'||D.alvo==='tk'),R=cir?(this.M.reach(D)||200)*k:130;
+    const a={ox:X/l*R,oy:Y/l*R-(cir?0:13)};
     if(cir&&(D.ativacao==='selecaoAlvo'||D.alvo==='tk')){const n=this.near(p.x+a.ox,p.y+a.oy,D.alvo,46,(this.M.reach(D)||200)*1.02);if(n)return{e:n[1]};}
-    else if(!cir){const e=this.foe(260);if(e){const s=this.spot(e);if(Math.abs(angDiff(Math.atan2(P.dy,P.dx),Math.atan2(s.y+13-p.y,s.x-p.x)))<0.16)return{e};}} // ajuda leve de mira
+    else if(!cir){const e=this.foe(260);if(e){const s=this.spot(e);if(Math.abs(angDiff(Math.atan2(Y,X),Math.atan2(s.y+13-p.y,s.x-p.x)))<0.24)return{e};}} // ajuda leve de mira
     return a;}
 
+  // espaço até a borda da tela na direção do arraste: perto da borda o curso encurta, para o alcance máximo continuar possível
+  room(P){const l=Math.hypot(P.dx,P.dy)||1,ux=P.dx/l,uy=P.dy/l;return Math.min(ux>0.01?(innerWidth-P.x0)/ux:ux<-0.01?-P.x0/ux:1e4,uy>0.01?(innerHeight-P.y0)/uy:uy<-0.01?-P.y0/uy:1e4);}
   down(e){if(!Platform.cel||e.target.closest('button'))return;const g=this.g;g.sfx.init();const t=e.target.closest('[data-b]'),b=t&&t.dataset.b;
     if(b==='pause'){if(g.state==='playing')this.push('pause');return;}
     if(!this.playing)return;const P={id:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,dx:0,dy:0,b:b||null,moved:false,t:g.t};
     if(!b){const left=e.clientX<innerWidth*0.4&&e.clientY>innerHeight*0.24,has=[...this.ptr.values()].some(q=>q.kind==='stick');P.kind=left&&!has?'stick':'world';
       if(P.kind==='world'){const W=[...this.ptr.values()].filter(q=>q.kind==='world');if(W.length===1){this.pinch={a:W[0],b:P,d:Math.hypot(W[0].x-P.x,W[0].y-P.y)};W[0].noTap=P.noTap=true;}
-        else if(this.placing()||this.gripping())this.fromFinger(P);}
+        else if(this.placing())this.fromFinger(P);}
       this.ptr.set(P.id,P);if(P.kind==='stick')this.drawStick(P);return;}
     P.kind='btn';t.classList.add('press');this.ptr.set(P.id,P);
-    if(b==='atk'){P.D=null;if(this.placing()){P.mode='confirm';return;}if(this.gripping()){P.mode='throw';return;}
-      P.mode='atk';this.aim=this.auto(null);this.setNow();this.I.mouse.buttons[0]=true;this.push('attack',{mouse:true});}
-    else if(b==='ab'){const id=this.M.selectedId(),D=P.D=id?ABILITY_DEFS[id]:null;if(this.placing()){P.mode='confirm';return;}
+    if(b==='atk'){P.D=null;P.mode=this.placing()?'confirm':this.gripping()?'tk':'atk';P.held=0;}
+    else if(b==='ab'){const id=this.M.selectedId(),D=P.D=id?ABILITY_DEFS[id]:null;if(this.placing()){P.mode='confirm';return;}if(this.gripping()){P.D=null;P.mode='throw';return;}
       if(!D){this.say('Escolha um poder na barra ou em Poderes');return;}
       if(D.ativacao==='alternancia'&&this.M.find(id)){P.mode='off';return;}
       this.aim=this.auto(D);this.setNow();
@@ -12465,21 +12582,23 @@ class TouchControls{
     else if(b==='cancel')this.cancel();}
   fromFinger(P){const w=this.g.camera.toWorld(P.x,P.y),T=this.M.targeting,D=T&&T.def;let a={ox:w.x-this.p.x,oy:w.y-this.p.y};if(D&&T.mode==='alvo'){const n=this.near(w.x,w.y,D.alvo,40);if(n)a={e:n[1]};}this.aim=a;this.setNow();}
   setNow(){const w=this.point(this.aim);if(w)this.cursor(w);}
-  move(e){const P=this.ptr.get(e.pointerId);if(!P)return;P.x=e.clientX;P.y=e.clientY;P.dx=P.x-P.x0;P.dy=P.y-P.y0;if(!P.moved&&Math.hypot(P.dx,P.dy)>13)P.moved=true;
+  move(e){const P=this.ptr.get(e.pointerId);if(!P)return;P.x=e.clientX;P.y=e.clientY;P.dx=P.x-P.x0;P.dy=P.y-P.y0;if(!P.moved&&Math.hypot(P.dx,P.dy)>TSTICK.aim.dead)P.moved=true;
     if(P.kind==='stick'){this.drawStick(P);return;}
-    if(this.pinch&&(P===this.pinch.a||P===this.pinch.b)){const q=this.pinch,d=Math.hypot(q.a.x-q.b.x,q.a.y-q.b.y);if(this.gripping()){if(Math.abs(d-q.d)>16){this.I.wheel+=d>q.d?-60:60;q.d=d;}}else{this.I.wheel+=(q.d-d)*3;q.d=d;}return;}
-    if(P.kind==='world'){if(this.placing()||this.gripping())this.fromFinger(P);return;}
-    if(P.b==='cancel')return;if(P.moved&&['atk','hold','sel','tap','throw','confirm'].includes(P.mode)||P.b==='def'&&P.moved){this.aim=this.dragPoint(P);P.over=this.overCancel(P);}}
+    if(this.pinch&&(P===this.pinch.a||P===this.pinch.b)){const q=this.pinch,d=Math.hypot(q.a.x-q.b.x,q.a.y-q.b.y);if(this.gripping()){if(Math.abs(d-q.d)>16){this.I.wheel+=d>q.d?-60:60;q.d=d;}}return;}
+    if(P.kind==='world'){if(this.placing())this.fromFinger(P);else if(this.gripping()){const z=this.g.camera.zoom,d=TSTICK.drag/z;this.tkMove((P.x-(P.lx??P.x0))*d,(P.y-(P.ly??P.y0))*d);P.lx=P.x;P.ly=P.y;}return;}
+    if(P.b==='atk')this.drawAtk(P);if(P.mode==='tk'||P.mode==='atk')return;if(P.b==='cancel')return;if(P.moved&&['hold','sel','tap','throw','confirm'].includes(P.mode)||P.b==='def'&&P.moved){if(P.mode!=='throw')this.aim=this.dragPoint(P);P.over=this.overCancel(P);}}
   overCancel(P){const r=this.b.cancel.getBoundingClientRect();return r.width>0&&P.x>r.left-14&&P.x<r.right+14&&P.y>r.top-14&&P.y<r.bottom+14;}
   up(e,lost){const P=this.ptr.get(e.pointerId);if(!P)return;this.ptr.delete(e.pointerId);if(P.b&&this.b[P.b])this.b[P.b].classList.remove('press');if(this.pinch&&(P===this.pinch.a||P===this.pinch.b)){this.pinch=null;return;}
     if(P.kind==='stick'){this.stickEl.classList.remove('on');this.setStick(0,0);return;}
     const m=this.I.mouse;if(P.b==='dodge')this.I.down.delete('Space');if(P.b==='down')this.I.down.delete('ControlLeft');if(P.b==='def')this.I.down.delete('KeyE');
-    if(P.mode==='atk'){m.buttons[0]=false;this.keep=0.5;return;}
-    if(P.mode==='hold'){m.buttons[2]=false;if(P.over){for(const r of this.M.runs.slice())if(r.phase==='carregamento'||r.phase==='preparacao')this.M.cancel(r,'cancelada');}this.push('abilityUp',{mouse:true});this.keep=0.5;return;}
+    if(P.b==='atk')this.atkKnob.style.transform='';
+    if(P.mode==='atk'){if(!m.buttons[0]&&!P.stream&&!lost&&this.playing){this.aim=P.moved?this.dragPoint(P):this.auto(null);this.setNow();this.push('attack',{mouse:true});}m.buttons[0]=false;this.keep=0.5;return;}
+    if(P.mode==='tk'){if(!P.moved&&!lost&&this.gripping())this.say('Puxe para mover · Arremessar é o botão ao lado');return;} // soltar deixa o alvo parado no ar
+    if(P.mode==='hold'){if(P.moved&&!P.over){this.aim=this.dragPoint(P);this.setNow();}m.buttons[2]=false;if(P.over){for(const r of this.M.runs.slice())if(r.phase==='carregamento'||r.phase==='preparacao')this.M.cancel(r,'cancelada');}this.push('abilityUp',{mouse:true});this.keep=0.5;return;}
     if(!this.playing)return;
     if(P.kind==='world'){if(!P.noTap&&!lost&&this.placing()){this.fromFinger(P);this.confirm();}return;}
     if(lost)return;
-    if(P.mode==='throw'){if(!P.moved){const f=this.foe(320,null,this.M.tk);if(f)this.aim={e:f};else{const w=this.point(this.aim)||this.point(this.ahead(60)),a=Math.atan2(w.y+13-this.p.y,w.x-this.p.x);this.aim={ox:Math.cos(a)*260,oy:Math.sin(a)*260-13};}}else this.aim=this.dragPoint(P);if(P.over)return;this.setNow();this.push('attack',{mouse:true});this.I.down.delete('KeyQ');this.keep=0.4;return;}
+    if(P.mode==='throw'){if(!P.moved){const f=this.foe(320,null,this.M.tk);if(f)this.aim={e:f};else{const w=this.point(this.aim)||this.point(this.ahead(60)),a=Math.atan2(w.y+13-this.p.y,w.x-this.p.x);this.aim={ox:Math.cos(a)*260,oy:Math.sin(a)*260-13};}}else{if(P.over)return;this.aim=this.dragPoint(P);}this.setNow();this.push('attack',{mouse:true});this.I.down.delete('KeyQ');this.keep=0.4;return;}
     if(P.mode==='off'){this.push('shoot',{mouse:true});this.push('abilityUp',{mouse:true});return;}
     if(P.mode==='tap'){if(P.over)return;this.setNow();this.push('shoot',{mouse:true});this.push('abilityUp',{mouse:true});this.keep=0.6;return;}
     if(P.mode==='sel'){if(P.over){this.cancel();return;}if(P.moved)this.confirm();else if(this.placing())this.say(P.D.ativacao==='selecaoArea'?'Toque no lugar · toque no botão de novo confirma':'Toque no alvo · toque no botão de novo confirma');return;}
@@ -12489,13 +12608,15 @@ class TouchControls{
   // Telecinese livre: um toque ergue o alvo mais próximo; o dedo na tela move; ataque arremessa; outro toque solta
   tkToggle(){const T=this.M.tk;if(!T)return;if(this.I.down.has('KeyQ')||this.gripping()){this.I.down.delete('KeyQ');T.releaseAll('solto');this.aim=null;return;}
     const R=T.range(),n=this.near(this.p.x+Math.cos(this.dir)*40,this.p.y+Math.sin(this.dir)*40,'tk',R,R,e=>!T.can(e));if(!n){this.say('Nada para erguer por perto');return;}
-    this.aim={e:n[1]};this.setNow();this.I.down.add('KeyQ');this.push('tk');this._tkWait=4;this.keep=0.3;this.say('Mova o dedo na tela para levar · Ataque arremessa');}
-  setStick(x,y){const I=this.I,l=Math.hypot(x,y);for(const k of['KeyW','KeyA','KeyS','KeyD'])I.down.delete(k);if(l<0.18){I.stick=null;I.down.delete('ShiftLeft');return;}
-    const a=Math.atan2(y,x);this.dir=a;I.stick={x:x/l,y:y/l,run:l>0.9};const c=Math.cos(a),s=Math.sin(a);if(c>0.38)I.down.add('KeyD');if(c<-0.38)I.down.add('KeyA');if(s>0.38)I.down.add('KeyS');if(s<-0.38)I.down.add('KeyW');
-    const F=this.M.fly;if(F&&F.active&&l>0.9)I.down.add('ShiftLeft');else I.down.delete('ShiftLeft');} // Shift muda o efeito de alguns poderes: em terra, a corrida vem só do direcional
-  drawStick(P){const R=54,l=Math.hypot(P.dx,P.dy);if(l>R*1.35){P.x0=P.x-P.dx/l*R*1.35;P.y0=P.y-P.dy/l*R*1.35;P.dx=P.x-P.x0;P.dy=P.y-P.y0;}const k=Math.min(1,R/(l||1));
-    this.stickEl.classList.add('on');this.stickEl.style.transform=`translate(${P.x0-62}px,${P.y0-62}px)`;this.knob.style.transform=`translate(${P.dx*k}px,${P.dy*k}px)`;this.setStick(P.dx/R,P.dy/R);this.stickEl.classList.toggle('run',l/R>0.9);}
-  release(){for(const P of this.ptr.values())if(P.b&&this.b[P.b])this.b[P.b].classList.remove('press');this.ptr.clear();this.pinch=null;this.aim=null;this.stickEl.classList.remove('on');this.I.stick=null;this.I.down.clear();this.I.mouse.buttons.fill(false);}
+    this.aim={e:n[1]};this.setNow();this._tkE=n[1];this.I.down.add('KeyQ');this.push('tk');this._tkWait=4;this.keep=0.3;this.say('Joystick move · Arremessar lança · Soltar larga');}
+  tkMove(dx,dy){const A=this.aim;if(!A||A.e)return;const R=this.M.tk.range()*0.95;A.ox+=dx;A.oy+=dy;const l=Math.hypot(A.ox,A.oy);if(l>R){A.ox*=R/l;A.oy*=R/l;}}
+  setStick(x,y){const I=this.I,l=Math.hypot(x,y);for(const k of['KeyW','KeyA','KeyS','KeyD'])I.down.delete(k);if(l<TSTICK.walk.dead){I.stick=null;I.down.delete('ShiftLeft');return;}
+    const a=Math.atan2(y,x);this.dir=a;const W=TSTICK.walk,run=l>W.run;I.stick={x:x/l,y:y/l,run,mag:run?1:lerp(0.35,1,clamp((l-W.dead)/0.62,0,1))};const c=Math.cos(a),s=Math.sin(a);if(c>0.38)I.down.add('KeyD');if(c<-0.38)I.down.add('KeyA');if(s>0.38)I.down.add('KeyS');if(s<-0.38)I.down.add('KeyW');
+    const F=this.M.fly;if(F&&F.active&&l>W.run)I.down.add('ShiftLeft');else I.down.delete('ShiftLeft');} // Shift muda o efeito de alguns poderes: em terra, a corrida vem só do direcional
+  drawAtk(P){const R=34,l=Math.hypot(P.dx,P.dy)||1,k=Math.min(1,R/l);this.atkKnob.style.transform=`translate(${P.dx*k}px,${P.dy*k}px)`;}
+  drawStick(P){const R=TSTICK.walk.R,l=Math.hypot(P.dx,P.dy);if(l>R*1.35){P.x0=P.x-P.dx/l*R*1.35;P.y0=P.y-P.dy/l*R*1.35;P.dx=P.x-P.x0;P.dy=P.y-P.y0;}const k=Math.min(1,R/(l||1));
+    this.stickEl.classList.add('on');this.stickEl.style.transform=`translate(${P.x0-70}px,${P.y0-70}px)`;this.knob.style.transform=`translate(${P.dx*k}px,${P.dy*k}px)`;this.setStick(P.dx/R,P.dy/R);this.stickEl.classList.toggle('run',l/R>TSTICK.walk.run);}
+  release(){for(const P of this.ptr.values())if(P.b&&this.b[P.b])this.b[P.b].classList.remove('press');this.atkKnob.style.transform='';this.ptr.clear();this.pinch=null;this.aim=null;this.stickEl.classList.remove('on');this.I.stick=null;this.I.down.clear();this.I.mouse.buttons.fill(false);}
   say(t){this.tip.textContent=t;this.tip.classList.toggle('on',!!t);clearTimeout(this._tt);if(t)this._tt=setTimeout(()=>this.tip.classList.remove('on'),3000);}
 
   // antes de cada quadro: posiciona o cursor do jogo conforme o que os dedos estão fazendo
@@ -12503,50 +12624,64 @@ class TouchControls{
     if(!this.playing){if(this.ptr.size||I.stick)this.release();if(g.state!=='playing')return;}
     this.keep=Math.max(0,this.keep-dt);const grip=this.gripping(),place=this.placing();
     if(I.down.has('KeyQ')&&!grip){if(this._tkWait>0)this._tkWait--;else I.down.delete('KeyQ');} // não conseguiu erguer, ou o alvo se perdeu
-    if(grip){if(this.aim&&this.aim.e&&!place&&!this.dragging()){const w=this.spot(this.aim.e);this.aim={ox:clamp(w.x-this.p.x,-70,70)||Math.cos(this.dir)*50,oy:clamp(w.y-this.p.y,-60,50)};}
-      if(!this.aim)this.aim=this.ahead(55);}
-    const busy=place||grip||this.dragging()||this.keep>0||[...this.ptr.values()].some(P=>P.kind==='btn'&&['atk','hold','sel'].includes(P.mode)||P.b==='def');
+    this.sticks(dt,grip);
+    if(grip&&!place){const T=this.M.tk,en=T.grip.find(q=>q.mode!=='orbit'&&q.mode!=='freeze');if(this.aim&&!this.aim.e&&!this._gr&&en)this.aim=null;
+      if(!this._gr||!this.aim||this.aim.e&&!this.dragging()){const e=en.e;this.aim={ox:e.x-en.off.x-this.p.x,oy:e.y-en.off.y-(en.alt??T.alt)-this.p.y};this.tkMove(0,0);}} // começa exatamente onde o alvo está
+    this._gr=grip&&!place;
+    const busy=place||grip||this.dragging()||this.keep>0||[...this.ptr.values()].some(P=>P.kind==='btn'&&(P.mode==='atk'&&(P.stream||I.mouse.buttons[0])||['hold','sel'].includes(P.mode))||P.b==='def');
     if(!busy)this.aim=null;let w=this.point(this.aim);if(!w){this.aim=null;w=this.point(this.ahead(120));}this.cursor(w);I.mouse.inside=busy;}
-  dragging(){for(const P of this.ptr.values())if(P.kind==='btn'&&P.moved)return true;return false;}
+  dragging(){for(const P of this.ptr.values())if(P.kind==='btn'&&P.moved&&P.mode!=='tk'&&P.mode!=='throw')return true;return false;}
+  // joystick da direita e suavização do arraste (tira o tremor do dedo)
+  sticks(dt,grip){const I=this.I,q=1-Math.exp(-dt*TSTICK.smooth);this.line=this.thr=null;
+    for(const P of this.ptr.values()){if(P.kind!=='btn')continue;P.held=(P.held||0)+dt;if(P.held<0.16){P.ax=P.dx;P.ay=P.dy;}else{P.ax+=(P.dx-P.ax)*q;P.ay+=(P.dy-P.ay)*q;}const l=Math.hypot(P.ax,P.ay);
+      if(P.mode==='tk'){if(!grip)continue;const S=TSTICK.tk,k=clamp((l/S.R-S.dead)/(1-S.dead),0,1);if(k>0){const v=S.v*Math.pow(k,S.pow)*dt;this.tkMove(P.ax/l*v,P.ay/l*v);}}
+      else if(P.mode==='atk'){const cb=this.p.combat,far=l/TSTICK.atk.R>TSTICK.atk.dead;
+        if(I.mouse.buttons[0]&&far&&!cb._rc&&this.p.def.basico==='disparos'){I.mouse.buttons[0]=false;P.stream=true;} // puxou antes de carregar: passa a atirar em sequência
+        if(I.mouse.buttons[0]){this.aim=far?this.dragPoint(P):this.auto(null);if(far)this.line=1;}
+        else if(far){P.stream=true;this.aim=this.dragPoint(P);this.line=1;if(!cb.action&&cb.can('act')&&tapGate(this)){this.setNow();this.push('attack',{mouse:true});}}
+        else if(P.stream)this.aim=null;
+        else if(P.held>0.14){this.aim=this.auto(null);this.setNow();I.mouse.buttons[0]=true;this.push('attack',{mouse:true});}}
+      else if(P.moved&&P.mode==='throw'){this.thr=this.dragPoint(P);this.line=1;} // só indica a direção: o alvo não sai do lugar
+      else if(P.moved&&['hold','sel','tap','confirm'].includes(P.mode)||P.moved&&P.b==='def'){this.aim=this.dragPoint(P);if(P.mode!=='sel'&&P.mode!=='confirm')this.line=1;}}}
 
   // aparência dos botões (só muda o que precisa)
   put(k,v,f){if(this.sig[k]!==v){this.sig[k]=v;f(v);}}
   draw(){const g=this.g,M=this.M,p=this.p,cb=p.combat,on=this.playing;this.put('on',on,v=>this.el.classList.toggle('off',!v));if(!on)return;
     const cls=(b,c,v)=>this.put(b+c,!!v,x=>this.b[b].classList.toggle(c,x)),cd=(b,f)=>this.put(b+'cd',Math.round(clamp(f,0,1)*50)*2,x=>{this.b[b].firstChild.style.background=x?`linear-gradient(to top,rgba(6,4,10,.72) ${x}%,transparent ${x}%)`:'none';});
-    const id=M.selectedId(),SI=id?M.slotInfo(id):null;this.put('ab',id||'',v=>{this.abImg.src=v?iconURL(v):'';this.abImg.style.display=v?'':'none';});
-    const lb=!SI?'Escolha':SI.cd>0.05?SI.cd.toFixed(1)+' s':SI.active&&SI.D.ativacao==='alternancia'?'Desligar':this.placing()?'Confirmar':SI.D.nome;this.put('abl',lb,v=>{this.abLb.textContent=v;});
-    cd('ab',SI?SI.cdFrac:0);cls('ab','on',SI&&SI.active);cls('ab','no',SI&&SI.noEnergy&&!SI.active);cls('ab','alvo',this.placing());
-    const F=M.fly,air=!!(F&&F.active);cls('fly','hide',!F);cls('fly','on',air);cls('down','hide',!air);cls('tk','hide',!M.tk);cls('tk','on',this.gripping());cls('def','on',cb.defending);
+    const gr=this.gripping(),id=gr?p.def.id+'_tk_arremesso':M.selectedId(),SI=id&&!gr?M.slotInfo(id):null;this.put('ab',id||'',v=>{this.abImg.src=v?iconURL(v):'';this.abImg.style.display=v?'':'none';});
+    const lb=gr?'Arremessar':!SI?'Escolha':SI.cd>0.05?SI.cd.toFixed(1)+' s':SI.active&&SI.D.ativacao==='alternancia'?'Desligar':this.placing()?'Confirmar':SI.D.nome;this.put('abl',lb,v=>{this.abLb.textContent=v;});
+    cd('ab',SI?SI.cdFrac:0);cls('ab','on',SI&&SI.active);cls('ab','no',SI&&SI.noEnergy&&!SI.active);cls('ab','alvo',this.placing()||gr);
+    const F=M.fly,air=!!(F&&F.active);cls('fly','hide',!F);cls('fly','on',air);cls('down','hide',!air);cls('tk','hide',!M.tk);cls('tk','on',gr);this.put('tkl',gr,v=>{this.b.tk.querySelector('span').textContent=v?'Soltar':'Telecinese';});cls('def','on',cb.defending);
     this.put('air',air,v=>{this.b.dodge.querySelector('svg').outerHTML=touchSvg(v?'up':'dodge');this.b.dodge.querySelector('span').textContent=v?'Subir':'Esquiva';});
-    cd('dodge',air?0:!cb.can('dodge')?1:cb.cd.dodge/DODGE.cd);cls('atk','alvo',this.gripping());this.put('atkl',this.gripping()?'Arremessar':this.placing()?'Confirmar':'Ataque',v=>{this.b.atk.querySelector('span').textContent=v;});
-    cls('cancel','hide',!(this.placing()||[...this.ptr.values()].some(P=>P.moved&&['sel','tap','hold'].includes(P.mode))));cls('cancel','on',[...this.ptr.values()].some(P=>P.over));
+    cd('dodge',air?0:!cb.can('dodge')?1:cb.cd.dodge/DODGE.cd);cls('atk','on',gr);this.put('atkl',gr?'Mover':this.placing()?'Confirmar':'Ataque',v=>{this.b.atk.querySelector('span').textContent=v;this.b.atk.querySelector('svg').outerHTML=touchSvg(v==='Mover'?'tk':'atk');});
+    cls('cancel','hide',!(this.placing()||[...this.ptr.values()].some(P=>P.moved&&['sel','tap','hold','throw'].includes(P.mode))));cls('cancel','on',[...this.ptr.values()].some(P=>P.over));
     const pr=g.prompt&&!g.prompt.startsWith('Inspecionar')&&!this.placing()?g.prompt:'';this.put('act',pr,v=>{this.act.textContent=v;this.act.style.display=v?'':'none';});
     const C=catsOf(M)[catOfSet(M,M.setIdx)];this.put('cat',C?C.nome:'Poderes',v=>{this.cat.innerHTML=`<small>Poderes</small>${v}`;});
     this.put('form',!g.manifSel||!M.abs?'':MANIF_LIST[g.manifSel.cur()].nome,v=>{this.form.style.display=v?'':'none';this.form.innerHTML=`<small>Manifestação</small>${v}`;});}
 }
 
-/* ---------- 8ZD. VERSÃO CELULAR: MENU, PODERES E DESEMPENHO (V0.16.2) ----------
-   Seletor Computador/Celular no menu inicial, seleção reduzida de poderes (32 da Mira, 8 da Nara), telas adaptadas e opções leves.
+/* ---------- 8ZD. VERSÃO CELULAR: MENU, PODERES E DESEMPENHO (V0.16.3) ----------
+   Seletor Computador/Celular no menu inicial, seleção reduzida de poderes (50 da Mira, 10 da Nara), telas adaptadas e opções leves.
    As habilidades são as mesmas da versão de computador: aqui só se escolhe quais aparecem e em que categoria. */
 const CEL_CATS={
   mira:[
-    {id:'caos',nome:'Magia do Caos',icone:'mira_projetil',ids:['mira_projetil','mira_esfera','mira_torrente','mira_onda','mira_eclosao','mira_vortice'],desc:'Disparos, ondas e explosões.'},
-    {id:'tk',nome:'Telecinese',icone:'mira_tk_levitacao',ids:['mira_tk_levitacao','mira_tk_arremesso','mira_tk_repulsao','mira_tk_coletiva'],desc:'Erguer, arremessar e repelir.'},
-    {id:'defesa',nome:'Defesa e movimento',rotulo:'Defesa e voo',icone:'mira_escudo',ids:['mira_escudo','mira_cupula','mira_voo','mira_impulso','mira_s_teleporte'],desc:'Escudo, cúpula, voo e teletransporte.'},
-    {id:'mente',nome:'Mente',icone:'mira_controle',ids:['mira_controle','mira_sono','mira_pesadelo'],desc:'Controlar, adormecer e assustar.'},
-    {id:'realidade',nome:'Realidade',icone:'mira_reescrita',ids:['mira_hex','mira_reescrita','mira_transmutar','mira_r_travessia'],desc:'Hex, reescrita, transmutação e outras realidades.'},
-    {id:'tempo',nome:'Tempo',icone:'mira_t_paralisacao',ids:['mira_t_paralisacao','mira_t_reversao'],desc:'Parar e voltar o tempo.'},
-    {id:'darkhold',nome:'Darkhold',icone:'mira_dk_correntes',ids:['mira_darkhold','mira_dk_correntes','mira_dk_invocacao'],desc:'Magia proibida: exige a Manifestação Sombria.'},
-    {id:'absoluto',nome:'Caos Absoluto',icone:'mira_x_singularidade',ids:['mira_x_tempestade','mira_x_singularidade','mira_x_aniquilacao','mira_x_julgamento','mira_x_restauracao_total'],desc:'Os maiores poderes: exigem o Caos Absoluto.'},
+    {id:'caos',nome:'Magia do Caos',icone:'mira_projetil',ids:['mira_projetil','mira_esfera','mira_torrente','mira_onda','mira_eclosao','mira_vortice','mira_enxame','mira_erupcao'],desc:'Disparos, ondas e explosões.'},
+    {id:'tk',nome:'Telecinese',icone:'mira_tk_levitacao',ids:['mira_tk_levitacao','mira_tk_arremesso','mira_tk_repulsao','mira_tk_coletiva','mira_tk_esmagamento','mira_tk_orbita','mira_tk_turbilhao'],desc:'Erguer, arremessar, girar e esmagar.'},
+    {id:'defesa',nome:'Defesa e movimento',rotulo:'Defesa e voo',icone:'mira_escudo',ids:['mira_escudo','mira_cupula','mira_voo','mira_impulso','mira_s_teleporte','mira_barreira','mira_impacto'],desc:'Escudo, cúpula, voo e teletransporte.'},
+    {id:'mente',nome:'Mente',icone:'mira_controle',ids:['mira_controle','mira_sono','mira_pesadelo','mira_hipnose','mira_confusao'],desc:'Controlar, adormecer e assustar.'},
+    {id:'realidade',nome:'Realidade',icone:'mira_reescrita',ids:['mira_hex','mira_reescrita','mira_transmutar','mira_r_travessia','mira_criar','mira_r_ruptura'],desc:'Hex, reescrita, transmutação e outras realidades.'},
+    {id:'tempo',nome:'Tempo e espaço',icone:'mira_t_paralisacao',ids:['mira_t_paralisacao','mira_t_reversao','mira_t_aceleracao','mira_s_prisao'],desc:'Parar, voltar e acelerar o tempo; prisão dimensional.'},
+    {id:'darkhold',nome:'Darkhold',icone:'mira_dk_correntes',ids:['mira_darkhold','mira_dk_correntes','mira_dk_invocacao','mira_dk_maldicao','mira_dk_selo'],desc:'Magia proibida: exige a Manifestação Sombria.'},
+    {id:'absoluto',nome:'Caos Absoluto',icone:'mira_x_singularidade',ids:['mira_x_tempestade','mira_x_singularidade','mira_x_aniquilacao','mira_x_julgamento','mira_x_restauracao_total','mira_x_chuva','mira_x_vortice','mira_x_avatar'],desc:'Os maiores poderes: exigem o Caos Absoluto.'},
   ],
   nara:[
-    {id:'forca',nome:'Força telecinética',icone:'nara_tk_repulsao',ids:['nara_tk_repulsao','nara_tk_arremesso','nara_tk_atracao','nara_tk_tempestade'],desc:'Empurrar, arremessar, puxar e a tempestade.'},
-    {id:'controle',nome:'Controle telecinético',icone:'nara_tk_suspensao',ids:['nara_tk_suspensao','nara_tk_imobilizacao','nara_tk_compressao','nara_tk_coletiva'],desc:'Suspender, prender e comprimir.'},
+    {id:'forca',nome:'Força telecinética',icone:'nara_tk_repulsao',ids:['nara_tk_repulsao','nara_tk_arremesso','nara_tk_atracao','nara_tk_tempestade','nara_tk_orbita'],desc:'Empurrar, arremessar, puxar e a tempestade.'},
+    {id:'controle',nome:'Controle telecinético',icone:'nara_tk_suspensao',ids:['nara_tk_suspensao','nara_tk_imobilizacao','nara_tk_compressao','nara_tk_coletiva','nara_tk_desarme'],desc:'Suspender, prender e comprimir.'},
   ]};
 const PC_CATS={mira:CATEGORY_DEFS.mira.slice(),nara:CATEGORY_DEFS.nara.slice()},PC_CONTROLS=CONTROLS.slice(),PC_TIPS=LOAD_TIPS.slice();
-const CEL_CONTROLS=[['Lado\u00a0esquerdo','Andar (até o fim: correr)'],['Ataque','Tocar: mira sozinho · arrastar: mira · segurar: carrega a rajada (Mira)'],['Poder','Tocar usa · arrastar mira · soltar lança'],['Alvo\u00a0ou\u00a0área','Arraste e solte, ou toque no botão e depois no lugar'],
-  ['Barra\u00a0de\u00a0baixo','Escolher o poder'],['Poderes','Categorias (pausa o jogo)'],['Manifestação','Normal, Darkhold ou Caos Absoluto (Mira)'],['Telecinese','Erguer · dedo na tela leva · Ataque arremessa'],['Voo','Liga e desliga · Subir e Descer'],['Dois\u00a0dedos','Zoom · altura do que a telecinese segura']];
-const CEL_TIPS=['Toque em Ataque para atirar no inimigo mais próximo; segure para carregar uma rajada maior.','Arraste o botão do poder para mirar e solte para lançar.','O botão Poderes abre as categorias e pausa o jogo.','Toque em Telecinese para erguer algo e em Ataque para arremessar.',
+const CEL_CONTROLS=[['Lado\u00a0esquerdo','Andar (puxe pouco: devagar · até o fim: correr)'],['Ataque','Joystick · puxar: atira sem parar · tocar: um tiro · segurar parado: carrega a rajada (Mira)'],['Poder','Tocar usa · arrastar mira · soltar lança'],['Alvo\u00a0ou\u00a0área','Arraste e solte, ou toque no botão e depois no lugar'],
+  ['Barra\u00a0de\u00a0baixo','Escolher o poder'],['Poderes','Categorias (pausa o jogo)'],['Manifestação','Normal, Darkhold ou Caos Absoluto (Mira)'],['Telecinese','Erguer · o joystick move · o botão ao lado arremessa'],['Voo','Liga e desliga · Subir e Descer'],['Dois\u00a0dedos','Altura do que a telecinese segura']];
+const CEL_TIPS=['Puxe o joystick de Ataque para atirar sem parar; segure parado para carregar uma rajada maior.','Arraste o botão do poder para mirar e solte para lançar.','O botão Poderes abre as categorias e pausa o jogo.','Com a Telecinese, o joystick leva o alvo; soltar o joystick não arremessa: use o botão Arremessar.',
   'O botão Manifestação muda a Mira para Darkhold ou Caos Absoluto.','Arraste o poder até o X para desistir.','Se o jogo ficar pesado, use a qualidade Baixa e feche outros aplicativos.'];
 // Conjuntos do celular: ficam depois dos de computador, que são esvaziados; assim os índices usados pelo resto do jogo não mudam
 function celSets(M,id){const L=CEL_CATS[id];if(!L)return;const n=ABILITY_SETS.length;for(let i=0;i<n;i++)if(M.sets[i])M.sets[i].slots=Array(10).fill(null);M.sets.length=n;
@@ -12588,6 +12723,7 @@ const celTxt=t=>String(t).replace(/ Opções em Esc → Modo de treinamento\./,'
 const celPortrait=()=>innerHeight>innerWidth;
 {const F=Game.prototype.frame;Game.prototype.frame=function(now){const T=this.touch;if(!Platform.cel||!T||!this.ready)return F.call(this,now);
   if(celPortrait()&&this.state==='playing')this.setPaused(true);
+  const cm=this.camera;cm.targetZoom=cm.userZoom=clamp(innerHeight/CEL_VIEW,0.75,2)/cm.resScale; // distância fixa
   T.update(this.frameDt||0.016);const r=F.call(this,now);T.draw();
   const M=this.abilities,fm=this.manifSel&&M.abs?this.manifSel.cur():0;if(fm!==this._celF){const was=this._celF;this._celF=fm;if(was!=null){const L=catsOf(M),cur=L[catOfSet(M,M.setIdx)],go=k=>selectCategory(this,L.findIndex(c=>c.id===k),0);
     if(fm===2){go('absoluto');M.selectSlot(0);}else if(fm===1){go('darkhold');M.selectSlot(1);}else if(cur&&(cur.id==='absoluto'||cur.id==='darkhold')){go('caos');M.selectSlot(0);}}}
@@ -12600,6 +12736,8 @@ const celPortrait=()=>innerHeight>innerWidth;
 // Menus de escolha dentro da tela, com botão de cancelar
 {const O=CtxMenu.open;CtxMenu.open=function(g,title,lines,opts,at){O.call(this,g,title,lines,opts,at);if(!Platform.cel||!this.el)return;const d=this.el,b=document.createElement('button');b.className='btn sm';b.style.cssText='display:block;width:100%;margin-top:8px;text-align:center';b.textContent='Cancelar';b.onclick=e=>{e.stopPropagation();this.close();};d.lastChild.replaceWith(b);
   d.classList.add('cel-ctx');d.style.left=d.style.top='';for(const x of d.querySelectorAll('button'))x.textContent=celTxt(x.textContent.replace(/^\d+\. /,''));};}
+// linha de mira do arraste
+{const D=AbilityFx.draw;AbilityFx.draw=function(c,g,v,cam,t){const T=g.touch;if(Platform.cel&&T&&T.line&&(T.thr||T.aim)){const p=g.player,w=T.point(T.thr||T.aim);if(w){const y0=p.y-13-(p.z||0),dx=w.x-p.x,dy=w.y-(p.y-13),l=Math.hypot(dx,dy)||1,L=Math.min(Math.max(l,60),110);c.save();c.strokeStyle='rgba(255,241,221,.6)';c.lineWidth=1.1;c.setLineDash([4,4]);c.lineDashOffset=-t*24;c.beginPath();c.moveTo(p.x+dx/l*14,y0+dy/l*14);c.lineTo(p.x+dx/l*L,y0+dy/l*L);c.stroke();c.restore();}}return D.call(this,c,g,v,cam,t);};}
 
 /* ---------- 99. INÍCIO ----------
    Cria o jogo depois que todos os módulos (inclusive os que alteram a classe Game) foram carregados. Deve ser sempre o último do manifesto.

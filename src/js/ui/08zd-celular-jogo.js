@@ -1,25 +1,25 @@
-/* ---------- 8ZD. VERSÃO CELULAR: MENU, PODERES E DESEMPENHO (V0.16.2) ----------
-   Seletor Computador/Celular no menu inicial, seleção reduzida de poderes (32 da Mira, 8 da Nara), telas adaptadas e opções leves.
+/* ---------- 8ZD. VERSÃO CELULAR: MENU, PODERES E DESEMPENHO (V0.16.3) ----------
+   Seletor Computador/Celular no menu inicial, seleção reduzida de poderes (50 da Mira, 10 da Nara), telas adaptadas e opções leves.
    As habilidades são as mesmas da versão de computador: aqui só se escolhe quais aparecem e em que categoria. */
 const CEL_CATS={
   mira:[
-    {id:'caos',nome:'Magia do Caos',icone:'mira_projetil',ids:['mira_projetil','mira_esfera','mira_torrente','mira_onda','mira_eclosao','mira_vortice'],desc:'Disparos, ondas e explosões.'},
-    {id:'tk',nome:'Telecinese',icone:'mira_tk_levitacao',ids:['mira_tk_levitacao','mira_tk_arremesso','mira_tk_repulsao','mira_tk_coletiva'],desc:'Erguer, arremessar e repelir.'},
-    {id:'defesa',nome:'Defesa e movimento',rotulo:'Defesa e voo',icone:'mira_escudo',ids:['mira_escudo','mira_cupula','mira_voo','mira_impulso','mira_s_teleporte'],desc:'Escudo, cúpula, voo e teletransporte.'},
-    {id:'mente',nome:'Mente',icone:'mira_controle',ids:['mira_controle','mira_sono','mira_pesadelo'],desc:'Controlar, adormecer e assustar.'},
-    {id:'realidade',nome:'Realidade',icone:'mira_reescrita',ids:['mira_hex','mira_reescrita','mira_transmutar','mira_r_travessia'],desc:'Hex, reescrita, transmutação e outras realidades.'},
-    {id:'tempo',nome:'Tempo',icone:'mira_t_paralisacao',ids:['mira_t_paralisacao','mira_t_reversao'],desc:'Parar e voltar o tempo.'},
-    {id:'darkhold',nome:'Darkhold',icone:'mira_dk_correntes',ids:['mira_darkhold','mira_dk_correntes','mira_dk_invocacao'],desc:'Magia proibida: exige a Manifestação Sombria.'},
-    {id:'absoluto',nome:'Caos Absoluto',icone:'mira_x_singularidade',ids:['mira_x_tempestade','mira_x_singularidade','mira_x_aniquilacao','mira_x_julgamento','mira_x_restauracao_total'],desc:'Os maiores poderes: exigem o Caos Absoluto.'},
+    {id:'caos',nome:'Magia do Caos',icone:'mira_projetil',ids:['mira_projetil','mira_esfera','mira_torrente','mira_onda','mira_eclosao','mira_vortice','mira_enxame','mira_erupcao'],desc:'Disparos, ondas e explosões.'},
+    {id:'tk',nome:'Telecinese',icone:'mira_tk_levitacao',ids:['mira_tk_levitacao','mira_tk_arremesso','mira_tk_repulsao','mira_tk_coletiva','mira_tk_esmagamento','mira_tk_orbita','mira_tk_turbilhao'],desc:'Erguer, arremessar, girar e esmagar.'},
+    {id:'defesa',nome:'Defesa e movimento',rotulo:'Defesa e voo',icone:'mira_escudo',ids:['mira_escudo','mira_cupula','mira_voo','mira_impulso','mira_s_teleporte','mira_barreira','mira_impacto'],desc:'Escudo, cúpula, voo e teletransporte.'},
+    {id:'mente',nome:'Mente',icone:'mira_controle',ids:['mira_controle','mira_sono','mira_pesadelo','mira_hipnose','mira_confusao'],desc:'Controlar, adormecer e assustar.'},
+    {id:'realidade',nome:'Realidade',icone:'mira_reescrita',ids:['mira_hex','mira_reescrita','mira_transmutar','mira_r_travessia','mira_criar','mira_r_ruptura'],desc:'Hex, reescrita, transmutação e outras realidades.'},
+    {id:'tempo',nome:'Tempo e espaço',icone:'mira_t_paralisacao',ids:['mira_t_paralisacao','mira_t_reversao','mira_t_aceleracao','mira_s_prisao'],desc:'Parar, voltar e acelerar o tempo; prisão dimensional.'},
+    {id:'darkhold',nome:'Darkhold',icone:'mira_dk_correntes',ids:['mira_darkhold','mira_dk_correntes','mira_dk_invocacao','mira_dk_maldicao','mira_dk_selo'],desc:'Magia proibida: exige a Manifestação Sombria.'},
+    {id:'absoluto',nome:'Caos Absoluto',icone:'mira_x_singularidade',ids:['mira_x_tempestade','mira_x_singularidade','mira_x_aniquilacao','mira_x_julgamento','mira_x_restauracao_total','mira_x_chuva','mira_x_vortice','mira_x_avatar'],desc:'Os maiores poderes: exigem o Caos Absoluto.'},
   ],
   nara:[
-    {id:'forca',nome:'Força telecinética',icone:'nara_tk_repulsao',ids:['nara_tk_repulsao','nara_tk_arremesso','nara_tk_atracao','nara_tk_tempestade'],desc:'Empurrar, arremessar, puxar e a tempestade.'},
-    {id:'controle',nome:'Controle telecinético',icone:'nara_tk_suspensao',ids:['nara_tk_suspensao','nara_tk_imobilizacao','nara_tk_compressao','nara_tk_coletiva'],desc:'Suspender, prender e comprimir.'},
+    {id:'forca',nome:'Força telecinética',icone:'nara_tk_repulsao',ids:['nara_tk_repulsao','nara_tk_arremesso','nara_tk_atracao','nara_tk_tempestade','nara_tk_orbita'],desc:'Empurrar, arremessar, puxar e a tempestade.'},
+    {id:'controle',nome:'Controle telecinético',icone:'nara_tk_suspensao',ids:['nara_tk_suspensao','nara_tk_imobilizacao','nara_tk_compressao','nara_tk_coletiva','nara_tk_desarme'],desc:'Suspender, prender e comprimir.'},
   ]};
 const PC_CATS={mira:CATEGORY_DEFS.mira.slice(),nara:CATEGORY_DEFS.nara.slice()},PC_CONTROLS=CONTROLS.slice(),PC_TIPS=LOAD_TIPS.slice();
-const CEL_CONTROLS=[['Lado\u00a0esquerdo','Andar (até o fim: correr)'],['Ataque','Tocar: mira sozinho · arrastar: mira · segurar: carrega a rajada (Mira)'],['Poder','Tocar usa · arrastar mira · soltar lança'],['Alvo\u00a0ou\u00a0área','Arraste e solte, ou toque no botão e depois no lugar'],
-  ['Barra\u00a0de\u00a0baixo','Escolher o poder'],['Poderes','Categorias (pausa o jogo)'],['Manifestação','Normal, Darkhold ou Caos Absoluto (Mira)'],['Telecinese','Erguer · dedo na tela leva · Ataque arremessa'],['Voo','Liga e desliga · Subir e Descer'],['Dois\u00a0dedos','Zoom · altura do que a telecinese segura']];
-const CEL_TIPS=['Toque em Ataque para atirar no inimigo mais próximo; segure para carregar uma rajada maior.','Arraste o botão do poder para mirar e solte para lançar.','O botão Poderes abre as categorias e pausa o jogo.','Toque em Telecinese para erguer algo e em Ataque para arremessar.',
+const CEL_CONTROLS=[['Lado\u00a0esquerdo','Andar (puxe pouco: devagar · até o fim: correr)'],['Ataque','Joystick · puxar: atira sem parar · tocar: um tiro · segurar parado: carrega a rajada (Mira)'],['Poder','Tocar usa · arrastar mira · soltar lança'],['Alvo\u00a0ou\u00a0área','Arraste e solte, ou toque no botão e depois no lugar'],
+  ['Barra\u00a0de\u00a0baixo','Escolher o poder'],['Poderes','Categorias (pausa o jogo)'],['Manifestação','Normal, Darkhold ou Caos Absoluto (Mira)'],['Telecinese','Erguer · o joystick move · o botão ao lado arremessa'],['Voo','Liga e desliga · Subir e Descer'],['Dois\u00a0dedos','Altura do que a telecinese segura']];
+const CEL_TIPS=['Puxe o joystick de Ataque para atirar sem parar; segure parado para carregar uma rajada maior.','Arraste o botão do poder para mirar e solte para lançar.','O botão Poderes abre as categorias e pausa o jogo.','Com a Telecinese, o joystick leva o alvo; soltar o joystick não arremessa: use o botão Arremessar.',
   'O botão Manifestação muda a Mira para Darkhold ou Caos Absoluto.','Arraste o poder até o X para desistir.','Se o jogo ficar pesado, use a qualidade Baixa e feche outros aplicativos.'];
 // Conjuntos do celular: ficam depois dos de computador, que são esvaziados; assim os índices usados pelo resto do jogo não mudam
 function celSets(M,id){const L=CEL_CATS[id];if(!L)return;const n=ABILITY_SETS.length;for(let i=0;i<n;i++)if(M.sets[i])M.sets[i].slots=Array(10).fill(null);M.sets.length=n;
@@ -61,6 +61,7 @@ const celTxt=t=>String(t).replace(/ Opções em Esc → Modo de treinamento\./,'
 const celPortrait=()=>innerHeight>innerWidth;
 {const F=Game.prototype.frame;Game.prototype.frame=function(now){const T=this.touch;if(!Platform.cel||!T||!this.ready)return F.call(this,now);
   if(celPortrait()&&this.state==='playing')this.setPaused(true);
+  const cm=this.camera;cm.targetZoom=cm.userZoom=clamp(innerHeight/CEL_VIEW,0.75,2)/cm.resScale; // distância fixa
   T.update(this.frameDt||0.016);const r=F.call(this,now);T.draw();
   const M=this.abilities,fm=this.manifSel&&M.abs?this.manifSel.cur():0;if(fm!==this._celF){const was=this._celF;this._celF=fm;if(was!=null){const L=catsOf(M),cur=L[catOfSet(M,M.setIdx)],go=k=>selectCategory(this,L.findIndex(c=>c.id===k),0);
     if(fm===2){go('absoluto');M.selectSlot(0);}else if(fm===1){go('darkhold');M.selectSlot(1);}else if(cur&&(cur.id==='absoluto'||cur.id==='darkhold')){go('caos');M.selectSlot(0);}}}
@@ -73,3 +74,5 @@ const celPortrait=()=>innerHeight>innerWidth;
 // Menus de escolha dentro da tela, com botão de cancelar
 {const O=CtxMenu.open;CtxMenu.open=function(g,title,lines,opts,at){O.call(this,g,title,lines,opts,at);if(!Platform.cel||!this.el)return;const d=this.el,b=document.createElement('button');b.className='btn sm';b.style.cssText='display:block;width:100%;margin-top:8px;text-align:center';b.textContent='Cancelar';b.onclick=e=>{e.stopPropagation();this.close();};d.lastChild.replaceWith(b);
   d.classList.add('cel-ctx');d.style.left=d.style.top='';for(const x of d.querySelectorAll('button'))x.textContent=celTxt(x.textContent.replace(/^\d+\. /,''));};}
+// linha de mira do arraste
+{const D=AbilityFx.draw;AbilityFx.draw=function(c,g,v,cam,t){const T=g.touch;if(Platform.cel&&T&&T.line&&(T.thr||T.aim)){const p=g.player,w=T.point(T.thr||T.aim);if(w){const y0=p.y-13-(p.z||0),dx=w.x-p.x,dy=w.y-(p.y-13),l=Math.hypot(dx,dy)||1,L=Math.min(Math.max(l,60),110);c.save();c.strokeStyle='rgba(255,241,221,.6)';c.lineWidth=1.1;c.setLineDash([4,4]);c.lineDashOffset=-t*24;c.beginPath();c.moveTo(p.x+dx/l*14,y0+dy/l*14);c.lineTo(p.x+dx/l*L,y0+dy/l*L);c.stroke();c.restore();}}return D.call(this,c,g,v,cam,t);};}

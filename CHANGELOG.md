@@ -1,5 +1,18 @@
 # Changelog
 
+## V0.16.3 · Mobile — joystick de ataque, telecinese no joystick e nova transformação (23/12/2026)
+- **Celular, joystick de ataque:** puxar atira sem parar na direção; tocar dá um tiro; segurar parado carrega a rajada.
+- **Celular, telecinese:** com algo erguido, o joystick move o alvo (velocidade conforme o quanto puxa). Soltar o joystick
+  não arremessa; o botão de poder vira Arremessar e o de Telecinese vira Soltar.
+- **Celular, sensibilidade (`TSTICK`):** direcional gradual (devagar a correndo), mira dos poderes com curso maior e
+  suavizada, alvo da telecinese sem saltos.
+- **Celular, zoom fixo (`CEL_VIEW`):** mesma distância em qualquer aparelho; dois dedos não mudam mais o zoom.
+- **Celular, poderes:** de 32 para 50 da Mira e de 8 para 10 da Nara.
+- **Caos Absoluto, transformação (Computador e Celular, `08rn-caos-absoluto-explosao.js`):** câmera aproxima, mundo
+  escurece, chão racha, raios, implosão, clarão, coluna de luz, três ondas de choque, mandala, câmera lenta e sons novos. O
+  empurrão ficou maior e atordoa inimigos próximos por 1,4 s, sem dano. Preparo de 2,8 para 3,6 s.
+- **Correção:** mancha preta opaca no chão no fim da concentração do Caos Absoluto.
+
 ## V0.16.2 · Mobile — versão para celular, parte 1 de 2 (23/12/2026)
 O modo Computador não mudou.
 - **Menu inicial:** escolha entre Computador e Celular (`core/01b-plataforma.js`). O jogo sugere conforme o aparelho e

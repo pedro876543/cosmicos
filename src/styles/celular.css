@@ -61,9 +61,9 @@ body.cel #catRing{touch-action:manipulation}
 body.cel.ready #touch{display:block;position:fixed;inset:0;z-index:3;touch-action:none;user-select:none;-webkit-user-select:none}
 #touch.off,body.catOpen #touch{display:none!important}
 #tWorld{position:absolute;inset:0;touch-action:none}
-#tStick{position:absolute;left:0;top:0;width:124px;height:124px;border-radius:50%;border:2px solid rgba(255,255,255,.28);background:rgba(17,15,24,.35);opacity:0;pointer-events:none}
+#tStick{position:absolute;left:0;top:0;width:140px;height:140px;border-radius:50%;border:2px solid rgba(255,255,255,.28);background:rgba(17,15,24,.35);opacity:0;pointer-events:none}
 #tStick.on{opacity:1}#tStick.run{border-color:var(--acc2)}
-#tStick b{position:absolute;left:36px;top:36px;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.4)}
+#tStick b{position:absolute;left:42px;top:42px;width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.4)}
 .tb{position:absolute;width:52px;height:52px;border-radius:50%;background:rgba(17,15,24,.62);border:1.5px solid rgba(255,255,255,.24);color:#f3eef8;display:flex;align-items:center;justify-content:center;touch-action:none}
 .tb>i{position:absolute;inset:0;border-radius:50%;pointer-events:none}
 .tb::before{content:'';position:absolute;inset:-5px;border-radius:50%}
@@ -71,14 +71,16 @@ body.cel.ready #touch{display:block;position:fixed;inset:0;z-index:3;touch-actio
 .tb span{position:absolute;left:50%;bottom:-3px;transform:translateX(-50%);white-space:nowrap;font-size:10.5px;font-weight:600;color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000;pointer-events:none}
 .tb.press{background:rgba(80,40,60,.85);border-color:var(--acc2)}.tb.on{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 55%,transparent)}
 .tb.alvo{border-color:#ffd27a;box-shadow:0 0 0 2px rgba(255,210,122,.4)}.tb.no img{opacity:.4}.tb.hide{display:none}
-#tb-atk{right:calc(16px + var(--sr));bottom:calc(18px + var(--sb));width:82px;height:82px;border-color:color-mix(in srgb,var(--acc) 70%,transparent)}
-#tb-ab{right:calc(108px + var(--sr));bottom:calc(14px + var(--sb));width:70px;height:70px}
-#tb-dodge{right:calc(100px + var(--sr));bottom:calc(100px + var(--sb))}
-#tb-def{right:calc(32px + var(--sr));bottom:calc(116px + var(--sb))}
-#tb-tk{right:calc(164px + var(--sr));bottom:calc(94px + var(--sb));width:48px;height:48px}
-#tb-fly{right:calc(88px + var(--sr));bottom:calc(166px + var(--sb));width:48px;height:48px}
-#tb-down{right:calc(152px + var(--sr));bottom:calc(156px + var(--sb));width:48px;height:48px}
-#tb-cancel{right:calc(226px + var(--sr));bottom:calc(112px + var(--sb));width:50px;height:50px;border-color:rgba(255,120,130,.7)}#tb-cancel.on{background:rgba(170,30,50,.85)}
+#tb-atk{right:calc(14px + var(--sr));bottom:calc(16px + var(--sb));width:112px;height:112px;background:rgba(17,15,24,.42);border:2px solid color-mix(in srgb,var(--acc) 65%,transparent)}
+#tb-atk b{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:color-mix(in srgb,var(--acc) 38%,rgba(30,20,34,.85));border:1.5px solid rgba(255,255,255,.4);pointer-events:none}
+#tb-atk svg{position:absolute;z-index:1;width:26px;height:26px}#tb-atk span{bottom:-2px;z-index:1}#tb-atk.press svg{opacity:0}
+#tb-ab{right:calc(138px + var(--sr));bottom:calc(14px + var(--sb));width:66px;height:66px}
+#tb-dodge{right:calc(132px + var(--sr));bottom:calc(92px + var(--sb));width:50px;height:50px}
+#tb-def{right:calc(70px + var(--sr));bottom:calc(136px + var(--sb));width:50px;height:50px}
+#tb-tk{right:calc(10px + var(--sr));bottom:calc(134px + var(--sb));width:50px;height:50px}
+#tb-fly{right:calc(124px + var(--sr));bottom:calc(154px + var(--sb));width:46px;height:46px}
+#tb-down{right:calc(187px + var(--sr));bottom:calc(98px + var(--sb));width:46px;height:46px}
+#tb-cancel{right:calc(196px + var(--sr));bottom:calc(158px + var(--sb));width:50px;height:50px;border-color:rgba(255,120,130,.7)}#tb-cancel.on{background:rgba(170,30,50,.85)}
 #tb-pause{top:calc(8px + var(--st));right:calc(124px + var(--sr));width:40px;height:40px;border-radius:10px}
 #tPills{position:absolute;left:50%;bottom:calc(68px + var(--sb));transform:translateX(-50%);display:flex;gap:6px}
 #tPills button,#tAct{font:600 12.5px/1.15 inherit;font-family:inherit;color:#f3eef8;background:rgba(17,15,24,.78);border:1px solid rgba(255,255,255,.22);border-radius:9px;padding:4px 12px;min-height:38px;white-space:nowrap}
@@ -86,8 +88,12 @@ body.cel.ready #touch{display:block;position:fixed;inset:0;z-index:3;touch-actio
 #tPills #tCat{border-color:color-mix(in srgb,var(--acc) 60%,transparent)}
 #tAct{position:absolute;left:50%;bottom:calc(114px + var(--sb));transform:translateX(-50%);border-color:#ffd27a;max-width:44vw;overflow:hidden;text-overflow:ellipsis}
 #tTip{position:absolute;left:50%;top:calc(56px + var(--st));transform:translateX(-50%);padding:6px 12px;border-radius:9px;background:rgba(17,15,24,.82);font-size:13px;opacity:0;pointer-events:none;transition:opacity .15s;max-width:50vw;text-align:center}#tTip.on{opacity:1}
-@media (max-width:700px){body.cel .ab{width:38px;height:38px}body.cel .ab img{width:28px;height:28px}#tb-cancel{right:calc(214px + var(--sr));bottom:calc(128px + var(--sb))}#tPills button{padding:4px 8px;font-size:11.5px}}
+body.cel{--bx:0px}body.cel #abBar{left:calc(50% - var(--bx))}#tPills{left:calc(50% - var(--bx))}#tAct{left:calc(50% - var(--bx))}
+@media (max-width:860px){body.cel{--bx:16px}}
+@media (max-width:800px){body.cel{--bx:28px}body.cel .ab{width:38px;height:38px}body.cel .ab img{width:28px;height:28px}}
+@media (max-width:700px){body.cel{--bx:46px}body.cel .ab{width:35px;height:35px}body.cel .ab img{width:26px;height:26px}#tPills button{padding:4px 8px;font-size:11.5px}}
+@media (max-width:620px){body.cel{--bx:64px}body.cel .ab{width:31px;height:31px;margin:0 -1px}body.cel .ab img{width:23px;height:23px}}
 body.cel #pause .card{display:flex;flex-direction:column}body.cel #ctlPause{order:5;margin-top:12px}
 body.cel #tb-ab span{max-width:92px;overflow:hidden;text-overflow:ellipsis}
 body.cel .menu .stack{max-width:min(440px,max(300px,calc(100vw - 390px)))}
-@media (max-width:620px){body.cel #abBar{left:calc(50% - 46px)}#tPills{left:calc(50% - 60px)}#tAct{left:calc(50% - 50px)}.ab{width:36px;height:36px}body.cel .ab{width:35px;height:35px;margin:0 -1px}}
+

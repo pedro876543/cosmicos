@@ -23,7 +23,7 @@ class Phone:
         r=s.ev("q=>{const e=document.querySelector(q),r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2,r.width]}",sel);return r[0],r[1]
     def tapel(s,sel,ms=70,i=0):s.tap(*s.c(sel),ms,i)
     def start(s,char='mira'):
-        s.tapel('#btnStart');s.wait(500);s.tapel(f'[data-pick="{char}"]')
+        s.ev("()=>document.querySelector('#btnStart').click()");s.wait(500);s.ev("c=>document.querySelector(`[data-pick="+'"${c}"'+"]`).click()",char)
         s.pg.wait_for_function('()=>window.SWP&&SWP.ready&&SWP.state==="playing"',timeout=60000);s.wait(900)
 
 char=sys.argv[1] if len(sys.argv)>1 else 'mira';only=sys.argv[2].split(',') if len(sys.argv)>2 else None
@@ -41,7 +41,7 @@ with sync_playwright() as pw:
             cur=p.ev("()=>SWP.manifSel&&SWP.abilities.abs?SWP.manifSel.cur():0");want=2 if need['a'] else 1 if need['d'] else 0
             if cur!=want and i!='mira_darkhold':
                 p.ev("()=>{const M=SWP.abilities;for(const r of M.runs.slice())M.cancel(r,'t');M.restoreCooldowns();if(M.abs)M.abs.cd=0;}")
-                p.tapel('#tForm');p.wait(300);p.tapel(f'[data-mf="{want}"]');p.wait(4500)
+                p.tapel('#tForm');p.wait(300);p.tapel(f'[data-mf="{want}"]');p.wait(6500)
             r=p.ev(PREP,{'id':i});p.wait(250);x,y=p.c(f'.ab[data-i="{r["slot"]}"]');p.tap(x,y);p.wait(120)
             x,y=p.c('#tb-ab');hold=r['at'] in('segurar','canalizacao','carregamento')
             if modo=='toque':
@@ -49,7 +49,7 @@ with sync_playwright() as pw:
                 if r['at'] in('selecaoArea','selecaoAlvo') or p.ev('()=>SWP.touch.placing()'):
                     s=p.ev("()=>{const s=SWP.camera.toScreen(E.x,E.y-12);return[s.x,s.y]}");p.tap(*s)
             else:
-                p.down(x,y);d=p.ev("()=>{const a=Math.atan2(E.y-SWP.player.y,E.x-SWP.player.x),D=SWP_REG.ABILITY_DEFS[SWP.abilities.selectedId()],k=['selecaoArea','selecaoAlvo'].includes(D.ativacao)||D.alvo==='cursor'||D.alvo==='tk'?74*Math.min(1,Math.hypot(E.x-SWP.player.x,E.y-SWP.player.y)/(D.alcance||200)):60;return[Math.cos(a)*k,Math.sin(a)*k]}")
+                p.down(x,y);d=p.ev("()=>{const a=Math.atan2(E.y-SWP.player.y,E.x-SWP.player.x),D=SWP_REG.ABILITY_DEFS[SWP.abilities.selectedId()],T=SWP.touch,c=['selecaoArea','selecaoAlvo'].includes(D.ativacao)||D.alvo==='cursor'||D.alvo==='tk',P=[...T.ptr.values()][0];P.dx=Math.cos(a);P.dy=Math.sin(a);const tr=Math.max(52,Math.min(108,T.room(P)-6)),f=Math.min(1,Math.hypot(E.x-SWP.player.x,E.y-SWP.player.y)/(SWP.abilities.reach(D)||200)),k=c?15+(tr-15)*Math.pow(f,1/1.35):60;return[Math.cos(a)*k,Math.sin(a)*k]}")
                 p.move(x+d[0],y+d[1]);p.wait(800 if hold else 60);p.up()
                 if p.ev('()=>SWP.touch.placing()'):p.wait(60);p.tapel('#tb-ab')
             p.wait(1100);o=p.ev(OUT,{'id':i});print(('ok ' if o['uso']>0 or o['menu'] else 'XX ')+i.replace('mira_',''),modo,r['at'],{k:v for k,v in o.items() if v},flush=True)
