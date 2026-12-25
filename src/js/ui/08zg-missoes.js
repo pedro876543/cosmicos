@@ -46,8 +46,8 @@ Object.assign(SFX,{
 // trabalhador preso: caído, parado no lugar, com uma caixa em cima; solto quando a caixa sai de perto, sobe ou quebra
 function qTrap(Q,x,y){const g=Q.g,f=qPick(g,x,y,14),n=g.npcs.spawn('trabalhador',{x:f.x,y:f.y},900+Q.d.n++,true);n.x=n.px=f.x;n.y=n.py=f.y;n._quest=true;n.name='Trabalhador preso';n.combat.status.add('derrubado',{dur:9999});
   n.update=function(dt){this.px=this.x=f.x;this.py=this.y=f.y;this.vx=this.vy=0;this.speed=0;this.time+=dt;this.anim.setBase('idle');this.anim.update(dt);if(this.game.t>(this._cry||0)){this._cry=this.game.t+3+Math.random()*3;this.say(this.rng.pick(['Socorro!','Aqui, por favor!','Não consigo sair!']),2);}};
-  const box=g.objects.spawn('crate',f.x,f.y-3,{sleeping:true});box._quest=true;Q.d.boxes.push(box);return{x:f.x,y:f.y,n,box,ok:false};}
-function qFree(Q,q){const n=q.n;q.ok=true;delete n.update;n.combat.status.remove('derrubado');n.emotion.stress=0;n.say(n.rng.pick(['Obrigado!','Você me salvou!','Ufa, valeu!']),2.6);n.brain.set('idle',{dur:4});Q.g.combat.sfx.play('qPage',q,1);Q.g.hud.toast('Trabalhador solto',`${Q.d.pres.filter(p=>p.ok).length} de 3`);}
+  const box=g.objects.spawn('crate',f.x,f.y-3,{sleeping:true});box._quest=true;n._box=box;Q.d.boxes.push(box);return{x:f.x,y:f.y,n,box,ok:false};}
+function qFree(Q,q){const n=q.n;q.ok=true;n._box=null;delete n.update;n.combat.status.remove('derrubado');n.emotion.stress=0;n.say(n.rng.pick(['Obrigado!','Você me salvou!','Ufa, valeu!']),2.6);n.brain.set('idle',{dur:4});Q.g.combat.sfx.play('qPage',q,1);Q.g.hud.toast('Trabalhador solto',`${Q.d.pres.filter(p=>p.ok).length} de 3`);}
 
 class QuestSystem{
   constructor(g){this.g=g;this.cur=null;this.done={};this.givers=[];this.t=0;try{const s=JSON.parse(localStorage.getItem(Platform.key(QUEST_KEY))||'null');if(s&&s.done)this.done=s.done;}catch(e){}
@@ -70,7 +70,7 @@ class QuestSystem{
   next(){const Q=this.cur;Q.i++;Q.t=0;const S=Q.D.passos[Q.i];if(!S)return this.win();if(S.enter)S.enter(Q);this.g.hud.toast(Q.D.nome,this.stepText());this.show();}
   stepText(){const Q=this.cur;return Q.D.passos[Q.i].txt(Q);}
   clean(){const Q=this.cur,g=this.g;for(const e of Q.foes)if(g.combat.enemies.includes(e)&&e.combat.alive)g.combat.removeEnemy(e);
-    for(const q of Q.d.pres||[]){delete q.n.update;q.n.combat.status.remove('derrubado');q.n._questEnd=g.t+12;(this.leaving||(this.leaving=[])).push(q.n);}
+    for(const q of Q.d.pres||[]){delete q.n.update;q.n._box=null;q.n.combat.status.remove('derrubado');q.n._questEnd=g.t+12;(this.leaving||(this.leaving=[])).push(q.n);}
     for(const b of Q.d.boxes)b._questEnd=g.t+20,(this.trash||(this.trash=[])).push(b);this.cur=null;this.show();}
   win(){const Q=this.cur,D=Q.D,g=this.g,first=!this.done[D.id];this.done[D.id]=(this.done[D.id]||0)+1;this.clean();this.save();this.apply();const a=g.player.combat.attrs;a.hp=a.get('hpMax');a.en=a.get('enMax');g.hud._hw=g.hud._ew=null;
     g.combat.sfx.play('qDone',g.player,1);VFX.embers(g.combat.fx,g.player.x,g.player.y,14,VFX_PAL.absoluto,24,{spd:90,up:110});if(typeof repAdd==='function')repAdd(g,20,'missão');g.hud.toast(`Missão concluída: ${D.nome}`,first?`${D.fim} ${D.premio.texto}.`:D.fim);}
@@ -94,6 +94,8 @@ class QuestSystem{
 }
 function qMark(c,x,y,col,a){c.save();c.translate(x,y);c.globalAlpha=a;c.globalCompositeOperation='source-over';c.fillStyle='rgba(17,10,20,.8)';c.beginPath();c.moveTo(0,-8);c.lineTo(6.5,0);c.lineTo(0,8);c.lineTo(-6.5,0);c.closePath();c.fill();c.fillStyle=`rgb(${col})`;c.beginPath();c.moveTo(0,-6);c.lineTo(4.7,0);c.lineTo(0,6);c.lineTo(-4.7,0);c.closePath();c.fill();c.fillStyle='#1a1018';c.fillRect(-0.8,-3.2,1.6,3.8);c.fillRect(-0.8,1.4,1.6,1.6);c.restore();}
 {const IN=Game.prototype.bindUI;Game.prototype.bindUI=function(...a){const r=IN.apply(this,a);if(!this.quests){this.quests=new QuestSystem(this);this.systems.push(this.quests);}return r;};
+ const PK=Telekinesis.prototype.pick;Telekinesis.prototype.pick=function(...a){const e=PK.apply(this,a);return e&&e._box||e;};const CA=Telekinesis.prototype.capture;Telekinesis.prototype.capture=function(e,...a){return CA.call(this,e&&e._box||e,...a);}; // telecinese sobre o trabalhador preso pega a caixa
+ const UI=Game.prototype.updateInteraction;Game.prototype.updateInteraction=function(dt){if(this.quests&&this.state==='playing'&&!this.player.carrying){const p=this.player;let b=null,bd=34;for(const n of this.quests.givers){const d=Math.hypot(n.x-p.x,n.y-p.y);if(d<bd){b=n;bd=d;}}if(b)this.inspectTarget=b;}return UI.call(this,dt);}; // quem dá missão tem prioridade no F
  const AF=Game.prototype.actionFor;Game.prototype.actionFor=function(e){if(e&&e.questGiver&&!this.player.carrying&&this.player.combat.alive&&this.quests)return{label:`Missão · ${e.name}`,run:()=>this.quests.talk(e)};return AF.call(this,e);};
  const EN=CharFlow.ensure;CharFlow.ensure=function(g,id){const n=!(g.sessions&&g.sessions[id]),S=EN.call(this,g,id);if(n&&g.quests)g.quests.apply();return S;};
  const DW=AbilityFx.draw;AbilityFx.draw=function(c,g,v,cam,t){DW.call(this,c,g,v,cam,t);if(g.quests)g.quests.drawWorld(c,v,t);};

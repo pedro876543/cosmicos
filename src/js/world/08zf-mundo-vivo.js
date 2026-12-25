@@ -32,20 +32,24 @@ class WorldLife{
     if((this.cT=(this.cT||0)+dt)>0.5&&this.cap){this.cT=0;const m=Math.floor(this.h*60/10)*10,s=`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')} · ${this.rain>0.2?'Chuva':this.night>0.5?'Noite':this.dusk>0.4?(this.h>12?'Entardecer':'Amanhecer'):'Dia'}`;if(s!==this._cs){this._cs=s;this.cap.textContent=s;}}}
   // devolve true quando desenhou a luz da tela (já com a vinheta)
   drawSky(c,R,t){if(!GAMEOPT.ceu)return false;const N=this.night,D=this.dusk,W=this.rain;if(N<0.01&&D<0.02&&W<0.02)return false;const g=this.g,cam=g.camera,T=cam._t,d=R.dpr,k=LIFE.lm*d,w=Math.ceil(R.cv.width/k),h=Math.ceil(R.cv.height/k);
+    if(APERF.lv>=4){const lamps=this.lamps;lamps.length=0;c.setTransform(1,0,0,1,0,0);const a=Math.min(0.5,0.46*N+0.16*W*(1-N)+0.1*D*(1-N));c.fillStyle=N>0.3||W>0.3?`rgba(10,14,44,${a})`:`rgba(190,90,60,${a})`;c.fillRect(0,0,R.cv.width,R.cv.height);
+      if(N>0.05)for(const e of R.vis)if(e.kind==='lamp')lamps.push(e);this.glow(c,R,T,N,46);return true;} // computador muito fraco: cor lisa, sem o mapa de luz
     let L=this.lm;if(!L||L.width!==w||L.height!==h)L=this.lm=makeCanvas(w,h);const q=L.getContext('2d'),s=T.s/k,ox=T.tx/k,oy=T.ty/k,sp=lifeHole(),fl=this.flash*FXOPT.flash;
     q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='source-over';q.globalAlpha=1;q.clearRect(0,0,w,h);
     const night=0.6*N*(1-0.55*fl);if(night>0){q.fillStyle=`rgba(8,12,42,${night})`;q.fillRect(0,0,w,h);}
     if(W>0.02){q.fillStyle=`rgba(34,46,66,${0.2*W*(1-N*0.6)})`;q.fillRect(0,0,w,h);}
-    const lamps=this.lamps;lamps.length=0;let wins=0;if(N>0.05){q.globalCompositeOperation='destination-out';const hole=(x,y,r,a)=>{q.globalAlpha=a;q.drawImage(sp,x*s+ox-r*s,y*s+oy-r*s*0.8,r*2*s,r*1.6*s);};
+    const lamps=this.lamps;lamps.length=0;if(N>0.05){q.globalCompositeOperation='destination-out';const hole=(x,y,r,a)=>{q.globalAlpha=a;q.drawImage(sp,x*s+ox-r*s,y*s+oy-r*s*0.8,r*2*s,r*1.6*s);};
       for(const e of R.vis)if(e.kind==='lamp'){lamps.push(e);hole(e.x+4,e.y+2,74,0.85*N);}
       const p=g.player;hole(p.x,p.y-(p.z||0)-10,56,0.7*N);const M=g.abilities;if(M.runs.length||p.combat.action)hole(p.x,p.y-14,150,0.6*N);const A=M._abs;if(A&&(A.active||A.bm||A.pre))hole(p.x,p.y-14-(p.z||0),A.bm?420:170,0.75*N);
       let n=0;for(const b of g.combat.projectiles.list){if(++n>14)break;hole(b.x,b.y-(b.z||10),30,0.8*N);}for(const n of g.quests?g.quests.givers:[])hole(n.x,n.y-12,34,0.5*N);}
     q.globalCompositeOperation='source-over';q.globalAlpha=1;if(D>0.02){const G=q.createLinearGradient(0,0,w,h);G.addColorStop(0,`rgba(255,150,60,${0.2*D*(1-W*0.7)})`);G.addColorStop(1,`rgba(150,50,90,${0.16*D*(1-W*0.7)})`);q.fillStyle=G;q.fillRect(0,0,w,h);}
     if(R.ambient)q.drawImage(R.ambient,0,0,w,h);
     c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=true;c.drawImage(L,0,0,w*k,h*k);
-    if(N>0.05){c.setTransform(T.s,0,0,T.s,T.tx,T.ty);c.globalCompositeOperation='lighter';c.globalAlpha=0.85*N*GFX.light;const S=glowSprite('255,205,130');for(const e of lamps){const y=e.y-(e.h||56)+2;c.drawImage(S,e.x-13,y-13,26,26);}
-      c.globalAlpha=1;c.fillStyle=`rgba(255,196,104,${0.62*N})`;c.beginPath();for(const e of R.vis){const V=e.sprite&&e.sprite.canvas&&e.sprite.canvas._win;if(!V||e.fade<0.9)continue;for(let i=0;i<V.length;i++){const f=fract((e.id*0.618+i*0.377)*7.13);if(f>0.5)continue;const b=V[i];c.rect(e.sx+b[0],e.sy+b[1],b[2],b[3]);wins++;}}if(wins)c.fill();c.globalCompositeOperation='source-over';}
+    this.glow(c,R,T,N,26);
     return true;}
+  // brilho das lâmpadas e janelas acesas
+  glow(c,R,T,N,z){let wins=0;const lamps=this.lamps;if(N>0.05){c.setTransform(T.s,0,0,T.s,T.tx,T.ty);c.globalCompositeOperation='lighter';c.globalAlpha=0.85*N*GFX.light;const S=glowSprite('255,205,130');for(const e of lamps){const y=e.y-(e.h||56)+2;c.drawImage(S,e.x-z/2,y-z/2,z,z);}
+      c.globalAlpha=1;c.fillStyle=`rgba(255,196,104,${0.62*N})`;c.beginPath();for(const e of R.vis){const V=e.sprite&&e.sprite.canvas&&e.sprite.canvas._win;if(!V||e.fade<0.9)continue;for(let i=0;i<V.length;i++){const f=fract((e.id*0.618+i*0.377)*7.13);if(f>0.5)continue;const b=V[i];c.rect(e.sx+b[0],e.sy+b[1],b[2],b[3]);wins++;}}if(wins)c.fill();c.globalCompositeOperation='source-over';}}
   drawRain(c,cam,t){const W=this.rain;if(W<0.03||!GAMEOPT.ceu)return;const w=cam.vw,h=cam.vh,q=VFX.q,n=Math.round(90*W*Math.max(0.4,q)*Math.min(1.4,w*h/7e5+0.5)),ox=cam._t.tx/this.g.renderer.dpr,oy=cam._t.ty/this.g.renderer.dpr;c.save();c.strokeStyle='rgba(196,214,240,.42)';c.lineWidth=1.1;c.beginPath();
     for(let i=0;i<n;i++){const v=720+(i%5)*90,x=(((i*137.5+ox*0.9-t*v*0.16)%(w+60))+w+60)%(w+60)-30,y=(((i*71.3+oy*0.9+t*v)%(h+60))+h+60)%(h+60)-30;c.moveTo(x,y);c.lineTo(x-2.6,y+15);}c.stroke();
     c.strokeStyle='rgba(210,225,245,.38)';c.lineWidth=1;c.beginPath();const m=Math.round(n*0.3);for(let i=0;i<m;i++){const k=t*2.4+i*0.37,s=Math.floor(k),u=k-s,x=((fract(Math.sin((s*7+i)*12.98)*4375.5)*w+ox)%w+w)%w,y=((fract(Math.sin((s*3+i)*78.23)*2375.5)*h+oy)%h+h)%h,r=1+u*4;c.moveTo(x+r,y);c.ellipse(x,y,r,r*0.5,0,0,TAU);}c.stroke();

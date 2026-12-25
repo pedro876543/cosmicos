@@ -1,5 +1,15 @@
 # Changelog
 
+## V0.17 · Living City — lutas mais leves, missões e cidade viva (25/12/2026)
+- **Desempenho (`08ze-desempenho-automatico.js`):** cinco níveis automáticos (resolução, partículas, personagens guardados em imagem)
+  que mudam conforme o FPS. Pode ser desligado no menu e na pausa.
+- **Dificuldade:** Tranquilo (padrão, metade do dano recebido), Normal e Difícil. Com FPS abaixo de 28 o dano cai mais 30%.
+- **Missões (`08zg-missoes.js`):** Assalto no Mercado, As páginas perdidas e Resgate na fábrica, com diálogo, painel, seta, marcas no
+  mapa, recompensa permanente, desistência e nova tentativa. Quem dá missão tem prioridade no F.
+- **Mundo vivo (`08zf-mundo-vivo.js`):** dia de 14 minutos com noite, postes e janelas acesas; chuva com guarda-chuvas, som e
+  trovões; reputação de Temida a Heroína da cidade, que muda como as pessoas reagem. Opção "Dia, noite e chuva" para desligar.
+- **Nara:** continua como personagem básica; não haverá mais poderes novos para ela.
+
 ## Site — modo offline (24/12/2026)
 - `src/site/sw.js`: o site guarda o jogo no aparelho na primeira visita e abre sem internet; com internet, usa sempre a versão mais nova. O jogo (V0.16.4) não mudou.
 

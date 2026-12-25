@@ -69,6 +69,9 @@ falhas, exemplos, combinações, {r: requisitos, t: alvos do treino})`); o resta
 | powers/mira | 08ro-darkhold-para-caos | Passagem direta do Darkhold para o Caos Absoluto (`ABD`): correntes, páginas, eclipse e onda negra; a corrida `mira_abs_ativar` leva `data.dk` |
 | ui | 08zc-celular-toque | Modo celular: `TouchControls` (`g.touch`): direcional, joystick de ataque (que vira o da telecinese), botões, mira automática e por arraste; sensibilidade em `TSTICK`, zoom fixo em `CEL_VIEW`. Traduz o toque em teclas/mouse de `Input`; só age com `Platform.cel` |
 | ui | 08zd-celular-jogo | Modo celular: `CEL_CATS` (50 poderes da Mira, 10 da Nara; conjuntos a partir de `ABILITY_SETS.length`), seletor no menu, textos, tela cheia, pausa ao sair. Estilos em `src/styles/celular.css` (sempre sob `body.cel`) |
+| ui | 08ze-desempenho-automatico | `GAMEOPT` (opções do jogo), `DIFICULDADES`, `APERF` (nível automático 0 a 4). Fica depois de `core/12-jogo` |
+| ui | 08zg-missoes | `QUESTS` (dados das missões) e `QuestSystem` (`g.quests`): quem dá a missão, diálogo (estado `quest`), passos, painel, setas e prêmio; progresso em `swp_missoes` |
+| world | 08zf-mundo-vivo | `WorldLife` (`g.life`): relógio, luz da noite (mapa 1/8 da tela; cor lisa no nível 4), chuva e reputação (`repAdd(g,valor,motivo)`); estado em `swp_mundo` |
 | ui | 08u-circulo-categorias | CATEGORY_DEFS, círculo de categorias (H), barra da categoria, nome em destaque |
 | core | 09-camera | Câmera |
 | core | 10-renderizacao | Renderer (chão em blocos, ordenação, desenho do mundo; `scaled`/`blit`: imagens guardadas na escala da tela — quem repintar um `sprite.canvas` já exibido precisa criar outro canvas) |

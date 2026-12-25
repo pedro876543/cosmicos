@@ -12906,20 +12906,24 @@ class WorldLife{
     if((this.cT=(this.cT||0)+dt)>0.5&&this.cap){this.cT=0;const m=Math.floor(this.h*60/10)*10,s=`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')} · ${this.rain>0.2?'Chuva':this.night>0.5?'Noite':this.dusk>0.4?(this.h>12?'Entardecer':'Amanhecer'):'Dia'}`;if(s!==this._cs){this._cs=s;this.cap.textContent=s;}}}
   // devolve true quando desenhou a luz da tela (já com a vinheta)
   drawSky(c,R,t){if(!GAMEOPT.ceu)return false;const N=this.night,D=this.dusk,W=this.rain;if(N<0.01&&D<0.02&&W<0.02)return false;const g=this.g,cam=g.camera,T=cam._t,d=R.dpr,k=LIFE.lm*d,w=Math.ceil(R.cv.width/k),h=Math.ceil(R.cv.height/k);
+    if(APERF.lv>=4){const lamps=this.lamps;lamps.length=0;c.setTransform(1,0,0,1,0,0);const a=Math.min(0.5,0.46*N+0.16*W*(1-N)+0.1*D*(1-N));c.fillStyle=N>0.3||W>0.3?`rgba(10,14,44,${a})`:`rgba(190,90,60,${a})`;c.fillRect(0,0,R.cv.width,R.cv.height);
+      if(N>0.05)for(const e of R.vis)if(e.kind==='lamp')lamps.push(e);this.glow(c,R,T,N,46);return true;} // computador muito fraco: cor lisa, sem o mapa de luz
     let L=this.lm;if(!L||L.width!==w||L.height!==h)L=this.lm=makeCanvas(w,h);const q=L.getContext('2d'),s=T.s/k,ox=T.tx/k,oy=T.ty/k,sp=lifeHole(),fl=this.flash*FXOPT.flash;
     q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='source-over';q.globalAlpha=1;q.clearRect(0,0,w,h);
     const night=0.6*N*(1-0.55*fl);if(night>0){q.fillStyle=`rgba(8,12,42,${night})`;q.fillRect(0,0,w,h);}
     if(W>0.02){q.fillStyle=`rgba(34,46,66,${0.2*W*(1-N*0.6)})`;q.fillRect(0,0,w,h);}
-    const lamps=this.lamps;lamps.length=0;let wins=0;if(N>0.05){q.globalCompositeOperation='destination-out';const hole=(x,y,r,a)=>{q.globalAlpha=a;q.drawImage(sp,x*s+ox-r*s,y*s+oy-r*s*0.8,r*2*s,r*1.6*s);};
+    const lamps=this.lamps;lamps.length=0;if(N>0.05){q.globalCompositeOperation='destination-out';const hole=(x,y,r,a)=>{q.globalAlpha=a;q.drawImage(sp,x*s+ox-r*s,y*s+oy-r*s*0.8,r*2*s,r*1.6*s);};
       for(const e of R.vis)if(e.kind==='lamp'){lamps.push(e);hole(e.x+4,e.y+2,74,0.85*N);}
       const p=g.player;hole(p.x,p.y-(p.z||0)-10,56,0.7*N);const M=g.abilities;if(M.runs.length||p.combat.action)hole(p.x,p.y-14,150,0.6*N);const A=M._abs;if(A&&(A.active||A.bm||A.pre))hole(p.x,p.y-14-(p.z||0),A.bm?420:170,0.75*N);
       let n=0;for(const b of g.combat.projectiles.list){if(++n>14)break;hole(b.x,b.y-(b.z||10),30,0.8*N);}for(const n of g.quests?g.quests.givers:[])hole(n.x,n.y-12,34,0.5*N);}
     q.globalCompositeOperation='source-over';q.globalAlpha=1;if(D>0.02){const G=q.createLinearGradient(0,0,w,h);G.addColorStop(0,`rgba(255,150,60,${0.2*D*(1-W*0.7)})`);G.addColorStop(1,`rgba(150,50,90,${0.16*D*(1-W*0.7)})`);q.fillStyle=G;q.fillRect(0,0,w,h);}
     if(R.ambient)q.drawImage(R.ambient,0,0,w,h);
     c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=true;c.drawImage(L,0,0,w*k,h*k);
-    if(N>0.05){c.setTransform(T.s,0,0,T.s,T.tx,T.ty);c.globalCompositeOperation='lighter';c.globalAlpha=0.85*N*GFX.light;const S=glowSprite('255,205,130');for(const e of lamps){const y=e.y-(e.h||56)+2;c.drawImage(S,e.x-13,y-13,26,26);}
-      c.globalAlpha=1;c.fillStyle=`rgba(255,196,104,${0.62*N})`;c.beginPath();for(const e of R.vis){const V=e.sprite&&e.sprite.canvas&&e.sprite.canvas._win;if(!V||e.fade<0.9)continue;for(let i=0;i<V.length;i++){const f=fract((e.id*0.618+i*0.377)*7.13);if(f>0.5)continue;const b=V[i];c.rect(e.sx+b[0],e.sy+b[1],b[2],b[3]);wins++;}}if(wins)c.fill();c.globalCompositeOperation='source-over';}
+    this.glow(c,R,T,N,26);
     return true;}
+  // brilho das lâmpadas e janelas acesas
+  glow(c,R,T,N,z){let wins=0;const lamps=this.lamps;if(N>0.05){c.setTransform(T.s,0,0,T.s,T.tx,T.ty);c.globalCompositeOperation='lighter';c.globalAlpha=0.85*N*GFX.light;const S=glowSprite('255,205,130');for(const e of lamps){const y=e.y-(e.h||56)+2;c.drawImage(S,e.x-z/2,y-z/2,z,z);}
+      c.globalAlpha=1;c.fillStyle=`rgba(255,196,104,${0.62*N})`;c.beginPath();for(const e of R.vis){const V=e.sprite&&e.sprite.canvas&&e.sprite.canvas._win;if(!V||e.fade<0.9)continue;for(let i=0;i<V.length;i++){const f=fract((e.id*0.618+i*0.377)*7.13);if(f>0.5)continue;const b=V[i];c.rect(e.sx+b[0],e.sy+b[1],b[2],b[3]);wins++;}}if(wins)c.fill();c.globalCompositeOperation='source-over';}}
   drawRain(c,cam,t){const W=this.rain;if(W<0.03||!GAMEOPT.ceu)return;const w=cam.vw,h=cam.vh,q=VFX.q,n=Math.round(90*W*Math.max(0.4,q)*Math.min(1.4,w*h/7e5+0.5)),ox=cam._t.tx/this.g.renderer.dpr,oy=cam._t.ty/this.g.renderer.dpr;c.save();c.strokeStyle='rgba(196,214,240,.42)';c.lineWidth=1.1;c.beginPath();
     for(let i=0;i<n;i++){const v=720+(i%5)*90,x=(((i*137.5+ox*0.9-t*v*0.16)%(w+60))+w+60)%(w+60)-30,y=(((i*71.3+oy*0.9+t*v)%(h+60))+h+60)%(h+60)-30;c.moveTo(x,y);c.lineTo(x-2.6,y+15);}c.stroke();
     c.strokeStyle='rgba(210,225,245,.38)';c.lineWidth=1;c.beginPath();const m=Math.round(n*0.3);for(let i=0;i<m;i++){const k=t*2.4+i*0.37,s=Math.floor(k),u=k-s,x=((fract(Math.sin((s*7+i)*12.98)*4375.5)*w+ox)%w+w)%w,y=((fract(Math.sin((s*3+i)*78.23)*2375.5)*h+oy)%h+h)%h,r=1+u*4;c.moveTo(x+r,y);c.ellipse(x,y,r,r*0.5,0,0,TAU);}c.stroke();
@@ -12995,8 +12999,8 @@ Object.assign(SFX,{
 // trabalhador preso: caído, parado no lugar, com uma caixa em cima; solto quando a caixa sai de perto, sobe ou quebra
 function qTrap(Q,x,y){const g=Q.g,f=qPick(g,x,y,14),n=g.npcs.spawn('trabalhador',{x:f.x,y:f.y},900+Q.d.n++,true);n.x=n.px=f.x;n.y=n.py=f.y;n._quest=true;n.name='Trabalhador preso';n.combat.status.add('derrubado',{dur:9999});
   n.update=function(dt){this.px=this.x=f.x;this.py=this.y=f.y;this.vx=this.vy=0;this.speed=0;this.time+=dt;this.anim.setBase('idle');this.anim.update(dt);if(this.game.t>(this._cry||0)){this._cry=this.game.t+3+Math.random()*3;this.say(this.rng.pick(['Socorro!','Aqui, por favor!','Não consigo sair!']),2);}};
-  const box=g.objects.spawn('crate',f.x,f.y-3,{sleeping:true});box._quest=true;Q.d.boxes.push(box);return{x:f.x,y:f.y,n,box,ok:false};}
-function qFree(Q,q){const n=q.n;q.ok=true;delete n.update;n.combat.status.remove('derrubado');n.emotion.stress=0;n.say(n.rng.pick(['Obrigado!','Você me salvou!','Ufa, valeu!']),2.6);n.brain.set('idle',{dur:4});Q.g.combat.sfx.play('qPage',q,1);Q.g.hud.toast('Trabalhador solto',`${Q.d.pres.filter(p=>p.ok).length} de 3`);}
+  const box=g.objects.spawn('crate',f.x,f.y-3,{sleeping:true});box._quest=true;n._box=box;Q.d.boxes.push(box);return{x:f.x,y:f.y,n,box,ok:false};}
+function qFree(Q,q){const n=q.n;q.ok=true;n._box=null;delete n.update;n.combat.status.remove('derrubado');n.emotion.stress=0;n.say(n.rng.pick(['Obrigado!','Você me salvou!','Ufa, valeu!']),2.6);n.brain.set('idle',{dur:4});Q.g.combat.sfx.play('qPage',q,1);Q.g.hud.toast('Trabalhador solto',`${Q.d.pres.filter(p=>p.ok).length} de 3`);}
 
 class QuestSystem{
   constructor(g){this.g=g;this.cur=null;this.done={};this.givers=[];this.t=0;try{const s=JSON.parse(localStorage.getItem(Platform.key(QUEST_KEY))||'null');if(s&&s.done)this.done=s.done;}catch(e){}
@@ -13019,7 +13023,7 @@ class QuestSystem{
   next(){const Q=this.cur;Q.i++;Q.t=0;const S=Q.D.passos[Q.i];if(!S)return this.win();if(S.enter)S.enter(Q);this.g.hud.toast(Q.D.nome,this.stepText());this.show();}
   stepText(){const Q=this.cur;return Q.D.passos[Q.i].txt(Q);}
   clean(){const Q=this.cur,g=this.g;for(const e of Q.foes)if(g.combat.enemies.includes(e)&&e.combat.alive)g.combat.removeEnemy(e);
-    for(const q of Q.d.pres||[]){delete q.n.update;q.n.combat.status.remove('derrubado');q.n._questEnd=g.t+12;(this.leaving||(this.leaving=[])).push(q.n);}
+    for(const q of Q.d.pres||[]){delete q.n.update;q.n._box=null;q.n.combat.status.remove('derrubado');q.n._questEnd=g.t+12;(this.leaving||(this.leaving=[])).push(q.n);}
     for(const b of Q.d.boxes)b._questEnd=g.t+20,(this.trash||(this.trash=[])).push(b);this.cur=null;this.show();}
   win(){const Q=this.cur,D=Q.D,g=this.g,first=!this.done[D.id];this.done[D.id]=(this.done[D.id]||0)+1;this.clean();this.save();this.apply();const a=g.player.combat.attrs;a.hp=a.get('hpMax');a.en=a.get('enMax');g.hud._hw=g.hud._ew=null;
     g.combat.sfx.play('qDone',g.player,1);VFX.embers(g.combat.fx,g.player.x,g.player.y,14,VFX_PAL.absoluto,24,{spd:90,up:110});if(typeof repAdd==='function')repAdd(g,20,'missão');g.hud.toast(`Missão concluída: ${D.nome}`,first?`${D.fim} ${D.premio.texto}.`:D.fim);}
@@ -13043,6 +13047,8 @@ class QuestSystem{
 }
 function qMark(c,x,y,col,a){c.save();c.translate(x,y);c.globalAlpha=a;c.globalCompositeOperation='source-over';c.fillStyle='rgba(17,10,20,.8)';c.beginPath();c.moveTo(0,-8);c.lineTo(6.5,0);c.lineTo(0,8);c.lineTo(-6.5,0);c.closePath();c.fill();c.fillStyle=`rgb(${col})`;c.beginPath();c.moveTo(0,-6);c.lineTo(4.7,0);c.lineTo(0,6);c.lineTo(-4.7,0);c.closePath();c.fill();c.fillStyle='#1a1018';c.fillRect(-0.8,-3.2,1.6,3.8);c.fillRect(-0.8,1.4,1.6,1.6);c.restore();}
 {const IN=Game.prototype.bindUI;Game.prototype.bindUI=function(...a){const r=IN.apply(this,a);if(!this.quests){this.quests=new QuestSystem(this);this.systems.push(this.quests);}return r;};
+ const PK=Telekinesis.prototype.pick;Telekinesis.prototype.pick=function(...a){const e=PK.apply(this,a);return e&&e._box||e;};const CA=Telekinesis.prototype.capture;Telekinesis.prototype.capture=function(e,...a){return CA.call(this,e&&e._box||e,...a);}; // telecinese sobre o trabalhador preso pega a caixa
+ const UI=Game.prototype.updateInteraction;Game.prototype.updateInteraction=function(dt){if(this.quests&&this.state==='playing'&&!this.player.carrying){const p=this.player;let b=null,bd=34;for(const n of this.quests.givers){const d=Math.hypot(n.x-p.x,n.y-p.y);if(d<bd){b=n;bd=d;}}if(b)this.inspectTarget=b;}return UI.call(this,dt);}; // quem dá missão tem prioridade no F
  const AF=Game.prototype.actionFor;Game.prototype.actionFor=function(e){if(e&&e.questGiver&&!this.player.carrying&&this.player.combat.alive&&this.quests)return{label:`Missão · ${e.name}`,run:()=>this.quests.talk(e)};return AF.call(this,e);};
  const EN=CharFlow.ensure;CharFlow.ensure=function(g,id){const n=!(g.sessions&&g.sessions[id]),S=EN.call(this,g,id);if(n&&g.quests)g.quests.apply();return S;};
  const DW=AbilityFx.draw;AbilityFx.draw=function(c,g,v,cam,t){DW.call(this,c,g,v,cam,t);if(g.quests)g.quests.drawWorld(c,v,t);};
