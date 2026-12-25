@@ -6,7 +6,7 @@
    ===================================================================== */
 
 /* ---------- 0. VERSÃO E CONFIGURAÇÃO ---------- */
-const VERSION = { id:'0.16.4', label:'V0.16.4', stage:'Mobile' };
+const VERSION = { id:'0.17.0', label:'V0.17', stage:'Living City' };
 const CONFIG = {
   world:  { width:2400, height:2200, seed:1306, edge:8 },
   sim:    { step:1/120, maxSteps:12, fine:1/120, eco:1/60, budget:14 }, // step muda entre fine e eco (Game.tunePace); budget: ms de simulação por quadro

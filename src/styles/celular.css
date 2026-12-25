@@ -97,3 +97,7 @@ body.cel #pause .card{display:flex;flex-direction:column}body.cel #ctlPause{orde
 body.cel #tb-ab span{max-width:92px;overflow:hidden;text-overflow:ellipsis}
 body.cel .menu .stack{max-width:min(440px,max(300px,calc(100vw - 390px)))}
 
+
+body.cel #quest{width:176px;padding:5px 8px;z-index:4}body.cel #quest b{font-size:11px}body.cel #quest span,body.cel #quest em{font-size:11px;margin-top:1px}
+body.cel #mapBox .cap{display:block;font-size:9.5px;text-align:center;margin-top:2px}body.cel #zoomTxt{display:none}body.cel #repBox{font-size:10px;margin-top:3px}
+body.cel #questDlg .card{padding:14px 18px;max-height:94vh;overflow:auto}body.cel #questDlg h2{font-size:18px}body.cel #questDlg p{font-size:14px;margin:8px 0}body.cel #questDlg .btn{min-height:44px}

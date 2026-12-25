@@ -90,7 +90,7 @@ class Renderer{
     const hv=g.selection.hover;if(hv&&hv!==tg){const r=g.selection.pickRect(hv);c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=1/cam.zoom;c.setLineDash([3/cam.zoom,3/cam.zoom]);c.strokeRect(r.x-1.5,r.y-1.5,r.w+3,r.h+3);c.setLineDash([]);}
     for(const a of W.atmos)if(overlap(a,v))this.drawAtmos(c,a,t);
     this.stats.entities=vis.length;this.stats.chunks=nch;
-    c.setTransform(1,0,0,1,0,0);if(this.ambient)c.drawImage(this.ambientFull(),0,0);
+    c.setTransform(1,0,0,1,0,0);if(!(g.life&&g.life.drawSky(c,this,t))&&this.ambient)c.drawImage(this.ambientFull(),0,0);c.setTransform(1,0,0,1,0,0);
     // rótulo de inspeção em espaço de tela
     if(g.prompt&&g.state==='playing'&&!g.hud.inspectOpen&&!Platform.cel&&!(g.abilities&&g.abilities._abs&&(g.abilities._abs.pre||g.abilities._abs.bm))){const sp=cam.toScreen(pp.x,pp.y-46);c.setTransform(d,0,0,d,0,0);
       const txt=`F  ${g.prompt}`;c.font='600 12px "Segoe UI",system-ui,sans-serif';const w=c.measureText(txt).width+18;

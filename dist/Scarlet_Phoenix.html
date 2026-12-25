@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Scarlet Witch & Phoenix — V0.16.4 | Mobile</title>
+<title>Scarlet Witch & Phoenix — V0.17 | Living City</title>
 <meta name="claude:search" content="Protótipo jogável de um RPG de ação top-down 2.5D feito em Canvas, com tela inicial animada e seleção entre duas heroínas originais: uma tecelã de runas carmesim e uma telepata de energia rosa e violeta, cada uma com visual, animações, efeitos, interface e círculo de habilidades próprios. O jogador explora uma cidade moderna com centro comercial, bairro residencial, praça, parque com lago, área industrial, região abandonada, ruínas místicas e uma área de testes física; dá para pegar, carregar, empurrar e quebrar objetos, abrir portões e conversar com moradores que têm rotinas e reagem ao que acontece, guiando um personagem provisório com teclado e mouse. Tem um motor de habilidades experimentais (projétil, esfera carregada, barreira, feixe contínuo, onda de repulsão e recuperação) com barra de dez espaços, círculo rúnico de seleção e catálogo, combate básico de teste (golpes em sequência, defesa e esquiva), inimigos provisórios corpo a corpo, de longa distância e resistentes numa zona de treinamento, estados como atordoado e derrubado, efeitos sonoros procedurais, tela de derrota com reaparecimento, minimapa, barras de vida e energia, inspeção de objetos, menu de pausa com modo de treinamento e painel de desempenho.">
 <style>
 :root{--panel:rgba(17,15,24,.8);--line:rgba(255,255,255,.09);--ink:#efedf5;--muted:#a39fb3;--acc:#ff5a76;--en1:#7b47e0;--en2:#e9a84a;--acc2:#ffd27a}
@@ -202,6 +202,12 @@ body.abs-on #catalog h2{color:#ffd27a}
 .game-opt{margin-top:6px}.game-opt select{font:inherit;background:#221d2c;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:3px 6px}
 body.leve .panel,body.leve .ab,body.leve .ab.sel{box-shadow:none}
 
+/* missões (8ZG) e mundo vivo (8ZF) */
+#quest{left:14px;top:190px;width:240px;padding:8px 12px;pointer-events:none;border-color:rgba(255,120,140,.35)}
+#quest b{display:block;font-size:12.5px;color:#ffd27a}#quest span{display:block;font-size:12.5px;margin-top:2px}#quest em{display:block;font-style:normal;font-size:12px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
+#questDlg .card{width:min(460px,92vw)}#questDlg p{line-height:1.5}#questDlg .qp{color:#ffd27a;font-size:13px}
+#repBox{display:flex;justify-content:space-between;font-size:11.5px;margin-top:6px;color:var(--muted)}#repBox b{font-weight:600}
+
 
 /* ---------- Seletor Computador/Celular (menu inicial, nos dois modos) ---------- */
 #platSel{display:flex;gap:8px;width:min(280px,80vw);margin-bottom:4px}
@@ -301,6 +307,10 @@ body.cel #pause .card{display:flex;flex-direction:column}body.cel #ctlPause{orde
 body.cel #tb-ab span{max-width:92px;overflow:hidden;text-overflow:ellipsis}
 body.cel .menu .stack{max-width:min(440px,max(300px,calc(100vw - 390px)))}
 
+
+body.cel #quest{width:176px;padding:5px 8px;z-index:4}body.cel #quest b{font-size:11px}body.cel #quest span,body.cel #quest em{font-size:11px;margin-top:1px}
+body.cel #mapBox .cap{display:block;font-size:9.5px;text-align:center;margin-top:2px}body.cel #zoomTxt{display:none}body.cel #repBox{font-size:10px;margin-top:3px}
+body.cel #questDlg .card{padding:14px 18px;max-height:94vh;overflow:auto}body.cel #questDlg h2{font-size:18px}body.cel #questDlg p{font-size:14px;margin:8px 0}body.cel #questDlg .btn{min-height:44px}
 
 </style>
 </head>
@@ -432,7 +442,7 @@ body.cel .menu .stack{max-width:min(440px,max(300px,calc(100vw - 390px)))}
    ===================================================================== */
 
 /* ---------- 0. VERSÃO E CONFIGURAÇÃO ---------- */
-const VERSION = { id:'0.16.4', label:'V0.16.4', stage:'Mobile' };
+const VERSION = { id:'0.17.0', label:'V0.17', stage:'Living City' };
 const CONFIG = {
   world:  { width:2400, height:2200, seed:1306, edge:8 },
   sim:    { step:1/120, maxSteps:12, fine:1/120, eco:1/60, budget:14 }, // step muda entre fine e eco (Game.tunePace); budget: ms de simulação por quadro
@@ -11590,7 +11600,7 @@ class Renderer{
     const hv=g.selection.hover;if(hv&&hv!==tg){const r=g.selection.pickRect(hv);c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=1/cam.zoom;c.setLineDash([3/cam.zoom,3/cam.zoom]);c.strokeRect(r.x-1.5,r.y-1.5,r.w+3,r.h+3);c.setLineDash([]);}
     for(const a of W.atmos)if(overlap(a,v))this.drawAtmos(c,a,t);
     this.stats.entities=vis.length;this.stats.chunks=nch;
-    c.setTransform(1,0,0,1,0,0);if(this.ambient)c.drawImage(this.ambientFull(),0,0);
+    c.setTransform(1,0,0,1,0,0);if(!(g.life&&g.life.drawSky(c,this,t))&&this.ambient)c.drawImage(this.ambientFull(),0,0);c.setTransform(1,0,0,1,0,0);
     // rótulo de inspeção em espaço de tela
     if(g.prompt&&g.state==='playing'&&!g.hud.inspectOpen&&!Platform.cel&&!(g.abilities&&g.abilities._abs&&(g.abilities._abs.pre||g.abilities._abs.bm))){const sp=cam.toScreen(pp.x,pp.y-46);c.setTransform(d,0,0,d,0,0);
       const txt=`F  ${g.prompt}`;c.font='600 12px "Segoe UI",system-ui,sans-serif';const w=c.measureText(txt).width+18;
@@ -12811,10 +12821,10 @@ const celPortrait=()=>innerHeight>innerWidth;
    resolução interna menor, personagens e objetos em movimento reaproveitados como imagem por 2–3 quadros, menos partículas e, nos
    níveis altos, sem a camada de iluminação da tela. Quando sobra folga, volta a subir; se a subida derrubar o FPS, espera cada vez mais.
    A dificuldade muda só o dano que os inimigos causam à heroína. Preferências em `swp_jogo` (separadas por modo). */
-const GAMEOPT={auto:true,dif:'tranquilo'};
+const GAMEOPT={auto:true,dif:'tranquilo',ceu:true};
 const DIFICULDADES={tranquilo:{nome:'Tranquilo',dano:0.5},normal:{nome:'Normal',dano:1},dificil:{nome:'Difícil',dano:1.5}};
 const APERF={lv:0,res:[1,0.85,0.72,0.6,0.5],q:[1,0.8,0.6,0.45,0.35],lod:[1,2,2,3,3],min:0.55,ema:0,low:0,ok:0,cool:1.5,wait:12,upT:-99,t:0,frame:0,n:0,fps:60};
-function gameoptLoad(){Object.assign(GAMEOPT,{auto:true,dif:'tranquilo'});try{const s=JSON.parse(localStorage.getItem(Platform.key('swp_jogo'))||'null');if(s){if(typeof s.auto==='boolean')GAMEOPT.auto=s.auto;if(DIFICULDADES[s.dif])GAMEOPT.dif=s.dif;}}catch(e){}gameoptSync();}
+function gameoptLoad(){Object.assign(GAMEOPT,{auto:true,dif:'tranquilo',ceu:true});try{const s=JSON.parse(localStorage.getItem(Platform.key('swp_jogo'))||'null');if(s){if(typeof s.auto==='boolean')GAMEOPT.auto=s.auto;if(typeof s.ceu==='boolean')GAMEOPT.ceu=s.ceu;if(DIFICULDADES[s.dif])GAMEOPT.dif=s.dif;}}catch(e){}gameoptSync();}
 function gameoptSave(){try{localStorage.setItem(Platform.key('swp_jogo'),JSON.stringify(GAMEOPT));}catch(e){}gameoptSync();}
 function aperfSet(g,lv){lv=clamp(lv,0,APERF.res.length-1);if(lv===APERF.lv)return;APERF.lv=lv;try{localStorage.setItem(Platform.key('swp_nivel'),lv);}catch(e){}aperfBody();APERF.cool=1.6;APERF.low=APERF.ok=0;if(g.ready&&g.onResize)g.onResize();}
 // painéis sem sombra nos níveis altos: a interface é repintada várias vezes por segundo sobre o jogo
@@ -12854,13 +12864,191 @@ const LOD_W=112,LOD_H=124,LOD_FOOT=92;let lodSeq=0;
 {const A=DamageSystem.prototype.toActor;DamageSystem.prototype.toActor=function(t,h){const s=h&&h.source;if(t===this.g.player&&s&&s!==t&&s.enemy&&h.amount>0){let k=DIFICULDADES[GAMEOPT.dif].dano;if(APERF.fps<28&&this.g.state==='playing')k*=0.7;if(k!==1)h=Object.assign({},h,{amount:h.amount*k});}return A.call(this,t,h);};}
 
 // 8ZE.5 Opções no menu inicial e na pausa
-function gameoptSync(){for(const el of document.querySelectorAll('.game-opt')){el.querySelector('[data-go="auto"]').checked=GAMEOPT.auto;el.querySelector('[data-go="dif"]').value=GAMEOPT.dif;}}
+function gameoptSync(){for(const el of document.querySelectorAll('.game-opt')){el.querySelector('[data-go="auto"]').checked=GAMEOPT.auto;el.querySelector('[data-go="ceu"]').checked=GAMEOPT.ceu;el.querySelector('[data-go="dif"]').value=GAMEOPT.dif;}}
 function gameoptInsert(){for(const box of document.querySelectorAll('.gfx-box')){if(box.previousElementSibling&&box.previousElementSibling.classList.contains('game-opt'))continue;const el=document.createElement('div');el.className='game-opt row';
-    el.innerHTML=`<label class="tog">Dificuldade <select data-go="dif">${Object.entries(DIFICULDADES).map(([k,d])=>`<option value="${k}">${d.nome}</option>`).join('')}</select></label><label class="tog"><input type="checkbox" data-go="auto"> Ajustar o FPS sozinho</label>`;
-    el.addEventListener('change',e=>{const k=e.target.dataset.go;if(k==='auto')GAMEOPT.auto=e.target.checked;else if(k==='dif')GAMEOPT.dif=e.target.value;APERF.wait=12;gameoptSave();});box.insertAdjacentElement('beforebegin',el);}gameoptSync();}
+    el.innerHTML=`<label class="tog">Dificuldade <select data-go="dif">${Object.entries(DIFICULDADES).map(([k,d])=>`<option value="${k}">${d.nome}</option>`).join('')}</select></label><label class="tog"><input type="checkbox" data-go="auto"> Ajustar o FPS sozinho</label><label class="tog"><input type="checkbox" data-go="ceu"> Dia, noite e chuva</label>`;
+    el.addEventListener('change',e=>{const k=e.target.dataset.go;if(k==='auto')GAMEOPT.auto=e.target.checked;else if(k==='ceu')GAMEOPT.ceu=e.target.checked;else if(k==='dif')GAMEOPT.dif=e.target.value;APERF.wait=12;gameoptSave();});box.insertAdjacentElement('beforebegin',el);}gameoptSync();}
 {const BM=Game.prototype.bindMenu;Game.prototype.bindMenu=function(...a){const r=BM.apply(this,a);gameoptInsert();gameoptLoad();return r;};
  const IN=Game.prototype.bindUI;Game.prototype.bindUI=function(...a){const r=IN.apply(this,a);gameoptInsert();if(GAMEOPT.auto){let lv=0;try{lv=+localStorage.getItem(Platform.key('swp_nivel'))||0;}catch(e){}APERF.lv=clamp(lv|0,0,APERF.res.length-1);aperfBody();if(APERF.lv)this.onResize();}return r;};}
 Platform.hooks.push(()=>gameoptLoad());
+
+/* ---------- 8ZF. MUNDO VIVO: DIA E NOITE, CHUVA E REPUTAÇÃO (V0.17C) ----------
+   - Relógio da cidade: um dia dura 14 minutos. A luz é um mapa em baixa resolução (1/8 da tela) com furos nos postes, janelas, heroína e
+     poderes, ampliado uma vez por quadro; de dia e sem chuva nada é desenhado a mais.
+   - Chuva: começa sozinha de tempos em tempos; riscos em um único traço, respingos, som, guarda-chuvas e falas das pessoas.
+   - Reputação (-100 a 100): salvar a cidade aproxima as pessoas, ferir civis e quebrar coisas afasta. Muda saudações, medo e reações.
+   A opção "Dia, noite e chuva" (menu e pausa) desliga a parte visual. Estado em `swp_mundo`. */
+const LIFE={day:840,start:9,rainEvery:[150,330],rainDur:[60,120],lm:8};
+const REP_TIERS=[[-60,'Temida','#ff6b6b'],[-20,'Malvista','#ff9a5a'],[20,'Desconhecida','#c9c4d6'],[60,'Querida','#9fe2b8'],[101,'Heroína da cidade','#ffd27a']];
+const repTier=v=>REP_TIERS.findIndex(t=>v<t[0]);
+const FALAS={boa:['É ela! Que incrível!','Obrigado por cuidar da gente!','Posso tirar uma foto?','Minha filha é sua fã!','Com você aqui eu fico tranquilo.'],ma:['É ela... fique longe!','Por favor, não me machuque!','Vamos sair daqui.','Alguém chame a polícia!'],
+  chuva:['Que chuva!','Esqueci o guarda-chuva...','Vai molhar tudo!','Ainda bem que eu trouxe guarda-chuva.'],noite:['Já está tarde.','A cidade fica bonita à noite.','Hora de ir para casa.'],manha:['Bom dia!','Que manhã bonita.']};
+Object.assign(SFX,{rainBed:(S,o,t,g)=>{S.hiss(o,t,{dur:0.68,g:0.05*g,type:'highpass',f:2600,q:0.4,a:0.2});S.hiss(o,t+0.05,{dur:0.66,g:0.05*g,f:900,q:0.3,a:0.2});},
+  thunder:(S,o,t,g)=>{S.tone(o,t,{type:'sine',f0:60,f1:26,dur:2,g:0.24*g,a:0.05});for(let i=0;i<4;i++)S.hiss(o,t+i*0.32,{dur:0.6,g:0.12*g/(1+i*0.5),f:420,f1:80,a:0.08});}});
+// janelas anotadas quando os prédios são pintados (posição na imagem de cada um)
+{const W0=Art.window;Art.window=function(c,x,y,w,h,glass,o={}){if(!o.boarded&&!o.broken&&c.canvas){const m=c.getTransform();(c.canvas._win||(c.canvas._win=[])).push([(m.a*x+m.e)/SPR,(m.d*y+m.f)/SPR,w*m.a/SPR,h*m.d/SPR]);}return W0.call(this,c,x,y,w,h,glass,o);};}
+
+class WorldLife{
+  constructor(g){this.g=g;this.h=LIFE.start;this.rep=0;this.rain=0;this.want=0;this.nextRain=rand2(LIFE.rainEvery);this.snd=0;this.t=0;this.flash=0;this.hurtT=new Map();try{const s=JSON.parse(localStorage.getItem(Platform.key('swp_mundo'))||'null');if(s){if(s.h>=0&&s.h<24)this.h=s.h;this.rep=clamp(+s.rep||0,-100,100);}}catch(e){}
+    this.tier=repTier(this.rep);g.bus.on('combat:defeat',({a,h})=>{if(a.enemy&&h&&h.source===g.player&&(a._quest||!inRect(g.combat.zone,a.x,a.y)))repAdd(g,2,'inimigo');});
+    g.bus.on('object:state',({e,state})=>{if(state!=='destruido'||e._quest||inRect(g.combat.zone,e.x,e.y))return;const p=g.player;if(this.t-(this.brk||-9)>1.5&&Math.hypot(e.x-p.x,e.y-p.y)<220&&g.npcs.near(e,170).length){this.brk=this.t;repAdd(g,-1,'destruição');}});
+    const cap=document.querySelector('#mapBox .cap span');if(cap){cap.id='cidTxt';this.cap=cap;}const q=document.createElement('div');q.id='repBox';q.innerHTML='<span>Reputação</span><b></b>';document.getElementById('status').insertAdjacentElement('beforebegin',q);this.box=q;this.label();}
+  save(){try{localStorage.setItem(Platform.key('swp_mundo'),JSON.stringify({h:+this.h.toFixed(2),rep:Math.round(this.rep)}));}catch(e){}}
+  label(){const T=REP_TIERS[this.tier];this.box.lastChild.textContent=T[1];this.box.lastChild.style.color=T[2];}
+  // 0 = dia claro, 1 = noite fechada
+  get night(){const h=this.h;return h>=20||h<5?1:h>=18?smooth01((h-18)/2):h<7?1-smooth01((h-5)/2):0;}
+  get dusk(){const h=this.h,k=(a,b)=>Math.max(0,1-Math.abs(h-a)/b);return Math.max(k(18.4,1.4),k(6.2,1.1));}
+  update(dt){const g=this.g;this.t+=dt;if(!GAMEOPT.ceu){this.rain=this.want=0;this.h=12;return;}this.h=(this.h+dt*24/LIFE.day)%24;
+    this.nextRain-=dt;if(this.nextRain<=0){this.want=this.want?0:rand1(0.55,1);this.nextRain=rand2(this.want?LIFE.rainDur:LIFE.rainEvery);if(this.want)this.wantSay=0;}
+    this.rain+=clamp(this.want-this.rain,-dt*0.12,dt*0.12);this.flash=Math.max(0,this.flash-dt*3);
+    if(this.rain>0.08&&(this.snd-=dt)<=0){this.snd=0.42;g.combat.sfx.play('rainBed',null,this.rain);if(this.rain>0.7&&Math.random()<0.012){this.flash=1;setTimeout(()=>g.state==='playing'&&g.combat.sfx.play('thunder',null,0.8),700);}}
+    if((this.sv=(this.sv||0)+dt)>10){this.sv=0;this.save();}
+    if((this.cT=(this.cT||0)+dt)>0.5&&this.cap){this.cT=0;const m=Math.floor(this.h*60/10)*10,s=`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')} · ${this.rain>0.2?'Chuva':this.night>0.5?'Noite':this.dusk>0.4?(this.h>12?'Entardecer':'Amanhecer'):'Dia'}`;if(s!==this._cs){this._cs=s;this.cap.textContent=s;}}}
+  // devolve true quando desenhou a luz da tela (já com a vinheta)
+  drawSky(c,R,t){if(!GAMEOPT.ceu)return false;const N=this.night,D=this.dusk,W=this.rain;if(N<0.01&&D<0.02&&W<0.02)return false;const g=this.g,cam=g.camera,T=cam._t,d=R.dpr,k=LIFE.lm*d,w=Math.ceil(R.cv.width/k),h=Math.ceil(R.cv.height/k);
+    let L=this.lm;if(!L||L.width!==w||L.height!==h)L=this.lm=makeCanvas(w,h);const q=L.getContext('2d'),s=T.s/k,ox=T.tx/k,oy=T.ty/k,sp=lifeHole(),fl=this.flash*FXOPT.flash;
+    q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='source-over';q.globalAlpha=1;q.clearRect(0,0,w,h);
+    const night=0.6*N*(1-0.55*fl);if(night>0){q.fillStyle=`rgba(8,12,42,${night})`;q.fillRect(0,0,w,h);}
+    if(W>0.02){q.fillStyle=`rgba(34,46,66,${0.2*W*(1-N*0.6)})`;q.fillRect(0,0,w,h);}
+    const lamps=this.lamps;lamps.length=0;let wins=0;if(N>0.05){q.globalCompositeOperation='destination-out';const hole=(x,y,r,a)=>{q.globalAlpha=a;q.drawImage(sp,x*s+ox-r*s,y*s+oy-r*s*0.8,r*2*s,r*1.6*s);};
+      for(const e of R.vis)if(e.kind==='lamp'){lamps.push(e);hole(e.x+4,e.y+2,74,0.85*N);}
+      const p=g.player;hole(p.x,p.y-(p.z||0)-10,56,0.7*N);const M=g.abilities;if(M.runs.length||p.combat.action)hole(p.x,p.y-14,150,0.6*N);const A=M._abs;if(A&&(A.active||A.bm||A.pre))hole(p.x,p.y-14-(p.z||0),A.bm?420:170,0.75*N);
+      let n=0;for(const b of g.combat.projectiles.list){if(++n>14)break;hole(b.x,b.y-(b.z||10),30,0.8*N);}for(const n of g.quests?g.quests.givers:[])hole(n.x,n.y-12,34,0.5*N);}
+    q.globalCompositeOperation='source-over';q.globalAlpha=1;if(D>0.02){const G=q.createLinearGradient(0,0,w,h);G.addColorStop(0,`rgba(255,150,60,${0.2*D*(1-W*0.7)})`);G.addColorStop(1,`rgba(150,50,90,${0.16*D*(1-W*0.7)})`);q.fillStyle=G;q.fillRect(0,0,w,h);}
+    if(R.ambient)q.drawImage(R.ambient,0,0,w,h);
+    c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=true;c.drawImage(L,0,0,w*k,h*k);
+    if(N>0.05){c.setTransform(T.s,0,0,T.s,T.tx,T.ty);c.globalCompositeOperation='lighter';c.globalAlpha=0.85*N*GFX.light;const S=glowSprite('255,205,130');for(const e of lamps){const y=e.y-(e.h||56)+2;c.drawImage(S,e.x-13,y-13,26,26);}
+      c.globalAlpha=1;c.fillStyle=`rgba(255,196,104,${0.62*N})`;c.beginPath();for(const e of R.vis){const V=e.sprite&&e.sprite.canvas&&e.sprite.canvas._win;if(!V||e.fade<0.9)continue;for(let i=0;i<V.length;i++){const f=fract((e.id*0.618+i*0.377)*7.13);if(f>0.5)continue;const b=V[i];c.rect(e.sx+b[0],e.sy+b[1],b[2],b[3]);wins++;}}if(wins)c.fill();c.globalCompositeOperation='source-over';}
+    return true;}
+  drawRain(c,cam,t){const W=this.rain;if(W<0.03||!GAMEOPT.ceu)return;const w=cam.vw,h=cam.vh,q=VFX.q,n=Math.round(90*W*Math.max(0.4,q)*Math.min(1.4,w*h/7e5+0.5)),ox=cam._t.tx/this.g.renderer.dpr,oy=cam._t.ty/this.g.renderer.dpr;c.save();c.strokeStyle='rgba(196,214,240,.42)';c.lineWidth=1.1;c.beginPath();
+    for(let i=0;i<n;i++){const v=720+(i%5)*90,x=(((i*137.5+ox*0.9-t*v*0.16)%(w+60))+w+60)%(w+60)-30,y=(((i*71.3+oy*0.9+t*v)%(h+60))+h+60)%(h+60)-30;c.moveTo(x,y);c.lineTo(x-2.6,y+15);}c.stroke();
+    c.strokeStyle='rgba(210,225,245,.38)';c.lineWidth=1;c.beginPath();const m=Math.round(n*0.3);for(let i=0;i<m;i++){const k=t*2.4+i*0.37,s=Math.floor(k),u=k-s,x=((fract(Math.sin((s*7+i)*12.98)*4375.5)*w+ox)%w+w)%w,y=((fract(Math.sin((s*3+i)*78.23)*2375.5)*h+oy)%h+h)%h,r=1+u*4;c.moveTo(x+r,y);c.ellipse(x,y,r,r*0.5,0,0,TAU);}c.stroke();
+    if(this.flash>0.02){c.fillStyle=`rgba(225,232,255,${0.28*this.flash*this.flash*FXOPT.flash})`;c.fillRect(0,0,w,h);}c.restore();}
+}
+WorldLife.prototype.lamps=[];
+const rand1=(a,b)=>a+Math.random()*(b-a),rand2=r=>rand1(r[0],r[1]);
+let _hole=null;function lifeHole(){if(_hole)return _hole;const cv=makeCanvas(64,64),c=cv.getContext('2d'),g=c.createRadialGradient(32,32,2,32,32,32);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(0.45,'rgba(0,0,0,.72)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,64,64);return _hole=cv;}
+function repAdd(g,v,why){const L=g.life;if(!L)return;const a=L.tier;L.rep=clamp(L.rep+v,-100,100);L.tier=repTier(L.rep);L.save();if(L.tier!==a){L.label();if(why!=='missão')g.hud.toast(`Reputação: ${REP_TIERS[L.tier][1]}`,L.tier>a?'As pessoas confiam mais em você.':'As pessoas estão com medo de você.');}}
+
+// 8ZF.1 Pessoas: saudação, medo, chuva e hora do dia; guarda-chuva aberto quando chove
+{const TH=NPC.prototype.think;NPC.prototype.think=function(dt){const g=this.game,L=g.life,first=this.thinkT-dt<=0;TH.call(this,dt);if(!L||!first||this.enemy||this._quest||this.questGiver)return;const s=this.brain.stateName;
+   if(this.perceived.player&&!this.cat.brave&&g.t>(this._repT||0)&&!['flee','shelter','talk','sit'].includes(s)){const p=g.player,d=Math.hypot(p.x-this.x,p.y-this.y);
+     if(d<110&&L.tier<=1){this._repT=g.t+rand1(14,24);if(this.rng.chance(L.tier?0.55:0.95)){this.say(this.rng.pick(FALAS.ma),2.2);this.emotion.stress=Math.max(this.emotion.stress,0.5);const a=Math.atan2(this.y-p.y,this.x-p.x);this.brain.set('travel',{x:this.x+Math.cos(a)*170,y:this.y+Math.sin(a)*170,run:true,then:{state:'recover'}});return;}}
+     else if(d<90&&L.tier>=3){this._repT=g.t+rand1(18,40);if(this.rng.chance(L.tier===4?0.8:0.45)){this.say(this.rng.pick(FALAS.boa),2.6);this.ai.lookAtPlayer=2.6;this.emotion.stress=0;this.emotion.calm=1;if(s==='travel'||s==='idle')this.brain.set('stay',{dur:2.4,face:{x:p.x,y:p.y},label:'Admirando a heroína'});}}}
+   if(g.t>(this._skyT||0)&&!this.bubble&&this.emotion.stress<0.2&&npcOnView(this)){this._skyT=g.t+rand1(25,70);const P=L.rain>0.35?FALAS.chuva:L.night>0.8?FALAS.noite:L.h>6&&L.h<9?FALAS.manha:null;if(P&&this.rng.chance(0.3))this.say(this.rng.pick(P),2.2);}};
+ const RE=NPC.prototype.react;NPC.prototype.react=function(ev,fall){const L=this.game.life;if(L&&ev.by===this.game.player&&!this.enemy){const k=L.tier>=4?0.45:L.tier===3?0.7:L.tier<=1?1.3:1;if(k!==1)ev=Object.assign({},ev,{danger:ev.danger*k});}return RE.call(this,ev,fall);};
+ const DR=NPC.prototype.draw;NPC.prototype.draw=function(c,t,alpha){const r=DR.call(this,c,t,alpha),L=this.game.life;if(!L||L.rain<0.3||this.enemy||this.seat||this._quest||this._banished||this._rHid||this.id%4===0||this.cat.label==='Trabalhador'||this.combat.down>0.1||(this.z||0)>3||this.status.suspended)return r;
+   const p=this.pos(alpha),k=smooth01(clamp((L.rain-0.3)*5,0,1)),x=p.x+2,y=p.y-41,w=15*k,H=['#c0392b','#2c5aa0','#2e7d6b','#e0b23a','#6b4a8a','#3a3a46'][this.id%6];c.strokeStyle='#2a2430';c.lineWidth=1;c.beginPath();c.moveTo(x,y);c.lineTo(x+1,y+20);c.stroke();
+   c.fillStyle=H;c.beginPath();c.moveTo(x-w,y+2);c.quadraticCurveTo(x-w*0.8,y-11*k,x,y-12*k);c.quadraticCurveTo(x+w*0.8,y-11*k,x+w,y+2);c.quadraticCurveTo(x+w*0.66,y-2,x+w*0.33,y+2);c.quadraticCurveTo(x,y-2,x-w*0.33,y+2);c.quadraticCurveTo(x-w*0.66,y-2,x-w,y+2);c.fill();c.strokeStyle='rgba(0,0,0,.28)';c.lineWidth=0.7;c.beginPath();c.moveTo(x,y-12*k);c.lineTo(x-w*0.33,y+2);c.moveTo(x,y-12*k);c.lineTo(x+w*0.33,y+2);c.stroke();return r;};}
+// 8ZF.2 Ferir civis
+{const A=DamageSystem.prototype.toActor;DamageSystem.prototype.toActor=function(t,h){const r=A.call(this,t,h),L=this.g.life;if(L&&r&&r.final>0&&t.npc&&!t._quest&&h&&h.source===this.g.player){const k=L.hurtT.get(t.id)||-9;if(L.t-k>2.5){L.hurtT.set(t.id,L.t);repAdd(this.g,-4,'civil');}}return r;};}
+// 8ZF.3 Ligação com o jogo
+{const IN=Game.prototype.bindUI;Game.prototype.bindUI=function(...a){const r=IN.apply(this,a);if(!this.life){this.life=new WorldLife(this);this.systems.push(this.life);}return r;};
+ const SV=Game.prototype.save;Game.prototype.save=function(...a){if(this.life)this.life.save();return SV.apply(this,a);};
+ const DS=CombatSystem.prototype.drawScreen;CombatSystem.prototype.drawScreen=function(c,cam,v){if(this.g.life)this.g.life.drawRain(c,cam,this.g.t);return DS.call(this,c,cam,v);};}
+
+/* ---------- 8ZG. MISSÕES NA CIDADE (V0.17B) ----------
+   Três missões curtas, cada uma dada por uma pessoa fixa da cidade (F ou o botão de ação para conversar). Os passos são dados: cada passo
+   tem texto, alvo (seta na tela e no mapa), `enter`, `update` (devolve true quando termina) e, se quiser, tempo limite.
+   Recompensas permanentes valem para as duas heroínas e ficam em `swp_missoes` (separado por modo). Refazer é permitido, sem repetir a
+   recompensa. Derrota ou tempo esgotado encerram a missão, que pode ser tentada de novo. */
+const QUEST_KEY='swp_missoes';
+const qPick=(g,x,y,r=9)=>g.world.findFree(x,y,r);
+function qFoes(Q,list,x,y){const g=Q.g,home={x:x-170,y:y-170,w:340,h:340};for(const[t,dx,dy]of list){const f=qPick(g,x+dx,y+dy),e=g.combat.spawnEnemy(t,f.x,f.y,home);e._quest=true;Q.foes.push(e);g.combat.fx.burst('dust',f.x,f.y,4,{scale:1.4});}}
+const qLeft=Q=>Q.foes.filter(e=>e.combat.alive&&!e._removed&&Q.g.combat.enemies.includes(e));
+const qNear=(Q,p,r)=>Math.hypot(Q.g.player.x-p.x,Q.g.player.y-p.y)<r;
+const qFight=(txt,list,at)=>({txt:Q=>`${txt} (${qLeft(Q).length})`,enter(Q){Q.foes.length=0;const p=at(Q);qFoes(Q,list,p.x,p.y);},update(Q){return!qLeft(Q).length;},target:Q=>{const p=Q.g.player,L=qLeft(Q);return L.sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0]||null;}});
+const QUESTS=[
+  {id:'mercado',nome:'Assalto no Mercado',giver:{cat:'policial',nome:'Sargento Duarte',x:690,y:946},
+    fala:'Um bando tomou o estacionamento do Mercado Municipal e está assustando todo mundo. Meu reforço vai demorar. Você consegue ajudar?',fim:'O mercado pode abrir de novo. A cidade te deve uma!',
+    premio:{texto:'+20 de vida máxima',mods:[{key:'hpMax',add:20}]},local:{x:198,y:1480},
+    passos:[{txt:()=>'Vá até o estacionamento do Mercado',target:Q=>Q.D.local,update:Q=>qNear(Q,Q.D.local,150)},
+      qFight('Derrote os assaltantes',[['brawler',-60,-20],['brawler',60,10]],Q=>Q.D.local),
+      qFight('Chegou reforço deles! Derrote todos',[['brawler',-80,20],['shooter',90,-30],['brawler',20,50]],Q=>Q.D.local)]},
+  {id:'paginas',nome:'As páginas perdidas',giver:{cat:'pesquisador',nome:'Dra. Lúcia Prado',x:1070,y:930},
+    fala:'Três páginas de um livro proibido se espalharam pela cidade. Elas sussurram e atraem gente perigosa. Junte as três e leve até a plataforma das Ruínas Antigas para selar tudo.',fim:'As páginas dormem outra vez. Eu nunca vi tanto controle sobre essa magia.',
+    premio:{texto:'+20 de energia máxima',mods:[{key:'enMax',add:20}]},local:{x:2198,y:1986},
+    paginas:[{x:820,y:108,foes:null},{x:1560,y:610,foes:[['shooter',50,0]]},{x:2150,y:900,foes:[['brawler',-50,10],['brawler',55,-10]]}],
+    passos:[{txt:Q=>`Encontre as páginas (${Q.d.pag.filter(p=>p.ok).length}/3)`,enter(Q){Q.d.pag=Q.D.paginas.map(p=>{const f=qPick(Q.g,p.x,p.y,10);return{x:f.x,y:f.y,foes:p.foes,ok:false,seen:false};});},
+        target:Q=>{const p=Q.g.player;return Q.d.pag.filter(q=>!q.ok).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0]||null;},
+        update(Q){const g=Q.g;for(const q of Q.d.pag){if(q.ok)continue;if(!q.seen&&q.foes&&qNear(Q,q,190)){q.seen=true;qFoes(Q,q.foes,q.x,q.y);}
+            if(qNear(Q,q,24)&&(g.player.z||0)<45){q.ok=true;g.combat.sfx.play('qPage',q,1);VFX.embers(g.combat.fx,q.x,q.y,12,VFX_PAL.darkhold,14,{spd:60,up:70});g.hud.toast('Página recolhida',`${Q.d.pag.filter(p=>p.ok).length} de 3`);}}return Q.d.pag.every(q=>q.ok);}},
+      {txt:()=>'Leve as páginas até a plataforma das Ruínas',target:Q=>Q.D.local,update:Q=>qNear(Q,Q.D.local,60)},
+      qFight('Proteja o ritual: derrote os invasores',[['sorcerer',0,-95],['brawler',-90,30],['brawler',90,30]],Q=>Q.D.local)]},
+  {id:'resgate',nome:'Resgate na fábrica',giver:{cat:'trabalhador',nome:'Mestre Raimundo',x:1296,y:1748},
+    fala:'Uma pilha de caixas desabou no pátio da fábrica e prendeu três colegas! Tire as caixas de cima deles: empurre, arremesse ou use a telecinese. Rápido!',fim:'Todos bem! Hoje o almoço é por nossa conta.',
+    premio:{texto:'Energia volta 25% mais rápido',mods:[{key:'enRegen',mul:1.25}]},local:{x:1560,y:2010},
+    presos:[[-95,-30],[10,45],[100,-15]],
+    passos:[{txt:()=>'Vá até o pátio da fábrica',target:Q=>Q.D.local,update:Q=>qNear(Q,Q.D.local,170)},
+      {tempo:100,txt:Q=>`Tire as caixas de cima dos trabalhadores (${Q.d.pres.filter(p=>p.ok).length}/3)`,falha:'O tempo acabou e os bombeiros assumiram o resgate.',
+        enter(Q){Q.d.pres=Q.D.presos.map(([dx,dy])=>qTrap(Q,Q.D.local.x+dx,Q.D.local.y+dy));},
+        target:Q=>{const p=Q.g.player;return Q.d.pres.filter(q=>!q.ok).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0]||null;},
+        update(Q){for(const q of Q.d.pres)if(!q.ok&&(q.box.state==='destruido'||!Q.g.physics.bodies.includes(q.box)||Math.hypot(q.box.x-q.x,q.box.y-q.y)>24||(q.box.z||0)>16))qFree(Q,q);return Q.d.pres.every(q=>q.ok);}},
+      qFight('Foi sabotagem! Derrote o culpado',[['tank',0,-70]],Q=>Q.D.local)]},
+];
+Object.assign(SFX,{
+  qPage:(S,o,t,g)=>{for(const[f,d]of[[523,0],[784,0.08],[1046,0.16]])S.tone(o,t+d,{type:'triangle',f0:f,dur:0.5,g:0.09*g,a:0.01});S.hiss(o,t,{dur:0.3,g:0.06*g,type:'bandpass',f:2600,f1:1200,q:1});},
+  qStart:(S,o,t,g)=>{for(const[f,d]of[[392,0],[523,0.12]])S.tone(o,t+d,{type:'triangle',f0:f,dur:0.4,g:0.1*g,a:0.01});},
+  qDone:(S,o,t,g)=>{for(const[f,d]of[[523,0],[659,0.12],[784,0.24],[1046,0.38]])S.tone(o,t+d,{type:'triangle',f0:f,dur:0.9,g:0.1*g,a:0.01});},
+  qFail:(S,o,t,g)=>{for(const[f,d]of[[330,0],[262,0.18],[196,0.36]])S.tone(o,t+d,{type:'triangle',f0:f,dur:0.6,g:0.1*g,a:0.01});},
+});
+// trabalhador preso: caído, parado no lugar, com uma caixa em cima; solto quando a caixa sai de perto, sobe ou quebra
+function qTrap(Q,x,y){const g=Q.g,f=qPick(g,x,y,14),n=g.npcs.spawn('trabalhador',{x:f.x,y:f.y},900+Q.d.n++,true);n.x=n.px=f.x;n.y=n.py=f.y;n._quest=true;n.name='Trabalhador preso';n.combat.status.add('derrubado',{dur:9999});
+  n.update=function(dt){this.px=this.x=f.x;this.py=this.y=f.y;this.vx=this.vy=0;this.speed=0;this.time+=dt;this.anim.setBase('idle');this.anim.update(dt);if(this.game.t>(this._cry||0)){this._cry=this.game.t+3+Math.random()*3;this.say(this.rng.pick(['Socorro!','Aqui, por favor!','Não consigo sair!']),2);}};
+  const box=g.objects.spawn('crate',f.x,f.y-3,{sleeping:true});box._quest=true;Q.d.boxes.push(box);return{x:f.x,y:f.y,n,box,ok:false};}
+function qFree(Q,q){const n=q.n;q.ok=true;delete n.update;n.combat.status.remove('derrubado');n.emotion.stress=0;n.say(n.rng.pick(['Obrigado!','Você me salvou!','Ufa, valeu!']),2.6);n.brain.set('idle',{dur:4});Q.g.combat.sfx.play('qPage',q,1);Q.g.hud.toast('Trabalhador solto',`${Q.d.pres.filter(p=>p.ok).length} de 3`);}
+
+class QuestSystem{
+  constructor(g){this.g=g;this.cur=null;this.done={};this.givers=[];this.t=0;try{const s=JSON.parse(localStorage.getItem(Platform.key(QUEST_KEY))||'null');if(s&&s.done)this.done=s.done;}catch(e){}
+    for(const D of QUESTS){const f=qPick(g,D.giver.x,D.giver.y,9),n=g.npcs.spawn(D.giver.cat,{x:f.x,y:f.y},700+this.givers.length);n.name=D.giver.nome;n.questGiver=D;n.traits.bravery=1;n.traits.nervousness=0;n.cat=Object.assign({},n.cat,{brave:true});
+      n.routine=q=>{if(Math.hypot(q.x-f.x,q.y-f.y)>14)q.brain.set('travel',{x:f.x,y:f.y,then:{state:'stay',data:{dur:20,face:Math.PI/2,label:'Esperando ajuda'}}});else q.brain.set('stay',{dur:20,face:Math.PI/2,label:'Esperando ajuda'});};n.brain.next();this.givers.push(n);}
+    this.build();this.apply();g.bus.on('combat:defeat',({a})=>{if(a===g.player&&this.cur)this.fail('Você foi derrotada.');});}
+  save(){try{localStorage.setItem(Platform.key(QUEST_KEY),JSON.stringify({done:this.done}));}catch(e){}}
+  // recompensas permanentes nas duas heroínas
+  apply(){for(const S of Object.values(this.g.sessions||{})){const A=S.combat&&S.combat.attrs;if(!A)continue;for(const D of QUESTS)D.premio.mods.forEach((m,i)=>{const id=`missao_${D.id}_${i}`;if(this.done[D.id]){if(!A.mods.some(q=>q.id===id))A.addMod(Object.assign({id},m));}else A.removeMod(id);});}}
+  build(){const d=document.createElement('div');d.id='quest';d.className='hud panel';d.innerHTML='<b></b><span></span><em></em>';d.style.display='none';document.body.appendChild(d);this.el=d;
+    const k=document.createElement('div');k.id='questDlg';k.className='overlay hidden';k.innerHTML='<div class="card"><h2></h2><div class="sub"></div><p></p><div class="qp"></div><div class="row"><button class="btn primary" data-q="ok"></button><button class="btn" data-q="no">Agora não</button></div></div>';document.body.appendChild(k);this.dlg=k;
+    k.addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)this.answer(b.dataset.q==='ok');});addEventListener('keydown',e=>{if(this.g.state!=='quest')return;if(e.code==='Enter'||e.code==='KeyF'){if(!e.repeat)this.answer(true);e.preventDefault();e.stopImmediatePropagation();}else if(e.code==='Escape'){this.answer(false);e.preventDefault();e.stopImmediatePropagation();}},true);}
+  talk(n){const D=n.questGiver,g=this.g;this.ask=D;const on=this.cur&&this.cur.D===D,busy=this.cur&&!on,$=s=>this.dlg.querySelector(s);$('h2').textContent=D.nome;$('.sub').textContent=n.name;
+    $('p').textContent=on?`${this.stepText()}. Quer desistir da missão?`:busy?`Você já está em “${this.cur.D.nome}”. Termine ou desista antes de começar outra.`:this.done[D.id]?`${D.fim} Se quiser, dá para fazer de novo.`:D.fala;
+    $('.qp').textContent=on||busy?'':this.done[D.id]?'Recompensa já recebida.':`Recompensa: ${D.premio.texto}`;const ok=$('[data-q="ok"]');ok.textContent=on?'Desistir da missão':busy?'Entendi':'Aceitar missão';$('[data-q="no"]').textContent=on?'Continuar missão':'Agora não';$('[data-q="no"]').style.display=busy?'none':'';
+    if(g.touch)g.touch.release();g.input.down.clear();g.abilities.focusLost('conversa');g.state='quest';this.dlg.classList.remove('hidden');if(!Platform.cel)ok.focus();}
+  answer(yes){const g=this.g,D=this.ask,on=this.cur&&this.cur.D===D,busy=this.cur&&!on;if(g.state!=='quest')return;this.dlg.classList.add('hidden');g.state='playing';g.input.queue.length=0;g.last=performance.now();if(!Platform.cel)g.canvas.focus();
+    if(!yes||busy)return;if(on)this.fail('Você desistiu.');else this.start(D);}
+  start(D){this.cur={g:this.g,D,i:-1,d:{n:0,boxes:[]},foes:[],t:0};this.g.combat.sfx.play('qStart',this.g.player,1);this.next();}
+  next(){const Q=this.cur;Q.i++;Q.t=0;const S=Q.D.passos[Q.i];if(!S)return this.win();if(S.enter)S.enter(Q);this.g.hud.toast(Q.D.nome,this.stepText());this.show();}
+  stepText(){const Q=this.cur;return Q.D.passos[Q.i].txt(Q);}
+  clean(){const Q=this.cur,g=this.g;for(const e of Q.foes)if(g.combat.enemies.includes(e)&&e.combat.alive)g.combat.removeEnemy(e);
+    for(const q of Q.d.pres||[]){delete q.n.update;q.n.combat.status.remove('derrubado');q.n._questEnd=g.t+12;(this.leaving||(this.leaving=[])).push(q.n);}
+    for(const b of Q.d.boxes)b._questEnd=g.t+20,(this.trash||(this.trash=[])).push(b);this.cur=null;this.show();}
+  win(){const Q=this.cur,D=Q.D,g=this.g,first=!this.done[D.id];this.done[D.id]=(this.done[D.id]||0)+1;this.clean();this.save();this.apply();const a=g.player.combat.attrs;a.hp=a.get('hpMax');a.en=a.get('enMax');g.hud._hw=g.hud._ew=null;
+    g.combat.sfx.play('qDone',g.player,1);VFX.embers(g.combat.fx,g.player.x,g.player.y,14,VFX_PAL.absoluto,24,{spd:90,up:110});if(typeof repAdd==='function')repAdd(g,20,'missão');g.hud.toast(`Missão concluída: ${D.nome}`,first?`${D.fim} ${D.premio.texto}.`:D.fim);}
+  fail(why){const D=this.cur.D;this.clean();this.g.combat.sfx.play('qFail',this.g.player,1);this.g.hud.toast(`Missão encerrada: ${D.nome}`,`${why} Fale com ${D.giver.nome} para tentar de novo.`);}
+  update(dt){const g=this.g,Q=this.cur;this.t+=dt;
+    if(this.leaving)this.leaving=this.leaving.filter(n=>{if(g.t<n._questEnd||npcOnView(n))return true;g.npcs.remove(n);return false;});
+    if(this.trash)this.trash=this.trash.filter(b=>{if(!g.physics.bodies.includes(b))return false;const v=g.camera.view();if(g.t<b._questEnd||b.carried||inRect(expand(v,40),b.x,b.y))return true;g.physics.remove(b);b._removed=true;return false;});
+    if(!Q)return;Q.t+=dt;const S=Q.D.passos[Q.i];if(S.tempo&&Q.t>=S.tempo)return this.fail(S.falha);if(S.update(Q))this.next();else if((this._u=(this._u||0)+dt)>0.2){this._u=0;this.show();}}
+  show(){const Q=this.cur,el=this.el;if(!Q){el.style.display='none';this._s='';return;}const S=Q.D.passos[Q.i],T=S.target&&S.target(Q),p=this.g.player,m=T?Math.round(Math.hypot(T.x-p.x,T.y-p.y)/20):0,s=[Q.D.nome,S.txt(Q),(S.tempo?`${Math.max(0,Math.ceil(S.tempo-Q.t))} s`:'')+(S.tempo&&m>3?' · ':'')+(m>3?`${m} m`:'')].join('|');
+    if(s!==this._s){this._s=s;const[a,b,c]=s.split('|');el.children[0].textContent=a;el.children[1].textContent=b;el.children[2].textContent=c;}el.style.display='block';const V=document.getElementById('vitals');if(V&&V.offsetHeight!==this._vh){this._vh=V.offsetHeight;el.style.top=V.offsetTop+V.offsetHeight+8+'px';el.style.left=V.offsetLeft+'px';}}
+  target(){const Q=this.cur;if(Q){const S=Q.D.passos[Q.i];return S.target&&S.target(Q);}const p=this.g.player;return this.givers.filter(n=>!this.done[n.questGiver.id]).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0]||null;}
+  // losango sobre quem dá missão e sobre o alvo; páginas flutuando; seta na borda da tela quando o alvo está fora dela
+  drawWorld(c,v,t){const Q=this.cur;for(const n of this.givers)if(overlap(n.bounds,v)&&!(Q&&Q.D!==n.questGiver))qMark(c,n.x,n.y-52+Math.sin(t*3)*2,this.done[n.questGiver.id]?'159,226,184':'255,210,122',1);
+    if(!Q)return;for(const q of Q.d.pag||[]){if(q.ok||!inRect(expand(v,30),q.x,q.y))continue;const h=16+Math.sin(t*2.2+q.x)*3;VFX.glow(c,q.x,q.y-h,20,'255,60,90',0.55);abdPage(c,q.x,q.y-h,5,Math.sin(t*1.3)*0.2,Math.sin(t*1.1)*0.7,0,1);}
+    const T=this.target();if(T&&inRect(v,T.x,T.y)&&!T.enemy)qMark(c,T.x,T.y-(T.n?30:40)+Math.sin(t*3)*2,'255,120,140',0.9);}
+  drawScreen(c,cam,t){const T=this.target();if(!T||this.g.state!=='playing')return;const s=cam.toScreen(T.x,T.y-16),W=cam.vw,H=cam.vh,mx=Platform.cel?150:120,my=Platform.cel?70:90;if(s.x>20&&s.x<W-20&&s.y>20&&s.y<H-20)return;
+    const cx=W/2,cy=H/2,a=Math.atan2(s.y-cy,s.x-cx),k=Math.min((cx-mx)/Math.max(1e-3,Math.abs(Math.cos(a))),(cy-my)/Math.max(1e-3,Math.abs(Math.sin(a)))),x=cx+Math.cos(a)*k,y=cy+Math.sin(a)*k,col=this.cur?'255,120,140':'255,210,122';
+    c.save();c.translate(x,y);c.globalAlpha=(this.cur?0.95:0.6)*(0.8+0.2*Math.sin(t*4));c.fillStyle='rgba(17,15,24,.7)';c.beginPath();c.arc(0,0,15,0,TAU);c.fill();c.rotate(a);c.fillStyle=`rgb(${col})`;c.beginPath();c.moveTo(10,0);c.lineTo(-5,-7);c.lineTo(-2,0);c.lineTo(-5,7);c.closePath();c.fill();c.restore();}
+  drawMap(c,s,t){const Q=this.cur,dot=(x,y,col,r)=>{c.fillStyle=col;c.strokeStyle='#120a14';c.lineWidth=1.5;c.save();c.translate(x*s,y*s);c.rotate(Math.PI/4);c.fillRect(-r,-r,r*2,r*2);c.strokeRect(-r,-r,r*2,r*2);c.restore();};
+    if(!Q)for(const n of this.givers)dot(n.x,n.y,this.done[n.questGiver.id]?'#9fe2b8':'#ffd27a',4);else{for(const q of Q.d.pag||[])if(!q.ok)dot(q.x,q.y,'#ff788c',3.5);const T=this.target();if(T)dot(T.x,T.y,'#ff788c',4+Math.sin(t*5));}}
+}
+function qMark(c,x,y,col,a){c.save();c.translate(x,y);c.globalAlpha=a;c.globalCompositeOperation='source-over';c.fillStyle='rgba(17,10,20,.8)';c.beginPath();c.moveTo(0,-8);c.lineTo(6.5,0);c.lineTo(0,8);c.lineTo(-6.5,0);c.closePath();c.fill();c.fillStyle=`rgb(${col})`;c.beginPath();c.moveTo(0,-6);c.lineTo(4.7,0);c.lineTo(0,6);c.lineTo(-4.7,0);c.closePath();c.fill();c.fillStyle='#1a1018';c.fillRect(-0.8,-3.2,1.6,3.8);c.fillRect(-0.8,1.4,1.6,1.6);c.restore();}
+{const IN=Game.prototype.bindUI;Game.prototype.bindUI=function(...a){const r=IN.apply(this,a);if(!this.quests){this.quests=new QuestSystem(this);this.systems.push(this.quests);}return r;};
+ const AF=Game.prototype.actionFor;Game.prototype.actionFor=function(e){if(e&&e.questGiver&&!this.player.carrying&&this.player.combat.alive&&this.quests)return{label:`Missão · ${e.name}`,run:()=>this.quests.talk(e)};return AF.call(this,e);};
+ const EN=CharFlow.ensure;CharFlow.ensure=function(g,id){const n=!(g.sessions&&g.sessions[id]),S=EN.call(this,g,id);if(n&&g.quests)g.quests.apply();return S;};
+ const DW=AbilityFx.draw;AbilityFx.draw=function(c,g,v,cam,t){DW.call(this,c,g,v,cam,t);if(g.quests)g.quests.drawWorld(c,v,t);};
+ const DS=CombatSystem.prototype.drawScreen;CombatSystem.prototype.drawScreen=function(c,cam,v){const r=DS.call(this,c,cam,v);if(this.g.quests)this.g.quests.drawScreen(c,cam,this.g.t);return r;};
+ const MM=HUD.prototype.drawMinimap;HUD.prototype.drawMinimap=function(){const r=MM.call(this);if(this.g.quests)this.g.quests.drawMap(this.mmC,this.mmS,this.g.t);return r;};
+ const RE=NPCSystem.prototype.removeTests;NPCSystem.prototype.removeTests=function(){const K=this.list.filter(n=>n._quest);for(const n of K)n.isTest=false;const r=RE.call(this);for(const n of K)n.isTest=true;return r;};}
 
 /* ---------- 99. INÍCIO ----------
    Cria o jogo depois que todos os módulos (inclusive os que alteram a classe Game) foram carregados. Deve ser sempre o último do manifesto.

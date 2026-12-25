@@ -67,6 +67,8 @@
     "src/js/ui/08zc-celular-toque.js",
     "src/js/ui/08zd-celular-jogo.js",
     "src/js/ui/08ze-desempenho-automatico.js",
+    "src/js/world/08zf-mundo-vivo.js",
+    "src/js/ui/08zg-missoes.js",
     "src/js/core/99-inicio.js"
   ]
 }

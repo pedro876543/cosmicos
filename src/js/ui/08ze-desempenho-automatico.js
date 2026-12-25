@@ -3,10 +3,10 @@
    resolução interna menor, personagens e objetos em movimento reaproveitados como imagem por 2–3 quadros, menos partículas e, nos
    níveis altos, sem a camada de iluminação da tela. Quando sobra folga, volta a subir; se a subida derrubar o FPS, espera cada vez mais.
    A dificuldade muda só o dano que os inimigos causam à heroína. Preferências em `swp_jogo` (separadas por modo). */
-const GAMEOPT={auto:true,dif:'tranquilo'};
+const GAMEOPT={auto:true,dif:'tranquilo',ceu:true};
 const DIFICULDADES={tranquilo:{nome:'Tranquilo',dano:0.5},normal:{nome:'Normal',dano:1},dificil:{nome:'Difícil',dano:1.5}};
 const APERF={lv:0,res:[1,0.85,0.72,0.6,0.5],q:[1,0.8,0.6,0.45,0.35],lod:[1,2,2,3,3],min:0.55,ema:0,low:0,ok:0,cool:1.5,wait:12,upT:-99,t:0,frame:0,n:0,fps:60};
-function gameoptLoad(){Object.assign(GAMEOPT,{auto:true,dif:'tranquilo'});try{const s=JSON.parse(localStorage.getItem(Platform.key('swp_jogo'))||'null');if(s){if(typeof s.auto==='boolean')GAMEOPT.auto=s.auto;if(DIFICULDADES[s.dif])GAMEOPT.dif=s.dif;}}catch(e){}gameoptSync();}
+function gameoptLoad(){Object.assign(GAMEOPT,{auto:true,dif:'tranquilo',ceu:true});try{const s=JSON.parse(localStorage.getItem(Platform.key('swp_jogo'))||'null');if(s){if(typeof s.auto==='boolean')GAMEOPT.auto=s.auto;if(typeof s.ceu==='boolean')GAMEOPT.ceu=s.ceu;if(DIFICULDADES[s.dif])GAMEOPT.dif=s.dif;}}catch(e){}gameoptSync();}
 function gameoptSave(){try{localStorage.setItem(Platform.key('swp_jogo'),JSON.stringify(GAMEOPT));}catch(e){}gameoptSync();}
 function aperfSet(g,lv){lv=clamp(lv,0,APERF.res.length-1);if(lv===APERF.lv)return;APERF.lv=lv;try{localStorage.setItem(Platform.key('swp_nivel'),lv);}catch(e){}aperfBody();APERF.cool=1.6;APERF.low=APERF.ok=0;if(g.ready&&g.onResize)g.onResize();}
 // painéis sem sombra nos níveis altos: a interface é repintada várias vezes por segundo sobre o jogo
@@ -46,10 +46,10 @@ const LOD_W=112,LOD_H=124,LOD_FOOT=92;let lodSeq=0;
 {const A=DamageSystem.prototype.toActor;DamageSystem.prototype.toActor=function(t,h){const s=h&&h.source;if(t===this.g.player&&s&&s!==t&&s.enemy&&h.amount>0){let k=DIFICULDADES[GAMEOPT.dif].dano;if(APERF.fps<28&&this.g.state==='playing')k*=0.7;if(k!==1)h=Object.assign({},h,{amount:h.amount*k});}return A.call(this,t,h);};}
 
 // 8ZE.5 Opções no menu inicial e na pausa
-function gameoptSync(){for(const el of document.querySelectorAll('.game-opt')){el.querySelector('[data-go="auto"]').checked=GAMEOPT.auto;el.querySelector('[data-go="dif"]').value=GAMEOPT.dif;}}
+function gameoptSync(){for(const el of document.querySelectorAll('.game-opt')){el.querySelector('[data-go="auto"]').checked=GAMEOPT.auto;el.querySelector('[data-go="ceu"]').checked=GAMEOPT.ceu;el.querySelector('[data-go="dif"]').value=GAMEOPT.dif;}}
 function gameoptInsert(){for(const box of document.querySelectorAll('.gfx-box')){if(box.previousElementSibling&&box.previousElementSibling.classList.contains('game-opt'))continue;const el=document.createElement('div');el.className='game-opt row';
-    el.innerHTML=`<label class="tog">Dificuldade <select data-go="dif">${Object.entries(DIFICULDADES).map(([k,d])=>`<option value="${k}">${d.nome}</option>`).join('')}</select></label><label class="tog"><input type="checkbox" data-go="auto"> Ajustar o FPS sozinho</label>`;
-    el.addEventListener('change',e=>{const k=e.target.dataset.go;if(k==='auto')GAMEOPT.auto=e.target.checked;else if(k==='dif')GAMEOPT.dif=e.target.value;APERF.wait=12;gameoptSave();});box.insertAdjacentElement('beforebegin',el);}gameoptSync();}
+    el.innerHTML=`<label class="tog">Dificuldade <select data-go="dif">${Object.entries(DIFICULDADES).map(([k,d])=>`<option value="${k}">${d.nome}</option>`).join('')}</select></label><label class="tog"><input type="checkbox" data-go="auto"> Ajustar o FPS sozinho</label><label class="tog"><input type="checkbox" data-go="ceu"> Dia, noite e chuva</label>`;
+    el.addEventListener('change',e=>{const k=e.target.dataset.go;if(k==='auto')GAMEOPT.auto=e.target.checked;else if(k==='ceu')GAMEOPT.ceu=e.target.checked;else if(k==='dif')GAMEOPT.dif=e.target.value;APERF.wait=12;gameoptSave();});box.insertAdjacentElement('beforebegin',el);}gameoptSync();}
 {const BM=Game.prototype.bindMenu;Game.prototype.bindMenu=function(...a){const r=BM.apply(this,a);gameoptInsert();gameoptLoad();return r;};
  const IN=Game.prototype.bindUI;Game.prototype.bindUI=function(...a){const r=IN.apply(this,a);gameoptInsert();if(GAMEOPT.auto){let lv=0;try{lv=+localStorage.getItem(Platform.key('swp_nivel'))||0;}catch(e){}APERF.lv=clamp(lv|0,0,APERF.res.length-1);aperfBody();if(APERF.lv)this.onResize();}return r;};}
 Platform.hooks.push(()=>gameoptLoad());
