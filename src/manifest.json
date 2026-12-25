@@ -1,10 +1,12 @@
 {
   "css": [
-    "src/styles/main.css"
+    "src/styles/main.css",
+    "src/styles/celular.css"
   ],
   "js": [
     "src/js/core/00-config.js",
     "src/js/core/01-utilitarios.js",
+    "src/js/core/01b-plataforma.js",
     "src/js/core/02-entrada.js",
     "src/js/core/03-espaco-colisao.js",
     "src/js/world/04-entidades.js",
@@ -60,6 +62,13 @@
     "src/js/ui/08z-opcoes-sandbox.js",
     "src/js/ui/08za-qualidade-galeria.js",
     "src/js/ui/08zb-tempo-jogo.js",
+    "src/js/powers/mira/08rn-caos-absoluto-explosao.js",
+    "src/js/powers/mira/08ro-darkhold-para-caos.js",
+    "src/js/ui/08zc-celular-toque.js",
+    "src/js/ui/08zd-celular-jogo.js",
+    "src/js/ui/08ze-desempenho-automatico.js",
+    "src/js/world/08zf-mundo-vivo.js",
+    "src/js/ui/08zg-missoes.js",
     "src/js/core/99-inicio.js"
   ]
 }

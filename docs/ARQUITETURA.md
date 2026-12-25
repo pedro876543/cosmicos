@@ -1,6 +1,6 @@
 # Arquitetura — Scarlet Witch & Phoenix
 
-Versão: **V0.16.1 | Beyond Reality** (arquitetura modular desde a V0.14.2; a 15.5A foi feita antes da 15A). Fonte oficial: `src/`. Versão jogável: `dist/Scarlet_Phoenix.html` (gerada; não editar).
+Versão: **V0.16.4 | Mobile** (arquitetura modular desde a V0.14.2; a 15.5A foi feita antes da 15A). Fonte oficial: `src/`. Versão jogável: `dist/Scarlet_Phoenix.html` (gerada; não editar).
 
 ## Como o jogo é montado
 
@@ -28,6 +28,7 @@ falhas, exemplos, combinações, {r: requisitos, t: alvos do treino})`); o resta
 |---|---|---|
 | core | 00-config | VERSION, CONFIG (mundo, câmera, física, renderização) |
 | core | 01-utilitarios | Matemática, RNG, retângulos, canvas auxiliares |
+| core | 01b-plataforma | `Platform`: modo Computador/Celular (`cel`, `set`, `hooks`, `key` para salvamentos separados, `npcs`) |
 | core | 02-entrada | BINDINGS (teclas), classe Input |
 | core | 03-espaco-colisao | Grade espacial e colisão de formas |
 | world | 04-entidades | Entity e propriedades físicas dos objetos (materiais, massa, mobilidade) |
@@ -64,6 +65,13 @@ falhas, exemplos, combinações, {r: requisitos, t: alvos do treino})`); o resta
 | ui | 08z-opcoes-sandbox | Etapa 15D: opções de efeitos (`FXOPT`: partículas, tremores, flashes), controles de poder do sandbox (`g.training.sbx`), tema `body.abs-on`, categoria `supremasX` |
 | ui | 08za-qualidade-galeria | Etapa 15.5C: `GFX`/`GFX_PRESETS`/`gfxApply` (qualidade e resolução, guardadas em `localStorage.swp_gfx`), `PowerGallery` (`g.gallery`) |
 | ui | 08zb-tempo-jogo | Etapa 16: integra o `Chrono` ao passo fixo (`Game.fixedUpdate`: atualização escalada por ator, atores parados presos no lugar) , atualiza o `SpaceManager`, suspende pessoas levadas à dimensão de bolso, libera a câmera lá dentro , atualiza o `ProbManager` e o `RealityManager` (rupturas, reconstruções, supressões), suspende NPCs escondidos pela realidade e cria as categorias `tempo`, `espaco`, `prob`, `realidades` e `supremaR` no círculo |
+| powers/mira | 08rn-caos-absoluto-explosao | Transformação do Caos Absoluto (`ABX`): concentração, implosão, explosão, câmera lenta e rachaduras (`AbxScar`); versão leve com FPS < 42. Fica depois de 12-jogo porque envolve `Game.fixedUpdate` |
+| powers/mira | 08ro-darkhold-para-caos | Passagem direta do Darkhold para o Caos Absoluto (`ABD`): correntes, páginas, eclipse e onda negra; a corrida `mira_abs_ativar` leva `data.dk` |
+| ui | 08zc-celular-toque | Modo celular: `TouchControls` (`g.touch`): direcional, joystick de ataque (que vira o da telecinese), botões, mira automática e por arraste; sensibilidade em `TSTICK`, zoom fixo em `CEL_VIEW`. Traduz o toque em teclas/mouse de `Input`; só age com `Platform.cel` |
+| ui | 08zd-celular-jogo | Modo celular: `CEL_CATS` (50 poderes da Mira, 10 da Nara; conjuntos a partir de `ABILITY_SETS.length`), seletor no menu, textos, tela cheia, pausa ao sair. Estilos em `src/styles/celular.css` (sempre sob `body.cel`) |
+| ui | 08ze-desempenho-automatico | `GAMEOPT` (opções do jogo), `DIFICULDADES`, `APERF` (nível automático 0 a 4). Fica depois de `core/12-jogo` |
+| ui | 08zg-missoes | `QUESTS` (dados das missões) e `QuestSystem` (`g.quests`): quem dá a missão, diálogo (estado `quest`), passos, painel, setas e prêmio; progresso em `swp_missoes` |
+| world | 08zf-mundo-vivo | `WorldLife` (`g.life`): relógio, luz da noite (mapa 1/8 da tela; cor lisa no nível 4), chuva e reputação (`repAdd(g,valor,motivo)`); estado em `swp_mundo` |
 | ui | 08u-circulo-categorias | CATEGORY_DEFS, círculo de categorias (H), barra da categoria, nome em destaque |
 | core | 09-camera | Câmera |
 | core | 10-renderizacao | Renderer (chão em blocos, ordenação, desenho do mundo; `scaled`/`blit`: imagens guardadas na escala da tela — quem repintar um `sprite.canvas` já exibido precisa criar outro canvas) |
@@ -135,5 +143,7 @@ O validador não depende de nada além do Node e confere:
 
 ## Testes no navegador (opcionais, Python + Playwright)
 
+- `tests/celular_toque.py [mira|nara]`: celular simulado (844×390); usa por toque cada poder do modo celular, tocando e arrastando.
+- Site (Vercel, repositório `jogodocaos`): `node tools/site.mjs <pasta>` copia o jogo gerado e acrescenta ícone, capa, manifesto e modo offline (`src/site/`, `sw.js`).
 - `tests/navegador_fluxo.py`: menu, carregamento, jogo, retorno ao menu.
 - `tests/auditoria_poderes.py <mira|nara> <civil|inimigo|caixa> [ids]`: aplica cada poder a um alvo pelo caminho real e mostra efeito, motivo de falha e permanência após 2 s. Inimigos são testados na Zona de Treinamento (fora dela entram em modo de retorno e se recuperam).

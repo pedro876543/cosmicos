@@ -1,0 +1,40 @@
+{
+  "id": "/",
+  "name": "Scarlet Witch & Phoenix",
+  "short_name": "Jogo do Caos",
+  "description": "Duas heroínas, uma cidade e poderes de magia e mente.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "fullscreen",
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
+  "orientation": "landscape",
+  "background_color": "#07040b",
+  "theme_color": "#07040b",
+  "categories": [
+    "games"
+  ],
+  "icons": [
+    {
+      "src": "/icone-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icone-recortavel-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

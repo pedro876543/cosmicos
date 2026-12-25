@@ -1,5 +1,52 @@
 # Changelog
 
+## V0.17 · Living City — lutas mais leves, missões e cidade viva (25/12/2026)
+- **Desempenho (`08ze-desempenho-automatico.js`):** cinco níveis automáticos (resolução, partículas, personagens guardados em imagem)
+  que mudam conforme o FPS. Pode ser desligado no menu e na pausa.
+- **Dificuldade:** Tranquilo (padrão, metade do dano recebido), Normal e Difícil. Com FPS abaixo de 28 o dano cai mais 30%.
+- **Missões (`08zg-missoes.js`):** Assalto no Mercado, As páginas perdidas e Resgate na fábrica, com diálogo, painel, seta, marcas no
+  mapa, recompensa permanente, desistência e nova tentativa. Quem dá missão tem prioridade no F.
+- **Mundo vivo (`08zf-mundo-vivo.js`):** dia de 14 minutos com noite, postes e janelas acesas; chuva com guarda-chuvas, som e
+  trovões; reputação de Temida a Heroína da cidade, que muda como as pessoas reagem. Opção "Dia, noite e chuva" para desligar.
+- **Nara:** continua como personagem básica; não haverá mais poderes novos para ela.
+
+## Site — modo offline (24/12/2026)
+- `src/site/sw.js`: o site guarda o jogo no aparelho na primeira visita e abre sem internet; com internet, usa sempre a versão mais nova. O jogo (V0.16.4) não mudou.
+
+## Site — ícone e modo aplicativo (23/12/2026)
+- `tools/site.mjs` e `src/site/`: ícone, capa do link e manifesto para o site no Vercel. O jogo (V0.16.4) não mudou.
+
+## V0.16.4 · Mobile — do Darkhold direto para o Caos Absoluto (23/12/2026)
+- Escolher Caos Absoluto com o Darkhold ativo não volta mais à forma normal (Computador e Celular). Sequência própria em
+  `08ro-darkhold-para-caos.js`: as correntes do livro se partem, as páginas queimam, um eclipse a engole e a explosão solta uma
+  onda negra e páginas em chamas.
+- Sem energia para a transformação, a Mira continua no Darkhold (antes ele era desligado mesmo assim).
+
+## V0.16.3 · Mobile — joystick de ataque, telecinese no joystick e nova transformação (23/12/2026)
+- **Celular, joystick de ataque:** puxar atira sem parar na direção; tocar dá um tiro; segurar parado carrega a rajada.
+- **Celular, telecinese:** com algo erguido, o joystick move o alvo (velocidade conforme o quanto puxa). Soltar o joystick
+  não arremessa; o botão de poder vira Arremessar e o de Telecinese vira Soltar.
+- **Celular, sensibilidade (`TSTICK`):** direcional gradual (devagar a correndo), mira dos poderes com curso maior e
+  suavizada, alvo da telecinese sem saltos.
+- **Celular, zoom fixo (`CEL_VIEW`):** mesma distância em qualquer aparelho; dois dedos não mudam mais o zoom.
+- **Celular, poderes:** de 32 para 50 da Mira e de 8 para 10 da Nara.
+- **Caos Absoluto, transformação (Computador e Celular, `08rn-caos-absoluto-explosao.js`):** câmera aproxima, mundo
+  escurece, chão racha, raios, implosão, clarão, coluna de luz, três ondas de choque, mandala, câmera lenta e sons novos. O
+  empurrão ficou maior e atordoa inimigos próximos por 1,4 s, sem dano. Preparo de 2,8 para 3,6 s.
+- **Correção:** mancha preta opaca no chão no fim da concentração do Caos Absoluto.
+
+## V0.16.2 · Mobile — versão para celular, parte 1 de 2 (23/12/2026)
+O modo Computador não mudou.
+- **Menu inicial:** escolha entre Computador e Celular (`core/01b-plataforma.js`). O jogo sugere conforme o aparelho e
+  lembra a escolha; cada modo tem salvamento e qualidade gráfica próprios.
+- **Toque (`ui/08zc-celular-toque.js`):** direcional, Ataque (segurar carrega a rajada), Poder, Esquiva, Defesa,
+  Telecinese, Voo/Subir/Descer, interação, pinça para zoom, X para cancelar. Tocar mira sozinho; arrastar o botão mira.
+- **Poderes (`ui/08zd-celular-jogo.js`):** 32 da Mira em 8 categorias e 8 da Nara em 2, no botão Poderes; botão
+  Manifestação (normal, Darkhold, Caos Absoluto), que já abre a categoria correspondente.
+- **Leveza:** metade das pessoas, qualidade Baixa por padrão, 60 passos por segundo.
+- Pausa e salva ao sair do jogo; pede para virar o celular quando está em pé.
+- `tests/celular_toque.py`. Parte 2 (pendente): menus grandes, tutoriais adaptados e acabamento.
+
 ## V0.16.1 · Beyond Reality — revisão geral: FPS, travamentos e correções (22/12/2026)
 Nenhum poder, controle ou visual novo.
 - **FPS (simulação).** Em computadores mais lentos, cada quadro atrasado pedia mais passos de simulação (até 12), que

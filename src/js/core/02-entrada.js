@@ -15,7 +15,7 @@ class Input{
   constructor(canvas){
     this.canvas=canvas; this.down=new Set(); this.queue=[]; this.codeMap=new Map(); this.actionCodes={};
     this.mouse={x:0,y:0,inside:false,moved:false,buttons:[false,false,false]};
-    this.wheel=0; this.lastReserved=null;
+    this.wheel=0; this.lastReserved=null; this.stick=null; // direcional por toque: {x,y,run}
     this.bind(BINDINGS,false); this.bind(RESERVED_BINDINGS,true);
     const prevent=new Set(['Tab','F2','AltLeft','AltRight','Space']);
     addEventListener('keydown',e=>{
