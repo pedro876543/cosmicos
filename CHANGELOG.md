@@ -1,5 +1,8 @@
 # Changelog
 
+## Site — modo offline (24/12/2026)
+- `src/site/sw.js`: o site guarda o jogo no aparelho na primeira visita e abre sem internet; com internet, usa sempre a versão mais nova. O jogo (V0.16.4) não mudou.
+
 ## Site — ícone e modo aplicativo (23/12/2026)
 - `tools/site.mjs` e `src/site/`: ícone, capa do link e manifesto para o site no Vercel. O jogo (V0.16.4) não mudou.
 

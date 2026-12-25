@@ -141,6 +141,6 @@ O validador não depende de nada além do Node e confere:
 ## Testes no navegador (opcionais, Python + Playwright)
 
 - `tests/celular_toque.py [mira|nara]`: celular simulado (844×390); usa por toque cada poder do modo celular, tocando e arrastando.
-- Site (Vercel, repositório `jogodocaos`): `node tools/site.mjs <pasta>` copia o jogo gerado e acrescenta ícone, capa e manifesto (`src/site/`).
+- Site (Vercel, repositório `jogodocaos`): `node tools/site.mjs <pasta>` copia o jogo gerado e acrescenta ícone, capa, manifesto e modo offline (`src/site/`, `sw.js`).
 - `tests/navegador_fluxo.py`: menu, carregamento, jogo, retorno ao menu.
 - `tests/auditoria_poderes.py <mira|nara> <civil|inimigo|caixa> [ids]`: aplica cada poder a um alvo pelo caminho real e mostra efeito, motivo de falha e permanência após 2 s. Inimigos são testados na Zona de Treinamento (fora dela entram em modo de retorno e se recuperam).
