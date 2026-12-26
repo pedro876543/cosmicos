@@ -64,7 +64,7 @@ class Renderer{
     c.fillStyle=g.cave&&g.cave.inside?'#070409':'#14121a';if(v.x<0||v.y<0||v.x+v.w>W.width||v.y+v.h>W.height||!this.chunks.length||g.cave&&g.cave.inside)c.fillRect(0,0,this.cv.width,this.cv.height); // dentro da cidade o chão cobre a tela inteira
     c.setTransform(T.s,0,0,T.s,T.tx,T.ty);
     c.imageSmoothingEnabled=true;
-    this._T=T;this.scaleBegin(T.s);let nch=0;for(const ch of this.chunks)if(ch.x<v.x+v.w&&ch.x+ch.size>v.x&&ch.y<v.y+v.h&&ch.y+ch.size>v.y){const K=this.scaled(ch.canvas,ch.size,ch.size,true);if(K){c.setTransform(1,0,0,1,0,0);c.drawImage(K,Math.round(ch.x*T.s+T.tx),Math.round(ch.y*T.s+T.ty));c.setTransform(T.s,0,0,T.s,T.tx,T.ty);}else c.drawImage(ch.canvas,ch.x,ch.y,ch.size,ch.size);nch++;}
+    this._T=T;this.scaleBegin(T.s);let nch=0;const inC=!!(g.cave&&g.cave.inside);for(const ch of this.chunks)if((!inC||ch.cave)&&ch.x<v.x+v.w&&ch.x+ch.size>v.x&&ch.y<v.y+v.h&&ch.y+ch.size>v.y){const K=this.scaled(ch.canvas,ch.size,ch.size,true);if(K){c.setTransform(1,0,0,1,0,0);c.drawImage(K,Math.round(ch.x*T.s+T.tx),Math.round(ch.y*T.s+T.ty));c.setTransform(T.s,0,0,T.s,T.tx,T.ty);}else c.drawImage(ch.canvas,ch.x,ch.y,ch.size,ch.size);nch++;}
     for(const fx of W.groundFx)if(overlap(fx.b,v))fx.draw(c,t);
     g.objects.drawGround(c,v);
     for(const a of W.dynamic)if(a===g.player||overlap(a.bounds,v))a.drawShadow(c,alpha);

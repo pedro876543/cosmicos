@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Scarlet Witch & Phoenix — V0.18 | Living City</title>
+<title>Scarlet Witch & Phoenix — V0.18.1 | Living City</title>
 <meta name="claude:search" content="Protótipo jogável de um RPG de ação top-down 2.5D feito em Canvas, com tela inicial animada e seleção entre duas heroínas originais: uma tecelã de runas carmesim e uma telepata de energia rosa e violeta, cada uma com visual, animações, efeitos, interface e círculo de habilidades próprios. O jogador explora uma cidade moderna com centro comercial, bairro residencial, praça, parque com lago, área industrial, região abandonada, ruínas místicas e uma área de testes física; dá para pegar, carregar, empurrar e quebrar objetos, abrir portões e conversar com moradores que têm rotinas e reagem ao que acontece, guiando um personagem provisório com teclado e mouse. Tem um motor de habilidades experimentais (projétil, esfera carregada, barreira, feixe contínuo, onda de repulsão e recuperação) com barra de dez espaços, círculo rúnico de seleção e catálogo, combate básico de teste (golpes em sequência, defesa e esquiva), inimigos provisórios corpo a corpo, de longa distância e resistentes numa zona de treinamento, estados como atordoado e derrubado, efeitos sonoros procedurais, tela de derrota com reaparecimento, minimapa, barras de vida e energia, inspeção de objetos, menu de pausa com modo de treinamento e painel de desempenho.">
 <style>
 :root{--panel:rgba(17,15,24,.8);--line:rgba(255,255,255,.09);--ink:#efedf5;--muted:#a39fb3;--acc:#ff5a76;--en1:#7b47e0;--en2:#e9a84a;--acc2:#ffd27a}
@@ -213,6 +213,10 @@ body.leve .panel,body.leve .ab,body.leve .ab.sel{box-shadow:none}
 #caveFade{position:fixed;inset:0;z-index:60;background:#050207;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;opacity:0;pointer-events:none;transition:opacity .4s}
 #caveFade.on{opacity:1;pointer-events:auto}#caveFade b{font-size:24px;letter-spacing:.04em;color:#ffd9de}#caveFade span{color:var(--muted);font-size:13px}
 #cavePanel{left:14px;top:190px;width:240px;padding:8px 12px;pointer-events:none;border-color:rgba(255,120,140,.35)}#cavePanel b{display:block;font-size:12.5px;color:#ffd27a}#cavePanel span{display:block;font-size:12.5px;margin-top:2px}
+#caveTitle{position:fixed;inset:0;z-index:30;pointer-events:none;opacity:0;transition:opacity .5s}#caveTitle.on{opacity:1}
+#caveTitle i{position:absolute;left:0;right:0;height:11vh;background:#040106;transition:transform .6s;transform:translateY(-100%);top:0}#caveTitle i+i{top:auto;bottom:0;transform:translateY(100%)}#caveTitle.on i{transform:none}
+#caveTitle div{position:absolute;left:0;right:0;bottom:14vh;text-align:center;text-shadow:0 2px 10px #000,0 0 26px rgba(255,40,64,.6)}#caveTitle b{display:block;font-size:clamp(24px,4.4vw,46px);letter-spacing:.06em;color:#ffe3dc}#caveTitle span{display:block;margin-top:6px;font-size:clamp(13px,1.5vw,17px);color:#e9c9cc}
+body.cena .hud,body.cena #touch{opacity:0!important;transition:opacity .4s}
 
 
 /* ---------- Seletor Computador/Celular (menu inicial, nos dois modos) ---------- */
@@ -454,7 +458,7 @@ body.cel #cavePanel{width:176px;padding:5px 8px;z-index:4}body.cel #cavePanel b,
    ===================================================================== */
 
 /* ---------- 0. VERSÃO E CONFIGURAÇÃO ---------- */
-const VERSION = { id:'0.18.0', label:'V0.18', stage:'Living City' };
+const VERSION = { id:'0.18.1', label:'V0.18.1', stage:'Living City' };
 const CONFIG = {
   world:  { width:2400, height:2200, seed:1306, edge:8 },
   sim:    { step:1/120, maxSteps:12, fine:1/120, eco:1/60, budget:14 }, // step muda entre fine e eco (Game.tunePace); budget: ms de simulação por quadro
@@ -2001,7 +2005,9 @@ class CaveProp extends WorldObject{constructor(o){super(o);this.light=o.light||n
 class CaveColossus extends WorldObject{
   constructor(x,y){super({kind:'colossus',rect:{x:x-122,y:y-44,w:244,h:46},h:240,sprite:caveSpr.colosso(),sx:x-145,sy:y-250,shadow:'none',name:'Colosso adormecido',material:'pedra',mass:9e6,mobility:'fixo',destructible:false,transmutable:false,
     inspect:{k:'Caverna do Colosso',t:'Colosso adormecido',d:'Uma montanha em forma de guerreiro. O cristal no peito pulsa devagar, como um coração. Ele está vivo, mas ainda dorme.'}});this.cx=x;this.cy=y;}
-  draw(c,t){super.draw(c,t);const k=0.5+0.5*Math.sin(t*1.25),b=k*k*k;c.save();c.globalCompositeOperation='lighter';c.globalAlpha=0.25+0.55*b;c.drawImage(glowSprite('255,40,64'),this.cx-46,this.cy-166,92,92);c.globalAlpha=0.5*b;c.drawImage(glowSprite('255,190,170'),this.cx-17,this.cy-138,34,34);c.restore();}
+  draw(c,t){const S=this.sprite,b0=Math.sin(t*0.62);c.save();c.translate(this.cx,this.cy);c.scale(1-0.0025*b0,1+0.0075*b0);c.drawImage(S.canvas,this.sx-this.cx,this.sy-this.cy,S.w,S.h);c.restore(); // respira
+    const e=this.eye||0;if(e>0.02){c.save();c.globalCompositeOperation='lighter';for(const s of[-1,1]){const x=this.cx+s*14,y=this.cy-184;c.globalAlpha=0.8*e;c.drawImage(glowSprite('255,40,50'),x-26,y-20,52,40);c.globalAlpha=e;c.fillStyle='#ffe2d6';c.beginPath();c.moveTo(x-s*7,y+1.5);c.lineTo(x+s*7,y-5);c.lineTo(x+s*6,y+1.5*e);c.lineTo(x-s*5,y+5*e);c.closePath();c.fill();}c.restore();}
+    const k=0.5+0.5*Math.sin(t*1.25),b=k*k*k;c.save();c.globalCompositeOperation='lighter';c.globalAlpha=0.25+0.55*b;c.drawImage(glowSprite('255,40,64'),this.cx-46,this.cy-166,92,92);c.globalAlpha=0.5*b;c.drawImage(glowSprite('255,190,170'),this.cx-17,this.cy-138,34,34);c.restore();}
 }
 // Porta selada do salão: uma laje que afunda no chão
 class CaveGate extends WorldObject{
@@ -2009,7 +2015,8 @@ class CaveGate extends WorldObject{
     this.bounds={x:x-66,y:y-76,w:132,h:84};this.k=0;this.open=false;this.cx=x;this.cy=y;this.spr=cached('cvGa',()=>makeSprite(132,76,c=>{c.translate(66,72);for(let i=0;i<3;i++)for(let j=0;j<2;j++)rockFacet(c,[[-62+i*41.4,-j*32],[-62+i*41.4,-32-j*32],[-20.6+i*41.4,-32-j*32],[-20.6+i*41.4,-j*32]],(i+j)%2?'#54475a':'#4b4050',i*3+j+70,{fac:3,cr:2,lw:1.3});c.strokeStyle='rgba(8,3,12,.8)';c.lineWidth=2;c.strokeRect(-62,-64,124,64);}));}
   setOpen(W,v,now){if(this.open===v&&!now)return;this.open=v;if(now)this.k=v?1:0;const inH=W.colHash.query(expand(this.fp,2),[]).includes(this);if(v&&inH)W.colHash.remove(this,colAABB(this.collider));else if(!v&&!inH)W.colHash.insert(this,colAABB(this.collider));}
   draw(c,t){const g=window.SWP,dt=g?Math.min(0.05,g.frameDt||0):0;if(g&&g.state==='playing')this.k=clamp(this.k+(this.open?dt/2.4:-dt/2.4),0,1);const k=smooth01(this.k),d=60*k,x=this.cx-66,y=this.cy-72+4;if(k>0.995)return;const jit=this.k>0&&this.k<1?Math.sin(t*70)*0.7:0;
-    c.save();c.beginPath();c.rect(x,y-2,132,76);c.clip();c.drawImage(this.spr.canvas,x+jit,y+d,132,76);c.globalCompositeOperation='lighter';const p=0.55+0.45*Math.sin(t*1.8);c.strokeStyle=`rgba(255,54,78,${(0.55+0.4*p)*(1-k)})`;c.lineWidth=1.5;const cx=this.cx+jit,cy=this.cy-34+d;c.beginPath();c.arc(cx,cy,19,0,TAU);c.moveTo(cx+13,cy);c.arc(cx,cy,13,0,TAU);c.stroke();for(let i=0;i<8;i++){const a=i/8*TAU+t*0.15;glyph(c,cx+Math.cos(a)*25,cy+Math.sin(a)*25,5,i+90);}glyph(c,cx,cy,13,97);VFX.glow(c,cx,cy,34,'255,40,64',0.3*p*(1-k));c.restore();}
+    c.save();c.beginPath();c.rect(x,y-2,132,76);c.clip();c.drawImage(this.spr.canvas,x+jit,y+d,132,76);c.globalCompositeOperation='lighter';const p=0.55+0.45*Math.sin(t*1.8);c.strokeStyle=`rgba(255,54,78,${(0.55+0.4*p)*(1-k)})`;c.lineWidth=1.5;const cx=this.cx+jit,cy=this.cy-34+d;c.beginPath();c.arc(cx,cy,19,0,TAU);c.moveTo(cx+13,cy);c.arc(cx,cy,13,0,TAU);c.stroke();const V=g&&g.cave,won=V&&V.won||0,fl=V?clamp(1-(g.t-(V.wonT||-9))/0.7,0,1):0,s0=c.strokeStyle;for(let i=0;i<7;i++){const r=i<3?-1:1,o=i===6,X=cx+(o?0:r*(i%3===1?33:50)),Y=cy+(o?0:(i%3-1)*18);if(i<won){c.strokeStyle='rgba(120,100,124,.4)';if(i===won-1&&fl>0)VFX.glow(c,X,Y,30*fl,'255,220,200',fl);}else{c.strokeStyle=s0;VFX.glow(c,X,Y,o?20:13,'255,50,74',0.7*p*(1-k));}c.lineWidth=1.7;glyph(c,X,Y,o?13:9,i+90);}c.strokeStyle=s0; // um selo por guardião; o último é o do centro
+    VFX.glow(c,cx,cy,34,'255,40,64',0.3*p*(1-k));c.restore();}
 }
 // Passagem no centro da plataforma das Ruínas: círculo de pedra que se abre e mostra a escada
 class CaveDoor extends WorldObject{
@@ -2026,7 +2033,7 @@ class CaveDoor extends WorldObject{
 
 // 7A.4 Montagem (roda no fim da geração da cidade, sem mexer no sorteio dela)
 function caveBuild(W){CAVE.loops=caveContours();CAVE.path=null;caveColliders(W);W.height=CAVE.y+CAVE.h;const r=new RNG(909),P=caveW,L=CAVE.lights=[],add=e=>{W.add(e);return e;},K='Caverna do Colosso';
-  const cr=(x,y,v,col='rubro',lr=120)=>{const q=P([x,y]),e=add(new CaveProp({kind:'crystal',x:q.x,y:q.y,r:9,h:26,shadow:'none',occludes:true,sprite:caveSpr.cristal(v,col),sx:q.x-24,sy:q.y-45,name:col==='rubro'?'Cristal rubro':'Cristal das águas',material:'vidro',mass:160,mobility:'fixo',resMul:4,inspect:{k:K,t:col==='rubro'?'Cristal rubro':'Cristal das águas',d:col==='rubro'?'Quente ao toque. A luz dele acompanha o ritmo de um coração distante.':'Frio e transparente. A luz lembra o fundo de um lago.'}}));L.push({x:q.x,y:q.y-12,r:lr,col:CRYSTAL_COL[col][3],e,s:r.range(0,9)});};
+  const cr=(x,y,v,col='rubro',lr=120)=>{const q=P([x,y]),e=add(new CaveProp({kind:'crystal',x:q.x,y:q.y,r:9,h:26,shadow:'none',occludes:true,sprite:caveSpr.cristal(v,col),sx:q.x-24,sy:q.y-45,name:col==='rubro'?'Cristal rubro':'Cristal das águas',material:'vidro',mass:160,mobility:'fixo',resMul:1.6,inspect:{k:K,t:col==='rubro'?'Cristal rubro':'Cristal das águas',d:col==='rubro'?'Quente ao toque e cheio de energia presa. Se quebrar, explode em cima dos inimigos por perto.':'Frio e transparente. Quebrado, devolve energia e um pouco de vida.'}}));L.push({x:q.x,y:q.y-12,r:lr,col:CRYSTAL_COL[col][3],e,s:r.range(0,9)});};
   const st=(x,y,v)=>{const q=P([x,y]);add(new CaveProp({kind:'stalagmite',x:q.x,y:q.y,r:9,h:40,shadow:'none',occludes:true,sprite:caveSpr.estalagmite(v),sx:q.x-20,sy:q.y-64,name:'Estalagmite',material:'pedra',mass:1400,mobility:'fixo',inspect:{k:K,t:'Estalagmite',d:'Pedra que cresceu gota a gota durante milhares de anos.'}}));};
   const mu=(x,y,v)=>{const q=P([x,y]);add(new CaveProp({kind:'mushroom',x:q.x,y:q.y,r:5,h:4,solid:false,shadow:'none',sprite:caveSpr.cogumelo(v),sx:q.x-15,sy:q.y-20,name:'Cogumelos luminosos',material:'vegetacao',mass:1,mobility:'fixo'}));L.push({x:q.x,y:q.y-6,r:58,col:CRYSTAL_COL.ciano[3],s:r.range(0,9)});};
   const co=(x,y,h,broken,s)=>{const q=P([x,y]);add(new CaveProp({kind:'column',x:q.x,y:q.y,r:9,h,shadow:'none',occludes:true,sprite:makeSprite(24,h+14,c=>{Art.column(c,{r:9,h,broken,runes:true,seed:s});c.globalCompositeOperation='source-atop';c.fillStyle='rgba(38,18,44,.5)';c.fillRect(0,0,24,h+14);}),sx:q.x-12,sy:q.y-h-10,name:'Coluna do templo',material:'pedra',mass:h*80,mobility:'fixo',inspect:{k:K,t:'Coluna do templo',d:'As inscrições contam a mesma história várias vezes: “Não acorde o que segura a montanha.”'}}));};
@@ -11762,7 +11769,7 @@ class Renderer{
     c.fillStyle=g.cave&&g.cave.inside?'#070409':'#14121a';if(v.x<0||v.y<0||v.x+v.w>W.width||v.y+v.h>W.height||!this.chunks.length||g.cave&&g.cave.inside)c.fillRect(0,0,this.cv.width,this.cv.height); // dentro da cidade o chão cobre a tela inteira
     c.setTransform(T.s,0,0,T.s,T.tx,T.ty);
     c.imageSmoothingEnabled=true;
-    this._T=T;this.scaleBegin(T.s);let nch=0;for(const ch of this.chunks)if(ch.x<v.x+v.w&&ch.x+ch.size>v.x&&ch.y<v.y+v.h&&ch.y+ch.size>v.y){const K=this.scaled(ch.canvas,ch.size,ch.size,true);if(K){c.setTransform(1,0,0,1,0,0);c.drawImage(K,Math.round(ch.x*T.s+T.tx),Math.round(ch.y*T.s+T.ty));c.setTransform(T.s,0,0,T.s,T.tx,T.ty);}else c.drawImage(ch.canvas,ch.x,ch.y,ch.size,ch.size);nch++;}
+    this._T=T;this.scaleBegin(T.s);let nch=0;const inC=!!(g.cave&&g.cave.inside);for(const ch of this.chunks)if((!inC||ch.cave)&&ch.x<v.x+v.w&&ch.x+ch.size>v.x&&ch.y<v.y+v.h&&ch.y+ch.size>v.y){const K=this.scaled(ch.canvas,ch.size,ch.size,true);if(K){c.setTransform(1,0,0,1,0,0);c.drawImage(K,Math.round(ch.x*T.s+T.tx),Math.round(ch.y*T.s+T.ty));c.setTransform(T.s,0,0,T.s,T.tx,T.ty);}else c.drawImage(ch.canvas,ch.x,ch.y,ch.size,ch.size);nch++;}
     for(const fx of W.groundFx)if(overlap(fx.b,v))fx.draw(c,t);
     g.objects.drawGround(c,v);
     for(const a of W.dynamic)if(a===g.player||overlap(a.bounds,v))a.drawShadow(c,alpha);
@@ -13449,6 +13456,7 @@ class CaveSystem{
       for(const l of Ls)hole(l.x,l.y,l.r*1.35,0.8*fl(l));let n=0;for(const b of g.combat.projectiles.list){if(++n>16)break;hole(b.x,b.y-(b.z||10),52,0.85);}n=0;for(const z of g.combat.zones){if(++n>8)break;if(z.x!=null)hole(z.x,z.y,(z.r||z.R||60)*1.5,0.6);}for(const e of g.combat.enemies)if(e.combat.alive&&inRect(vv,e.x,e.y))hole(e.x,e.y-16,30,0.45);
       const G=q.createRadialGradient(w/2,h/2,Math.min(w,h)*0.3,w/2,h/2,Math.hypot(w,h)*0.56);G.addColorStop(0,'rgba(4,1,8,0)');G.addColorStop(1,'rgba(4,1,8,.55)');q.globalCompositeOperation='source-over';q.globalAlpha=1;q.fillStyle=G;q.fillRect(0,0,w,h);c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=true;c.drawImage(L,0,0,w*k,h*k);}
     c.setTransform(T.s,0,0,T.s,T.tx,T.ty);c.globalCompositeOperation='lighter';for(const l of Ls){c.globalAlpha=(l.heart?0.34:0.2)*fl(l)*GFX.light;const r=l.r*0.62;c.drawImage(glowSprite(l.col),l.x-r,l.y-r*0.85,r*2,r*1.7);}
+    if(this.live){this.live.air(c,v,t);c.globalCompositeOperation='lighter';}
     // poeira e fagulhas flutuando
     const m=APERF.lv>=3?8:22;for(let i=0;i<m;i++){const fx=fract(i*0.618+t*0.006*(1+i%3)),fy=fract(i*0.382-t*0.012*(1+i%2)),x=v.x+fract(fx-v.x/v.w*0.6)*v.w,y=v.y+fract(fy-v.y/v.h*0.6)*v.h;c.globalAlpha=0.25+0.25*Math.sin(t*1.7+i*1.9);c.fillStyle=i%3?'rgb(255,120,130)':'rgb(150,235,225)';c.fillRect(x-0.5,y-0.5,1,1);}
     c.globalAlpha=1;c.globalCompositeOperation='source-over';return true;}
@@ -13464,17 +13472,107 @@ class CaveSystem{
  const RS=CombatSystem.prototype.respawnPlayer;CombatSystem.prototype.respawnPlayer=function(...a){const r=RS.apply(this,a),V=this.g.cave;if(V&&V.inside)V.respawn();return r;};
  // a câmera nunca mostra a rocha entre a cidade e a caverna
  const CP=Camera.prototype.clampPoint;Camera.prototype.clampPoint=function(x,y,world){const g=window.SWP;if(!world||world===STUB_WORLD||!g||!g.player||g.player._pocket||world.height<=CONFIG.world.height)return CP.call(this,x,y,world);const V=g.cave&&g.cave.inside;if(!V)return CP.call(this,x,y,{width:world.width,height:CONFIG.world.height});
-   const hw=this.halfW(),hh=this.halfH(),A=CAVE,k=(v,h,o,s)=>h*2>=s?o+s/2:clamp(v,o+h,o+s-h);return{x:k(x,hw,A.x,A.w),y:k(y,hh,A.y,A.h)};};
+   const hw=this.halfW(),hh=this.halfH(),A=CAVE,k=(v,h,o,s)=>h*2>=s?o+s/2:clamp(v,o+h,o+s-h);const up=g.player.y<CAVE.door.cy?150:0;return{x:k(x,hw,A.x,A.w),y:k(y,hh,A.y-up,A.h+up)};}; // no salão a vista sobe até a cabeça do colosso
  const MM=HUD.prototype.drawMinimap;HUD.prototype.drawMinimap=function(){const V=this.g.cave;if(V&&V.inside)return V.drawMap(this.mmC);const r=MM.call(this);if(V&&!(this.g.quests&&this.g.quests.cur)){const c=this.mmC,s=this.mmS,q=CAVE.seal;c.save();c.translate(q.x*s,q.y*s);c.rotate(Math.PI/4);c.fillStyle='#ff3b52';c.strokeStyle='#120a14';c.lineWidth=1.5;c.fillRect(-4.5,-4.5,9,9);c.strokeRect(-4.5,-4.5,9,9);c.restore();}return r;};
  // marca sobre o selo até a primeira visita
  const DW=AbilityFx.draw;AbilityFx.draw=function(c,g,v,cam,t){DW.call(this,c,g,v,cam,t);const V=g.cave,S=CAVE.seal;if(V&&!V.inside&&!V.s.visto&&!(g.quests&&g.quests.cur)&&inRect(expand(v,40),S.x,S.y))qMark(c,S.x,S.y-34+Math.sin(t*3)*2,'255,84,104',1);};
  // dentro da caverna, a saída, o selo e a porta têm prioridade no F quando estão perto
  const UI=Game.prototype.updateInteraction;Game.prototype.updateInteraction=function(dt){const V=this.cave;if(V&&this.state==='playing'&&!this.player.carrying){const p=this.player;if(!V.inside&&CAVE.seal.action&&Math.hypot(CAVE.seal.x-p.x,CAVE.seal.y-p.y)<44)this.inspectTarget=CAVE.seal;else if(V.inside&&distToCollider(CAVE.out.collider,p.x,p.y)<30)this.inspectTarget=CAVE.out;}return UI.call(this,dt);};}
 
+/* ---------- 8ZJ. CAVERNA VIVA (V0.18.1) ----------
+   `g.cave.live` (CaveLive): o que reage à heroína dentro da caverna. Cristais que servem na luta (rubro explode nos inimigos, o das águas
+   devolve energia e vida), pedras que caem do teto com aviso no chão (`rockFall`, pronto para o chefe reutilizar), água que ondula, morcegos,
+   veias que pulsam com o coração do colosso, selos da porta que se apagam a cada guardião e as apresentações (`look`): a porta e o colosso. */
+Object.assign(SFX,{
+  cvCrystal:(S,o,t,g)=>{for(const[f,d]of[[1760,0],[2350,0.03],[1320,0.07],[2960,0.1]])S.tone(o,t+d,{type:'triangle',f0:f,f1:f*0.96,dur:0.5,g:0.05*g});S.hiss(o,t,{dur:0.25,g:0.12*g,type:'highpass',f:3500});},
+  cvHeal:(S,o,t,g)=>{for(const[f,d]of[[587,0],[880,0.07],[1174,0.14],[1760,0.21]])S.tone(o,t+d,{type:'sine',f0:f,f1:f*1.01,dur:0.6,g:0.06*g,a:0.02});},
+  cvCreak:(S,o,t,g)=>{for(let i=0;i<4;i++)S.hiss(o,t+i*0.13,{dur:0.07,g:0.1*g,f:1500-i*180,f1:500});},
+  cvRock:(S,o,t,g)=>{S.tone(o,t,{f0:120,f1:34,dur:0.4,g:0.34*g});S.hiss(o,t,{dur:0.35,g:0.22*g,f:1400,f1:200});},
+  cvSplash:(S,o,t,g)=>S.hiss(o,t,{dur:0.14,g:0.05*g,type:'bandpass',f:1500,f1:700,q:1.1,a:0.01}),
+  cvBats:(S,o,t,g)=>{for(let i=0;i<9;i++)S.tone(o,t+i*0.07+Math.random()*0.04,{type:'triangle',f0:3000+Math.random()*1200,f1:2400,dur:0.05,g:0.022*g});S.hiss(o,t,{dur:1.1,g:0.05*g,type:'bandpass',f:900,f1:1600,a:0.2});},
+  cvRune:(S,o,t,g)=>{S.tone(o,t,{type:'triangle',f0:440,f1:110,dur:0.9,g:0.12*g});S.tone(o,t,{type:'sine',f0:660,f1:165,dur:1.1,g:0.07*g});},
+  cvWake:(S,o,t,g)=>{S.tone(o,t,{type:'sawtooth',f0:52,f1:38,dur:2.8,g:0.3*g,lp:190,a:0.5});S.tone(o,t+0.1,{type:'sawtooth',f0:78,f1:55,dur:2.4,g:0.13*g,lp:260,a:0.6});S.hiss(o,t,{dur:2.6,g:0.2*g,f:300,f1:110,a:0.6});},
+});
+const CAVE_TRAPS=[[985,1045,74],[1105,985,70],[1262,905,80]]; // pontos em que o teto cede (coordenadas da caverna)
+class CaveLive{
+  constructor(V){this.V=V;this.g=V.g;this.reset();this.trapT=[0,0,0];const g=this.g;
+    g.world.groundFx.push({b:{x:CAVE.x,y:CAVE.y,w:CAVE.w,h:CAVE.h},draw:(c,t)=>{if(V.inside)this.floor(c,t);}});
+    g.bus.on('object:state',({e,state})=>{if(state==='destruido'&&V.inside&&e.kind==='crystal')this.crystal(e);});
+    g.bus.on('combat:defeat',({a})=>{if(a&&a._cave&&V.inside)this.rune();});
+    const T=document.createElement('div');T.id='caveTitle';T.innerHTML='<i></i><i></i><div><b></b><span></span></div>';document.body.appendChild(T);this.el=T;}
+  reset(){this.rocks=[];this.rip=[];this.bats=[];this.motes=[];this.fuse=[];this.lk=null;this.shakeT=0;this.wade=0;this.batT=0;this.flock=false;this.dripT=1;}
+  get cheap(){return APERF.lv>=3;}
+  // ---- cristais
+  crystal(e){const g=this.g,red=e.name==='Cristal rubro';g.combat.sfx.play('cvCrystal',e,1);if(red){this.fuse.push({x:e.x,y:e.y,t:0.22});return;}
+    for(let i=0;i<9;i++){const a=i/9*TAU;this.motes.push({x:e.x,y:e.y-12,vx:Math.cos(a)*90,vy:Math.sin(a)*70,t:-i*0.03});}XLIGHT.add({x:e.x,y:e.y,r:130,a:0.7,dur:0.8,col:'90,240,220'});}
+  blow(f){const g=this.g,p=g.player;Mech.explosion(g,p,f.x,f.y,84,36,{exclude:[p],force:260,fx:'cBurst',z:10,label:'Cristal rubro',stagger:0.45});VFX.embers(g.combat.fx,f.x,f.y,10,VFX_PAL.caos,this.cheap?8:20,{min:40,spd:150,up:110,grav:120,life:1});XLIGHT.add({x:f.x,y:f.y,r:190,a:0.9,dur:0.6,col:'255,60,80'});}
+  // ---- pedras do teto: sombra que cresce, poeira caindo e o impacto. Fere quem estiver embaixo, inimigos também
+  rockFall(x,y,o={}){this.rocks.push(Object.assign({x,y,t:0,dur:1.15,r:25,dmg:11,s:(x*7+y*3)|0,hit:false},o));this.g.combat.sfx.play('cvCreak',{x,y},1);}
+  safe(x,y){return caveField(x-CAVE.x,y-CAVE.y)<-14;}
+  near(x,y,n,R){let k=0;for(let i=0;i<n*5&&k<n;i++){const a=Math.random()*TAU,d=R*(0.35+0.65*Math.random()),X=x+Math.cos(a)*d,Y=y+Math.sin(a)*d*0.8;if(!this.safe(X,Y))continue;this.rockFall(X,Y,{dur:1.15+k*0.16});k++;}}
+  land(q){const g=this.g,C=g.combat;q.hit=true;C.fx.burst('slam',q.x,q.y,2,{scale:0.8});g.objects.burst(q.x,q.y,2,'pedra',this.cheap?5:11,12);C.sfx.play('cvRock',q,1);if(Math.hypot(g.player.x-q.x,g.player.y-q.y)<220)g.camera.addTrauma(0.22);
+    for(const a of[g.player,...C.enemies]){if(!a.combat.alive||(a.z||0)>26)continue;const d=Math.hypot(a.x-q.x,(a.y-q.y)*1.25);if(d>q.r+(a.radius||6)*0.5)continue;Mech.damage(g,CAVE.boss,a,{type:'impacto',amount:a===g.player?q.dmg:q.dmg*2.4,dir:norm(a.x-q.x||0.1,a.y-q.y),knock:90,stagger:0.35,origin:{x:q.x,y:q.y},label:'Pedra do teto'});}
+    const rp=this.pool(q.x,q.y);if(rp)this.ripple(q.x,q.y,26);}
+  // ---- água
+  pool(x,y){for(const P of CAVE.decor?CAVE.decor.pool:[])if(((x-P[0])/P[2])**2+((y-P[1])/P[3])**2<0.92)return P;return null;}
+  ripple(x,y,r=13){if(this.rip.length<26)this.rip.push({x,y,r,t:0,P:this.pool(x,y)});}
+  // ---- morcegos: saem da parede e cruzam a sala
+  startle(){const g=this.g,v=g.camera.view(),s=Math.random()<0.5?1:-1,n=this.cheap?6:13;this.batT=26;for(let i=0;i<n;i++)this.bats.push({x:s>0?v.x-20-i*9:v.x+v.w+20+i*9,y:v.y+v.h*(0.18+0.4*Math.random()),vx:s*(170+Math.random()*90),p:Math.random()*9,a:Math.random()*20,t:0});g.combat.sfx.play('cvBats',null,1);}
+  // ---- selos da porta
+  rune(){const V=this.V;setTimeout(()=>{if(!V.inside)return;const n=V.left();V.won=V.total-n;V.wonT=this.g.t;if(n>0)this.g.combat.sfx.play('cvRune',null,0.8);},350);}
+  // ---- apresentações: a câmera vai até o alvo e volta, sem tirar o controle
+  look(x,y,dur,title,sub){this.lk={x,y,t:0,dur};if(title){const E=this.el;E.querySelector('b').textContent=title;E.querySelector('span').textContent=sub||'';E.classList.add('on');document.body.classList.add('cena');}}
+  endLook(){this.lk=null;this.el.classList.remove('on');document.body.classList.remove('cena');}
+  leave(){this.endLook();this.reset();if(CAVE.boss)CAVE.boss.eye=0;}
+  update(dt){const g=this.g,V=this.V,p=g.player,C=g.combat;
+    for(const f of this.fuse)if((f.t-=dt)<=0)this.blow(f);this.fuse=this.fuse.filter(f=>f.t>0);
+    // energia dos cristais das águas voa até ela
+    for(const m of this.motes){m.t+=dt;if(m.t<0)continue;const d=norm(p.x-m.x,p.y-12-(p.z||0)-m.y),k=Math.min(1,m.t*2.2);m.vx=damp(m.vx,d.x*330*k,5,dt);m.vy=damp(m.vy,d.y*330*k,5,dt);m.x+=m.vx*dt;m.y+=m.vy*dt;if(m.t>0.35&&Math.hypot(p.x-m.x,p.y-12-(p.z||0)-m.y)<12||m.t>3){m.end=true;const A=p.combat.attrs;if(p.combat.alive){A.en=Math.min(A.get('enMax'),A.en+5);A.hp=Math.min(A.get('hpMax'),A.hp+2);}if(!this.hT||g.t-this.hT>0.5){this.hT=g.t;C.sfx.play('cvHeal',null,0.9);}}}this.motes=this.motes.filter(m=>!m.end);
+    for(const q of this.rocks){q.t+=dt;if(!q.hit&&q.t>=q.dur)this.land(q);}this.rocks=this.rocks.filter(q=>q.t<q.dur+0.05);
+    CAVE_TRAPS.forEach((z,i)=>{this.trapT[i]-=dt;if(V.s.porta||this.trapT[i]>0||!p.combat.alive)return;const q=caveW(z);if(Math.hypot(p.x-q.x,p.y-q.y)<z[2]){this.trapT[i]=13;this.near(p.x+(p.vx||0)*0.8,p.y+(p.vy||0)*0.8,3,46);}});
+    // um golpe muito forte solta pedras do teto perto dos inimigos
+    if((this.shakeT-=dt)<=0&&g.camera.trauma>0.62&&!this.lk){this.shakeT=3.5;const e=C.enemies.filter(e=>e.combat.alive&&Math.hypot(e.x-p.x,e.y-p.y)<260);const a=e[(Math.random()*e.length)|0];if(a)this.near(a.x,a.y,2,34);if(this.batT<=0)this.startle();}
+    // água: gotas do teto e passos
+    if((this.dripT-=dt)<=0&&CAVE.decor){this.dripT=0.5+Math.random()*1.1;const P=CAVE.decor.pool[(Math.random()*CAVE.decor.pool.length)|0],a=Math.random()*TAU,d=Math.random()*0.7;this.ripple(P[0]+Math.cos(a)*P[2]*d,P[1]+Math.sin(a)*P[3]*d,10);}
+    if((this.wade-=dt)<=0){this.wade=0.2;for(const a of[p,...C.enemies])if((a.z||0)<3&&Math.hypot(a.vx||0,a.vy||0)>22&&this.pool(a.x,a.y)){this.ripple(a.x,a.y,17);if(a===p)C.sfx.play('cvSplash',a,1);}}
+    for(const r of this.rip)r.t+=dt;this.rip=this.rip.filter(r=>r.t<1.1);
+    this.batT-=dt;if(!this.flock&&p.x>CAVE.x+560){this.flock=true;this.startle();}for(const b of this.bats){b.t+=dt;b.x+=b.vx*dt;b.y+=Math.sin(b.t*3.1+b.p)*46*dt-10*dt;}this.bats=this.bats.filter(b=>b.t<6);
+    // primeira vez no salão: o colosso é apresentado e abre os olhos por um instante
+    const B=CAVE.boss;if(!V.s.viu&&!this.lk&&p.combat.alive&&p.y<CAVE.door.cy-70){V.s.viu=true;V.save();this.look(B.cx,B.cy-112,5,'O Colosso Adormecido','Ele segura a montanha há mil anos. Não o acorde.');p.combat.status.add('invulneravel',{dur:5,source:'apresentação'});Music.sting('salao');this.eyeT=1.5;}
+    if(this.eyeT>0&&(this.eyeT-=dt)<=0){this.eye=2.2;C.sfx.play('cvWake',null,1);g.camera.addTrauma(0.45);for(let i=0;i<9;i++)C.fx.burst('dust',B.cx+(Math.random()-0.5)*230,B.cy-10,80+Math.random()*100,{scale:1.1});}
+    this.eye=Math.max(0,(this.eye||0)-dt);B.eye=damp(B.eye||0,this.eye>0?1:0,this.eye>0?7:3,dt);
+    const L=this.lk,F=g.camera;if(L){L.t+=dt;if(L.t>L.dur||!p.combat.alive){this.endLook();if(V.foc)F.setFocus(V.foc,0.9);else F.clearFocus();}else F.setFocus(L,smooth01(Math.min(1,L.t/0.7,(L.dur-L.t)/0.8)));}}
+  // ---- desenho no chão
+  floor(c,t){const v=this.g.camera.view(),D=CAVE.decor;if(!D)return;c.save();c.lineCap='round';
+    for(const[x,y,a,b]of D.pool){if(!inRect(expand(v,60),x,y))continue;c.save();c.beginPath();c.ellipse(x,y,a,b,0,0,TAU);c.clip();c.globalCompositeOperation='lighter';if(!this.cheap)for(let i=0;i<5;i++){const u=(i+0.5)/5*2-1,yy=y+u*b*0.8,w=a*Math.sqrt(1-u*u)*0.7;c.strokeStyle=`rgba(120,255,235,${0.10+0.07*Math.sin(t*1.3+i*2)})`;c.lineWidth=1.1;c.beginPath();for(let k=0;k<=8;k++){const X=x-w+k/8*w*2;c.lineTo(X,yy+Math.sin(t*1.6+k*0.9+i)*1.3);}c.stroke();}
+      for(const r of this.rip){if(!r.P||r.P[0]!==x)continue;const u=r.t/1.1;for(const o of[0,0.28]){const q=u-o;if(q<=0)continue;c.strokeStyle=`rgba(190,255,245,${0.5*(1-u)})`;c.lineWidth=1.2;c.beginPath();c.ellipse(r.x,r.y,r.r*q*1.7,r.r*q*0.8,0,0,TAU);c.stroke();}}c.restore();}
+    // a cada batida, um clarão corre pelas veias até o colosso
+    const B=CAVE.boss;if(v.y<CAVE.door.cy&&!this.cheap){const u=1-fract(t*1.25/TAU+0.42);c.globalCompositeOperation='lighter';for(let i=0;i<34&&i<D.vein.length;i++){const P=D.vein[i][0],n=P.length;if(n<4)continue;const k=u*(n+3)-1,a=Math.max(0,Math.floor(k)),b=Math.min(n-1,a+2);if(a>=b||k<0)continue;c.strokeStyle='rgba(255,90,100,.30)';c.lineWidth=5;c.beginPath();for(let j=a;j<=b;j++)c.lineTo(P[j][0],P[j][1]);c.stroke();c.strokeStyle='rgba(255,214,206,.85)';c.lineWidth=1.3;c.stroke();}c.globalCompositeOperation='source-over';}
+    // aviso das pedras
+    for(const q of this.rocks){const u=clamp(q.t/q.dur,0,1),R=q.r;c.globalAlpha=1;c.fillStyle=`rgba(4,1,6,${0.25+0.4*u})`;ell(c,q.x,q.y,R*(0.35+0.65*u),R*0.8*(0.35+0.65*u));c.fill();c.strokeStyle=`rgba(255,120,90,${0.45+0.4*Math.sin(t*16)*u})`;c.lineWidth=1.4;c.setLineDash([5,4]);c.beginPath();c.ellipse(q.x,q.y,R,R*0.8,0,0,TAU);c.stroke();c.setLineDash([]);}
+    c.restore();}
+  // ---- por cima das pessoas
+  over(c,t){for(const q of this.rocks){const f=clamp((q.t-(q.dur-0.32))/0.32,0,1);if(f>0){const z=230*(1-f*f),r=new RNG(q.s);c.save();c.translate(q.x,q.y-z-8);c.rotate(f*2+q.s);c.beginPath();for(let i=0;i<8;i++){const a=i/8*TAU,R=q.r*r.range(0.42,0.62);c.lineTo(Math.cos(a)*R,Math.sin(a)*R);}c.closePath();c.fillStyle='#5b4e60';c.fill();c.strokeStyle='#1a121e';c.lineWidth=1.6;c.stroke();c.restore();}else for(let i=0;i<4;i++){const u=fract(t*1.7+i*0.27+q.s*0.1);c.fillStyle=`rgba(190,174,190,${0.5*(1-u)})`;c.fillRect(q.x+Math.sin(i*5+q.s)*q.r*0.6,q.y-130*(1-u),1.4,3.4);}}
+    c.fillStyle='#0a060d';for(const b of this.bats){const w=6+2.4*Math.sin(b.t*19+b.p),h=Math.sin(b.t*19+b.p)*4.4;c.beginPath();c.moveTo(b.x,b.y-1.6);c.quadraticCurveTo(b.x-w*0.5,b.y-h-2.5,b.x-w-3,b.y-h);c.lineTo(b.x-w*0.45,b.y+1.6);c.lineTo(b.x,b.y+2.6);c.lineTo(b.x+w*0.45,b.y+1.6);c.lineTo(b.x+w+3,b.y-h);c.quadraticCurveTo(b.x+w*0.5,b.y-h-2.5,b.x,b.y-1.6);c.fill();}
+    if(this.motes.length){c.save();c.globalCompositeOperation='lighter';for(const m of this.motes){if(m.t<0)continue;c.globalAlpha=0.9;c.drawImage(glowSprite('90,240,220'),m.x-8,m.y-8,16,16);c.fillStyle='#e6fffa';c.fillRect(m.x-1,m.y-1,2,2);}c.restore();}}
+  // ---- depois da escuridão: feixe da saída, névoa e a luz da própria heroína
+  air(c,v,t){const g=this.g,p=g.player,o=CAVE.out;c.globalCompositeOperation='lighter';
+    if(inRect(expand(v,120),o.x,o.y)){for(let i=0;i<3;i++){c.globalAlpha=(0.13+0.04*Math.sin(t*0.7+i*2))*GFX.light;c.fillStyle=this.shaft||(this.shaft=(()=>{const q=c.createLinearGradient(0,o.y-60,0,o.y+58);q.addColorStop(0,'rgba(255,217,160,.75)');q.addColorStop(0.45,'rgba(255,205,150,.3)');q.addColorStop(1,'rgba(255,190,140,0)');return q;})());c.beginPath();c.moveTo(o.x-15+i*8,o.y-58);c.lineTo(o.x-1+i*8,o.y-58);c.lineTo(o.x+22+i*20,o.y+64);c.lineTo(o.x-34+i*20,o.y+64);c.fill();}}
+    c.globalAlpha=0.15*GFX.light;c.drawImage(glowSprite(g.charId==='nara'?'190,130,255':'255,90,90'),p.x-62,p.y-(p.z||0)-60,124,100);
+    if(APERF.lv<2){for(let i=0;i<6;i++){const w=v.w*0.75,x=v.x+fract(i*0.37+t*0.006*(i%2?1:-1)-v.x*0.0004)*(v.w+w)-w,y=v.y+v.h*(0.15+0.7*fract(i*0.61));c.globalAlpha=0.05+0.02*Math.sin(t*0.4+i);c.drawImage(glowSprite('150,120,170'),x,y-w*0.12,w,w*0.24);}}
+    c.globalAlpha=1;}
+}
+{const IN=Game.prototype.bindUI;Game.prototype.bindUI=function(...a){const r=IN.apply(this,a);if(this.cave&&!this.cave.live)this.cave.live=new CaveLive(this.cave);return r;};
+ const E0=CaveSystem.prototype.arrive;CaveSystem.prototype.arrive=function(){this.live.reset();this.g.objects.restoreRegion({x:CAVE.x,y:CAVE.y,w:CAVE.w,h:CAVE.h});const r=E0.call(this);this.won=this.s.porta?7:0;this.wonT=-9;return r;};
+ const D0=CaveSystem.prototype.depart;CaveSystem.prototype.depart=function(){if(this.live)this.live.leave();return D0.call(this);};
+ const U0=CaveSystem.prototype.update;CaveSystem.prototype.update=function(dt){const r=U0.call(this,dt);if(this.inside&&this.live)this.live.update(dt);return r;};
+ const O0=CaveSystem.prototype.openDoor;CaveSystem.prototype.openDoor=function(){const r=O0.call(this);if(this.live)this.live.look(CAVE.door.cx,CAVE.door.cy+10,2.6);Music.sting('vitoria');return r;};
+ const AF=AbilityFx.draw;AbilityFx.draw=function(c,g,v,cam,t){AF.call(this,c,g,v,cam,t);if(g.cave&&g.cave.inside&&g.cave.live)g.cave.live.over(c,t);};}
+
 /* ---------- 8ZH. TRILHA SONORA (V0.18) ----------
    Músicas originais, compostas aqui e tocadas por instrumentos sintetizados (nenhum arquivo de áudio). Cada faixa é renderizada uma vez
    num OfflineAudioContext e vira um laço (AudioBuffer): durante o jogo só há um tocador, sem custo por quadro. `Music` escolhe a faixa
-   pela situação (cidade de dia, cidade à noite, luta, caverna, Caos Absoluto) e cruza uma com a outra. Volume próprio em
+   pela situação (cidade de dia, cidade à noite, luta, caverna, luta na caverna, Caos Absoluto) e cruza uma com a outra. Volume próprio em
    "Música" (menu e pausa), gravado junto das opções do jogo; "Som" desligado silencia tudo. Os temas do colosso entram com o chefe. */
 const NOTE={C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,F:5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11};
 const hz=n=>{const m=/^([A-G][#b]?)(\d)$/.exec(n);return 440*Math.pow(2,(NOTE[m[1]]+12*(+m[2]+1)-69)/12);};
@@ -13484,8 +13582,8 @@ class Orchestra{
     this.dry=ctx.createGain();this.wet=ctx.createGain();this.wet.gain.value=0.5;const cv=ctx.createConvolver();cv.buffer=ir;this.wet.connect(cv);const M=ctx.createGain();this.master=M;this.dry.connect(M);cv.connect(M);
     // equilíbrio para caixas pequenas: menos subgrave, mais presença
     const lo=ctx.createBiquadFilter(),hp=ctx.createBiquadFilter(),hi=ctx.createBiquadFilter();lo.type='lowshelf';lo.frequency.value=170;lo.gain.value=-9;hp.type='highpass';hp.frequency.value=38;hi.type='highshelf';hi.frequency.value=1800;hi.gain.value=5;M.connect(hp);hp.connect(lo);lo.connect(hi);hi.connect(ctx.destination);
-    // só entram as notas que começam neste bloco; as outras são de blocos vizinhos
-    const at=(k,name)=>{const f=this[name];this[name]=(...a)=>{const t=a[k];if(t>=0&&t<win)f.apply(this,a);};};for(const n of['pad','choir','harp','bell','bass','stab','brass','flute'])at(1,n);for(const n of['noise','drum','hat','snare'])at(0,n);}
+    // só entram as notas que começam neste bloco; as outras são de blocos vizinhos. Instrumentos solistas variam um pouco no tempo e na força
+    const vi={harp:2,bell:2,flute:3,brass:3,stab:3},at=(k,name)=>{const f=this[name],w=vi[name];this[name]=(...a)=>{const t=a[k];if(!(t>=0&&t<win))return;if(w){const h=fract(Math.sin(t*127.1+a[w]*311.7+name.length)*43758.5);a[k]=t+h*0.011;a[w]*=0.88+0.24*fract(h*7.3);}f.apply(this,a);};};for(const n of['pad','choir','harp','bell','bass','stab','brass','flute'])at(1,n);for(const n of['noise','drum','hat','snare'])at(0,n);}
   static data(sr){const K=Orchestra._d||(Orchestra._d={});if(K[sr])return K[sr];let s=9173;const rnd=()=>{s=(s*16807)%2147483647;return s/1073741823.5-1;},n=new Float32Array(sr*2|0),R=(sr*2.4)|0,ch=[0,1].map(()=>{const q=new Float32Array(R);let lp=0;for(let i=0;i<R;i++){const u=i/R;lp+=(rnd()-lp)*(0.75-0.6*u);q[i]=lp*Math.pow(1-u,2.6)*Math.min(1,i/(sr*0.012));}return q;});for(let i=0;i<n.length;i++)n[i]=rnd();return K[sr]={n,l:ch[0],r:ch[1]};}
   // saída de uma nota: posição no estéreo e quanto vai para a reverberação
   bus(pan,send){const g=this.c.createGain();let o=g;if(pan&&this.c.createStereoPanner){const p=this.c.createStereoPanner();p.pan.value=pan;g.connect(p);o=p;}o.connect(this.dry);if(send){const s=this.c.createGain();s.gain.value=send;o.connect(s);s.connect(this.wet);}return g;}
@@ -13513,12 +13611,15 @@ class Orchestra{
 const TEMA_MENOR=[[0,0,'A4',1.5],[0,1.5,'D5',0.5],[0,2,'F5',2],[1,0,'D5',1],[1,1,'F5',1],[1,2,'Bb5',2],[2,0,'Bb5',1.5],[2,1.5,'A5',0.5],[2,2,'G5',2],[3,0,'E5',1],[3,1,'G5',1],[3,2,'C#5',2],[4,0,'A4',1.5],[4,1.5,'D5',0.5],[4,2,'F5',2],[5,0,'A5',1],[5,1,'G5',1],[5,2,'F5',2],[6,0,'G5',1.5],[6,1.5,'F5',0.5],[6,2,'E5',2],[7,0,'D5',4]];
 const ACORDE_MENOR=[['D3','A3','F4'],['Bb2','F3','D4'],['G2','D3','Bb3'],['A2','E3','C#4'],['D3','A3','F4'],['F2','C3','A3'],['A2','E3','C#4'],['D3','A3','F4']];
 const TRACKS={
-  cidade:{bpm:76,bars:16,gain:1.35,bar(O,T,i){const H=[['F2',['F3','A3','C4','G4'],['F3','C4','G4','A4']],['E2',['G3','C4','E4'],['G3','C4','E4','G4']],['D2',['F3','A3','C4'],['D3','A3','C4','F4']],['Bb1',['D3','F3','A3'],['Bb3','D4','F4','A4']],['F2',['F3','A3','C4'],['F3','C4','F4','A4']],['C2',['E3','G3','C4'],['G3','C4','E4','G4']],['Bb1',['D3','F3','A3'],['Bb3','D4','F4','A4']],['C2',['F3','G3','C4'],['G3','C4','F4','G4']],['G2',['F3','Bb3','D4'],['G3','Bb3','D4','F4']],['D2',['F3','A3','C4'],['D3','A3','C4','F4']],['Bb1',['F3','Bb3','D4'],['Bb3','D4','F4','C5']],['C2',['E3','G3','C4'],['G3','C4','E4','G4']],['G2',['F3','Bb3','D4'],['G3','Bb3','D4','F4']],['A1',['G3','C4','E4'],['A3','C4','E4','G4']],['Bb1',['F3','A3','D4'],['Bb3','D4','F4','A4']],['C2',['F3','G3','C4'],['G3','C4','F4','G4']]][i],[b,P,A]=H;
+  cidade:{bpm:76,bars:24,gain:1.35,bar(O,T,i){if(i>=16){const s=i-16,A=ACORDE_MENOR[s],b=['D2','Bb1','G2','A1','D2','F2','A1','D2'][s],P=A.concat(s===1?['A3']:s===5?['E4']:[]),U=[A[1],A[2],A[1].replace(/\d/,d=>+d+1),A[2].replace(/\d/,d=>+d+1)];
+      O.pad(P,T(i,0),4*T.q,0.17,{f:760,a:0.9});O.bass(b,T(i,0),2.6*T.q,0.13,{type:'triangle'});O.bass(b,T(i,3),0.9*T.q,0.08,{type:'triangle'});[0,2,1,3,2,3,1,2].forEach((k,j)=>O.harp(U[k],T(i,j/2),j%4===0?0.08:0.055,{pan:j%2?-0.35:0.3}));if(s>=4)O.pad([A[2].replace(/\d/,d=>+d+1)],T(i,0),4*T.q,0.035,{f:1700,a:0.7,pan:0.3});for(let j=0;j<4;j++){O.hat(T(i,j+0.5),0.014,0.04,0.3);if(j%2===0)O.drum(T(i,j),0.11,{f0:95,f1:48,d:0.25,n:0.1,send:0.1});}return;}
+    const H=[['F2',['F3','A3','C4','G4'],['F3','C4','G4','A4']],['E2',['G3','C4','E4'],['G3','C4','E4','G4']],['D2',['F3','A3','C4'],['D3','A3','C4','F4']],['Bb1',['D3','F3','A3'],['Bb3','D4','F4','A4']],['F2',['F3','A3','C4'],['F3','C4','F4','A4']],['C2',['E3','G3','C4'],['G3','C4','E4','G4']],['Bb1',['D3','F3','A3'],['Bb3','D4','F4','A4']],['C2',['F3','G3','C4'],['G3','C4','F4','G4']],['G2',['F3','Bb3','D4'],['G3','Bb3','D4','F4']],['D2',['F3','A3','C4'],['D3','A3','C4','F4']],['Bb1',['F3','Bb3','D4'],['Bb3','D4','F4','C5']],['C2',['E3','G3','C4'],['G3','C4','E4','G4']],['G2',['F3','Bb3','D4'],['G3','Bb3','D4','F4']],['A1',['G3','C4','E4'],['A3','C4','E4','G4']],['Bb1',['F3','A3','D4'],['Bb3','D4','F4','A4']],['C2',['F3','G3','C4'],['G3','C4','F4','G4']]][i],[b,P,A]=H;
     O.pad(P,T(i,0),4*T.q,0.17,{f:820,a:1});O.bass(b,T(i,0),2.4*T.q,0.13,{type:'triangle'});O.bass(b,T(i,2.5),1.4*T.q,0.09,{type:'triangle'});
     [0,1,2,3,2,1,3,2].forEach((k,j)=>O.harp(A[k%A.length].replace(/\d/,d=>+d+(j===3||j===6?1:0)),T(i,j/2),j%4===0?0.085:0.06,{pan:j%2?0.35:-0.3}));
     if(i>=4||i===3)for(let j=0;j<4;j++){O.hat(T(i,j+0.5),0.016,0.04,0.3);if(j%2===0)O.drum(T(i,j),0.12,{f0:95,f1:48,d:0.25,n:0.1,send:0.1});}},
    lead(O,T){O.line([[0,0,'C5',1.5],[0,1.5,'F5',0.5],[0,2,'A5',2],[1,0,'G5',1],[1,1,'F5',0.5],[1,1.5,'E5',0.5],[1,2,'G5',2],[2,0,'F5',1.5],[2,1.5,'E5',0.5],[2,2,'D5',2],[3,0,'C5',3],[4,0,'C5',1.5],[4,1.5,'F5',0.5],[4,2,'A5',2],[5,0,'C6',1],[5,1,'Bb5',0.5],[5,1.5,'A5',0.5],[5,2,'G5',2],[6,0,'F5',1.5],[6,1.5,'G5',0.5],[6,2,'A5',2],[7,0,'G5',3.4]],T,(n,t,d)=>O.flute(n,t,d,0.085,{pan:0.08}));
-    O.line([[9,0,'A4',1],[9,1,'D5',1],[9,2,'F5',2],[11,0,'G4',1],[11,1,'C5',1],[11,2,'E5',2],[12,0,'D5',1.5],[12,1.5,'F5',0.5],[12,2,'Bb5',2],[13,0,'A5',2],[13,2,'G5',2],[14,0,'F5',3.6],[15,0,'F5',2],[15,2,'E5',1.8]],T,(n,t,d)=>{O.bell(n,t,0.05,{d:2.4,pan:-0.15});O.flute(n,t,d,0.045,{pan:0.1});});}},
+    O.line([[9,0,'A4',1],[9,1,'D5',1],[9,2,'F5',2],[11,0,'G4',1],[11,1,'C5',1],[11,2,'E5',2],[12,0,'D5',1.5],[12,1.5,'F5',0.5],[12,2,'Bb5',2],[13,0,'A5',2],[13,2,'G5',2],[14,0,'F5',3.6],[15,0,'F5',2],[15,2,'E5',1.8]],T,(n,t,d)=>{O.bell(n,t,0.05,{d:2.4,pan:-0.15});O.flute(n,t,d,0.045,{pan:0.1});});
+    O.line(TEMA_MENOR.map(m=>[m[0]+16,m[1],m[2],m[3]]),T,(n,t,d)=>{O.flute(n,t,d*0.96,0.075,{pan:-0.08});O.harp(n,t,0.05,{pan:0.2,d:1.8,send:0.7});});}},
   noite:{bpm:64,bars:12,tail:9,gain:1.2,bar(O,T,i){const[b,P,A]=[['D2',['F3','A3','C4','E4'],['D4','A4','E5','F5']],['Bb1',['F3','A3','D4'],['Bb3','F4','D5','A4']],['F2',['F3','A3','C4'],['C4','A4','G5','C5']],['C2',['E3','G3','D4'],['C4','G4','D5','E5']],['G2',['F3','Bb3','D4'],['G4','D5','F5','Bb4']],['D2',['F3','A3','C4'],['D4','A4','C5','F5']],['Bb1',['F3','A3','D4'],['Bb3','F4','D5','A5']],['A1',['E3','G3','D4'],['A3','E4','D5','G4']],['D2',['F3','A3','C4','E4'],['D4','A4','E5','F5']],['Bb1',['F3','A3','D4'],['Bb3','F4','D5','A4']],['G2',['F3','Bb3','D4'],['G4','D5','A5','Bb4']],['A1',['E3','A3','D4'],['A3','E4','A4','E5']]][i];
     O.pad(P,T(i,0),4*T.q,0.2,{f:560,a:1.6,r:2});O.bass(b,T(i,0),3.6*T.q,0.13,{type:'sine'});A.forEach((n,j)=>O.harp(n,T(i,j+(i%2?0:0.5)),0.06,{pan:[-0.4,0.3,-0.1,0.45][j],d:2.4,send:0.8,bright:0.5}));},
    lead(O,T){O.line([[0,2,'A5',2],[1,2,'F5',2],[2,1,'C6',1],[2,2,'A5',2],[3,2,'G5',2],[4,1,'D5',1],[4,2,'Bb5',2],[5,1,'A5',1],[5,2,'F5',2],[6,2,'D6',2],[7,1,'E5',2],[8,2,'A5',2],[9,2,'F5',1],[9,3,'E5',1],[10,1,'D5',3],[11,1,'E5',2]],T,(n,t,d)=>O.bell(n,t,0.055,{d:3.6,pan:0.2}));
@@ -13536,6 +13637,21 @@ const TRACKS={
     if(i%3===1)O.noise(T(i,0),5,0.05,'bandpass',420,2.5,O.bus(0.3,0.8),180);if(s===3)O.choir(['D3','Eb3'],T(i,1),4*T.q,0.05,{vow:1,a:1.6,r:1.8});},
    lead(O,T){for(const[b,k,n,p]of[[0,2,'A4',-0.4],[1,1,'Bb4',0.4],[1,3,'G4',0.2],[2,2,'F4',-0.2],[3,1.5,'Eb5',0.5],[4,1,'D5',-0.5],[4,3,'A4',0.1],[5,2,'Bb4',0.35],[6,1,'F5',-0.35],[6,2.5,'Eb5',0.1],[7,2,'D5',0.4],[8,2,'A4',-0.45],[9,1,'G4',0.3],[9,2,'Bb4',0.4],[10,1.5,'A4',-0.1],[11,1,'Eb4',0.2]])O.bell(n,T(b,k),0.075,{pan:p,d:4.5});
     O.line([[4,0,'A3',3],[5,0,'Bb3',2],[5,2,'G3',2],[6,0,'F3',3],[7,0,'Eb3',2],[7,2,'D3',2.5]],T,(n,t,d)=>O.choir([n],t,d,0.06,{vow:1,a:0.7,r:1.2,pan:-0.2}));O.line([[9,0,'D5',1.5],[9,1.5,'Eb5',0.5],[9,2,'D5',2],[10,0,'A4',3.5]],T,(n,t,d)=>O.flute(n,t,d,0.045,{send:1,pan:0.3}));}},
+  // luta dentro da caverna: o mesmo modo sombrio da caverna, com tambores de pedra
+  gruta:{bpm:118,bars:16,gain:1.3,bar(O,T,i){const s=i%8,[R,P]=[['D2',['D3','A3','D4']],['D2',['D3','A3','F4']],['Eb2',['Eb3','Bb3','G4']],['C2',['C3','G3','Eb4']],['D2',['D3','A3','D4']],['Bb1',['Bb2','F3','D4']],['Eb2',['Eb3','Bb3','Eb4']],['D2',['D3','A3','F4']]][s],hi=i>=8;
+    [0,0,1,0,2,0,1,2,0,0,1,0,2,1,0,1].forEach((k,j)=>{const a=j%8===0||j===6||j===11;O.stab(P[k],T(i,j/4),a?0.19:0.1,a?0.11:0.055,{f:a?1700:950,pan:j%2?0.32:-0.32,send:0.45});});
+    for(const j of[0,1.5,2.75])O.bass(R,T(i,j),0.9*T.q,0.21,{f:420});O.drum(T(i,0),0.7,{f0:98,f1:36,d:0.7,send:0.5});O.drum(T(i,0.75),0.32,{f0:140,f1:60,d:0.3,pan:-0.3,send:0.5});O.drum(T(i,1.5),0.5,{f0:98,f1:38,d:0.5,send:0.5});O.drum(T(i,2.5),0.36,{f0:140,f1:60,d:0.3,pan:0.3,send:0.5});O.drum(T(i,3),0.52,{f0:98,f1:38,d:0.5,send:0.5});
+    for(const j of[1,3]){O.noise(T(i,j),0.09,0.13,'bandpass',2600,3,O.bus(0.15,0.5));O.bell(j===1?'D5':'Eb5',T(i,j),0.02,{d:0.35,pan:0.4});}if(hi)for(let j=0;j<8;j++)O.hat(T(i,j/2+0.25),0.032,0.04,-0.25);
+    if(s===7)for(let j=0;j<6;j++)O.drum(T(i,2.5+j/4),0.2+j*0.05,{f0:175-j*12,f1:70,d:0.24,pan:j%2?0.35:-0.35,send:0.4});if(s===0){O.noise(T(i,0),2.2,0.1,'highpass',2800,0.5,O.bus(0,0.7));O.bell('D3',T(i,0),0.13,{d:4});}
+    if(s===2||s===6||hi)O.choir(P.slice(1),T(i,0),3.7*T.q,s===2||s===6?0.09:0.06,{a:0.15,r:0.4,vow:hi?0:1});},
+   lead(O,T){const M=[[0,0,'D4',1.5],[0,1.5,'F4',0.5],[0,2,'A4',2],[1,0,'G4',1],[1,1,'F4',1],[1,2,'D4',2],[2,0,'Eb4',1.5],[2,1.5,'G4',0.5],[2,2,'Bb4',2],[3,0,'G4',2],[3,2,'Eb4',2],[4,0,'D4',1.5],[4,1.5,'F4',0.5],[4,2,'A4',2],[5,0,'Bb4',1],[5,1,'A4',1],[5,2,'F4',2],[6,0,'G4',1],[6,1,'F4',1],[6,2,'Eb4',2],[7,0,'D4',3.6]];
+    O.line(M,T,(n,t,d)=>O.brass(n.replace(/\d/,k=>k-1),t,d*0.9,0.12,{send:0.6}));O.line(M.map(m=>[m[0]+8,m[1],m[2],m[3]]),T,(n,t,d)=>{O.brass(n,t,d*0.9,0.1,{pan:0.15,send:0.6});O.choir([n],t,d*0.9,0.09,{a:0.08,r:0.3,pan:-0.2});});}},
+  // toques curtos, tocados uma vez por cima da trilha
+  vitoria:{once:true,bpm:92,bars:2,tail:3.5,gain:1.1,bar(O,T,i){if(i===0){O.drum(T(0,0),0.6,{f0:100,f1:38,d:0.7,send:0.5});O.choir(['Bb3','D4','F4'],T(0,0),1.9*T.q,0.13,{a:0.1,r:0.3});O.choir(['C4','E4','G4'],T(0,2),1.9*T.q,0.13,{a:0.1,r:0.3});O.bass('Bb1',T(0,0),1.9*T.q,0.2);O.bass('C2',T(0,2),1.9*T.q,0.2);}else{O.drum(T(1,0),0.7,{f0:100,f1:36,d:0.9,send:0.5});O.choir(['D4','F#4','A4'],T(1,0),4*T.q,0.17,{a:0.08,r:1.6});O.bass('D2',T(1,0),3.6*T.q,0.24);O.noise(T(1,0),2.6,0.12,'highpass',3200,0.5,O.bus(0,0.7));['D5','F#5','A5','D6'].forEach((n,j)=>O.bell(n,T(1,j/4),0.07,{d:3,pan:j%2?0.3:-0.3}));}},
+   lead(O,T){O.line([[0,0,'F4',1],[0,1,'Bb4',1],[0,2,'G4',1],[0,3,'C5',1],[1,0,'D5',3.6]],T,(n,t,d)=>O.brass(n,t,d*0.95,0.15));}},
+  salao:{once:true,bpm:60,bars:1,tail:5,gain:1.25,bar(O,T){for(let j=0;j<6;j++)O.drum(T(0,j/4),0.08+j*0.05,{f0:90,f1:44,d:0.3,send:0.6});O.pad(['D2','Eb3','A3'],T(0,0),1.4,0.25,{f:700,a:1.2,r:0.2});
+    O.drum(T(0,1.5),0.95,{f0:88,f1:28,d:1.6,send:0.7});O.brass('D2',T(0,1.5),2.6,0.22,{send:0.8});O.brass('A2',T(0,1.5),2.6,0.15,{send:0.8});O.brass('Eb3',T(0,1.5),2.6,0.1,{send:0.8,pan:0.2});O.choir(['D3','Eb3','A3'],T(0,1.5),3,0.17,{a:0.1,r:1.8,vow:1});O.bell('D3',T(0,1.5),0.16,{d:5});},lead(){}},
+  queda:{once:true,bpm:70,bars:1,tail:4,gain:1.7,bar(O,T){O.drum(T(0,0),0.7,{f0:80,f1:28,d:1.3,send:0.6});O.choir(['D3','F3','Bb3'],T(0,0),1.8*T.q,0.12,{a:0.1,r:0.4,vow:1});O.choir(['C#3','E3','A3'],T(0,2),2*T.q,0.11,{a:0.2,r:1.6,vow:1});},lead(O,T){O.line([[0,0,'A4',0.9],[0,1,'F4',0.9],[0,2,'E4',0.9],[0,3,'D4',2]],T,(n,t,d)=>{O.flute(n,t,d,0.09,{send:1});O.bell(n,t,0.04,{d:2.5});});}},
   caos:{bpm:100,bars:16,gain:0.92,bar(O,T,i){const s=i%8,P=ACORDE_MENOR[s],R=['D','Bb','G','A','D','F','A','D'][s],b=R+(R==='G'||R==='A'||R==='Bb'?1:2),up=P.map(n=>n.replace(/\d/,d=>+d+1));
     O.choir(P,T(i,0),3.8*T.q,0.13,{a:0.18,r:0.5});O.pad(P,T(i,0),4*T.q,0.2,{f:1100,a:0.3,r:0.6});O.bass(b,T(i,0),3.8*T.q,0.24,{f:300});
     for(let j=0;j<8;j++)O.harp(up[[0,1,2,1,2,0,2,1][j]],T(i,j/2),0.05,{pan:j%2?0.4:-0.4,d:1});for(let j=0;j<4;j++)O.stab(P[1],T(i,j+0.5),0.2,0.06,{f:1000,pan:j%2?0.3:-0.3});
@@ -13543,33 +13659,45 @@ const TRACKS={
     if(s===0){O.noise(T(i,0),2.6,0.13,'highpass',3000,0.5,O.bus(0,0.6));O.bell('D3',T(i,0),0.16,{d:5});}O.snare(T(i,2),0.14);},
    lead(O,T){O.line(TEMA_MENOR.map(m=>[m[0],m[1],m[2].replace(/\d/,d=>d-1),m[3]]),T,(n,t,d)=>O.brass(n,t,d*0.94,0.13));O.line(TEMA_MENOR.map(m=>[m[0]+8,m[1],m[2],m[3]]),T,(n,t,d)=>{O.brass(n.replace(/\d/,k=>k-1),t,d*0.94,0.115,{pan:-0.2});O.choir([n],t,d*0.94,0.13,{a:0.08,r:0.3,pan:0.2});});}},
 };
-const MUSOPT={vol:0.6};
+const MUSOPT={vol:0.6},MUS_VER='m2';
+// gravações prontas ficam guardadas no aparelho: compor só acontece na primeira vez. Sem IndexedDB (janela anônima, arquivo local) o jogo compõe de novo
+const Tape={
+  open(){return this.p||(this.p=new Promise(ok=>{let q;const no=()=>ok(null);setTimeout(no,2500);try{q=indexedDB.open('swp-musica',1);}catch(e){return no();}q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onerror=q.onblocked=no;q.onsuccess=()=>{const d=q.result;try{const S=d.transaction('f','readwrite').objectStore('f'),k=S.openKeyCursor();k.onsuccess=()=>{const c=k.result;if(!c)return;if(!String(c.key).startsWith(MUS_VER+':'))S.delete(c.key);c.continue();};}catch(e){}ok(d);};}));},
+  async run(mode,f){const d=await this.open();if(!d)return null;return new Promise(ok=>{setTimeout(()=>ok(null),2500);try{const q=f(d.transaction('f',mode).objectStore('f'));q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null);}catch(e){ok(null);}});},
+  async load(ctx,id,rate){const r=await this.run('readonly',S=>S.get(`${MUS_VER}:${id}:${rate}`));if(!r||!r.n||!(r.a instanceof ArrayBuffer)||r.a.byteLength!==r.n*4)return null;const a=new Int16Array(r.a),b=ctx.createBuffer(2,r.n,r.rate);for(let k=0;k<2;k++){const d=b.getChannelData(k),o=k*r.n;for(let i=0;i<r.n;i++)d[i]=a[o+i]/32767;await new Promise(q=>setTimeout(q,4));}return b;},
+  async save(b,id,rate){const n=b.length,a=new Int16Array(n*2);for(let k=0;k<2;k++){const d=b.getChannelData(k),o=k*n;for(let i=0;i<n;i++)a[o+i]=clamp(d[i],-1,1)*32767;await new Promise(q=>setTimeout(q,30));}await this.run('readwrite',S=>S.put({n,rate:b.sampleRate,a:a.buffer},`${MUS_VER}:${id}:${rate}`));},
+};
 const Music={
   ctx:null,out:null,buf:new Map(),cur:null,want:null,busy:null,pos:{},hold:0,dim:1,
   rate(){return Platform.cel?24000:32000;},
   // compõe a faixa em blocos de 1 compasso e soma as caudas: leve para o aparelho e sem travar o quadro. O fim volta para o começo (laço sem emenda)
-  async render(id,rate=this.rate(),rest=16){const nap=ms=>new Promise(r=>setTimeout(r,ms));const D=TRACKS[id],q=60/D.bpm,step=1,win=step*4*q,tail=D.tail||5,N=Math.round(D.bars*4*q*rate),out=this.ctx.createBuffer(2,N,rate),OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  async render(id,rate=this.rate(),rest=16){const nap=ms=>new Promise(r=>setTimeout(r,ms));const D=TRACKS[id],q=60/D.bpm,step=1,win=step*4*q,tail=D.tail||5,once=!!D.once,N=Math.round((D.bars*4*q+(once?tail:0))*rate),out=this.ctx.createBuffer(2,N,rate),OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
     for(let b0=0;b0<D.bars;b0+=step){const C=new OAC(2,Math.ceil((win+tail)*rate),rate),O=new Orchestra(C,win),T=(b,k)=>((b-b0)*4+k)*q+0.0005;T.q=q;O.master.gain.value=D.gain;for(let i=b0;i<Math.min(D.bars,b0+step);i++)D.bar(O,T,i);await nap(rest);D.lead(O,T);await nap(rest);
-      const B=await new Promise((ok,no)=>{C.oncomplete=e=>ok(e.renderedBuffer);const p=C.startRendering();if(p&&p.then)p.then(ok,no);});const at=Math.round(b0*4*q*rate);for(let k=0;k<2;k++){const s=B.getChannelData(k),d=out.getChannelData(k);for(let i=0,w=at%N;i<s.length;i++){d[w]+=s[i];if(++w===N)w=0;}}await nap(rest);}
+      const B=await new Promise((ok,no)=>{C.oncomplete=e=>ok(e.renderedBuffer);const p=C.startRendering();if(p&&p.then)p.then(ok,no);});const at=Math.round(b0*4*q*rate);for(let k=0;k<2;k++){const s=B.getChannelData(k),d=out.getChannelData(k);for(let i=0,w=at%N;i<s.length;i++){d[w]+=s[i];if(++w===N){if(once)break;w=0;}}}await nap(rest);}
     for(let k=0;k<2;k++){await nap(rest);const d=out.getChannelData(k);for(let i=0;i<N;i++){const x=d[i];if(x>0.6||x<-0.6)d[i]=Math.sign(x)*(0.6+0.38*Math.tanh((Math.abs(x)-0.6)/0.38));}}return out;},
-  async need(id,calm){if(this.buf.has(id)||this.busy)return;this.busy=id;try{const b=await this.render(id,this.rate(),calm?90:16);this.buf.set(id,b);const max=Platform.cel?4:6;for(const k of[...this.buf.keys()]){if(this.buf.size<=max)break;if(k!==id&&k!==this.want&&!(this.cur&&this.cur.id===k)&&k!=='luta'&&k!=='caos')this.buf.delete(k);}}catch(e){this.dead=(this.dead||0)+1;}this.busy=null;},
-  start(sfx){if(this.out||!sfx.ctx)return;this.ctx=sfx.ctx;this.out=this.ctx.createGain();this.out.gain.value=0;this.out.connect(this.ctx.destination);},
-  play(id){const A=this.ctx,n=A.currentTime,b=this.buf.get(id);if(!b)return;const old=this.cur,fast=id==='luta'||id==='caos'?0.7:2.2;if(old){const p=old.g.gain;p.cancelScheduledValues(n);p.setValueAtTime(p.value,n);p.linearRampToValueAtTime(0,n+fast);old.s.stop(n+fast+0.1);this.pos[old.id]=(old.off+n-old.t0)%old.s.buffer.duration;}
-    const s=A.createBufferSource(),g=A.createGain();s.buffer=b;s.loop=true;s.connect(g);g.connect(this.out);const off=id==='luta'||id==='caos'?0:(this.pos[id]||0)%b.duration;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(1,n+fast);s.onended=()=>{try{g.disconnect();}catch(e){}};s.start(n,off);this.cur={id,s,g,off,t0:n};},
+  async need(id,calm){if(this.buf.has(id)||this.busy)return;this.busy=id;try{const R=this.rate();let b=await Tape.load(this.ctx,id,R),fresh=!b;if(!b)b=await this.render(id,R,calm?90:16);this.buf.set(id,b);this.trim(id);if(fresh)await Tape.save(b,id,R);}catch(e){this.dead=(this.dead||0)+1;}this.busy=null;},
+  // na memória ficam as faixas em uso; os toques curtos não contam
+  trim(id){const max=Platform.cel?4:7,keep=k=>k===id||k===this.want||this.cur&&this.cur.id===k||k==='luta'||k==='caos';let n=0;for(const k of this.buf.keys())if(!TRACKS[k].once)n++;for(const k of[...this.buf.keys()]){if(n<=max)break;if(!TRACKS[k].once&&!keep(k)){this.buf.delete(k);n--;}}},
+  start(sfx){if(this.out||!sfx.ctx)return;const A=this.ctx=sfx.ctx;this.out=A.createGain();this.out.gain.value=0;this.out.connect(A.destination);this.mix=A.createGain();this.mix.connect(this.out);},
+  // cruza as faixas no tempo da música: luta e Caos entram na próxima batida, o resto espera o fim do compasso
+  play(id){const A=this.ctx,n=A.currentTime,b=this.buf.get(id);if(!b)return;const old=this.cur,hot=TRACKS[id].bpm>=100,fast=hot?0.45:2;let at=n+0.03;if(old){const dur=old.s.buffer.duration,q=60/TRACKS[old.id].bpm*(hot?1:4),ps=old.off+Math.max(0,n-old.t0);at=n+Math.min(hot?0.9:3.2,q-ps%q);const p=old.g.gain;p.cancelScheduledValues(n);p.setValueAtTime(p.value,n);p.setValueAtTime(p.value,at);p.linearRampToValueAtTime(0,at+fast);old.s.stop(at+fast+0.1);this.pos[old.id]=(ps+at-n)%dur;}
+    const s=A.createBufferSource(),g=A.createGain();s.buffer=b;s.loop=true;s.connect(g);g.connect(this.mix);const off=hot?0:(this.pos[id]||0)%b.duration;g.gain.setValueAtTime(0,n);g.gain.setValueAtTime(hot?0.5:0,at);g.gain.linearRampToValueAtTime(1,at+fast);s.onended=()=>{try{g.disconnect();}catch(e){}};s.start(at,off);this.cur={id,s,g,off,t0:at};},
+  // toque curto: a trilha abaixa enquanto ele soa
+  sting(id){const A=this.ctx,b=this.buf.get(id);if(!A||!b||!this.mix||A.state!=='running')return false;const n=A.currentTime,s=A.createBufferSource(),p=this.mix.gain,d=b.duration;s.buffer=b;s.connect(this.out);s.start(n);p.cancelScheduledValues(n);p.setValueAtTime(p.value,n);p.linearRampToValueAtTime(0.22,n+0.12);p.setValueAtTime(0.22,n+d*0.5);p.linearRampToValueAtTime(1,n+d*0.95);this.last=id;return true;},
   // que música combina com o momento
-  pick(g){const M=g.abilities,A=M&&M._abs,V=g.cave;if(g.state==='playing'||g.state==='paused'){if(A&&(A.active||A.bm||A.pre))return'caos';if(this.hold>0)return'luta';}if(V&&V.inside)return'caverna';const N=g.life&&GAMEOPT.ceu?g.life.night:0;return N>(this.want==='noite'?0.4:0.6)?'noite':'cidade';},
+  pick(g){const M=g.abilities,A=M&&M._abs,V=g.cave;if(g.state==='playing'||g.state==='paused'){if(A&&(A.active||A.bm||A.pre))return'caos';if(this.hold>0)return V&&V.inside?'gruta':'luta';}if(V&&V.inside)return'caverna';const N=g.life&&GAMEOPT.ceu?g.life.night:0;return N>(this.want==='noite'?0.4:0.6)?'noite':'cidade';},
   fight(g){const p=g.player;if(g.state!=='playing'||!p||!g.combat)return false;for(const e of g.combat.enemies)if(e.combat.alive&&e.target===p&&!e._cap&&Math.hypot(e.x-p.x,e.y-p.y)<340)return true;return false;},
   tick(g,dt){const S=g.sfx||g.combat&&g.combat.sfx;if(!S||!S.ctx||this.dead>3)return;this.start(S);if(!this.out)return;if((this.acc=(this.acc||0)+dt)<0.2)return;const d=this.acc;this.acc=0;
     this.hold=this.fight(g)?5:g.state==='playing'?Math.max(0,this.hold-d):this.hold;const id=this.want=this.pick(g),on=!S.muted&&!document.hidden,quiet=g.state==='paused'||g.state==='catalog'||g.state==='circle'?0.5:1,v=on?MUSOPT.vol*0.55*quiet:0;if(v!==this.v){this.v=v;const n=this.ctx.currentTime,p=this.out.gain;p.cancelScheduledValues(n);p.setValueAtTime(p.value,n);p.linearRampToValueAtTime(v,n+0.25);}
     if(!on||MUSOPT.vol<=0||this.ctx.state!=='running')return;if(this.buf.has(id)){if(!this.cur||this.cur.id!==id)this.play(id);}else this.need(id);
-    if(!this.busy&&this.buf.has(id)&&g.state==='playing'){const next=['luta',g.cave&&!g.cave.inside&&Math.hypot(CAVE.seal.x-g.player.x,CAVE.seal.y-g.player.y)<500?'caverna':null,g.charId!=='nara'?'caos':null].find(k=>k&&!this.buf.has(k));if(next)this.need(next,true);}},
+    if(!this.busy&&this.buf.has(id)&&g.state==='playing'){const V=g.cave,perto=V&&(V.inside||Math.hypot(CAVE.seal.x-g.player.x,CAVE.seal.y-g.player.y)<500),next=(perto?['caverna',!V.s.porta&&'gruta',!V.s.porta&&'vitoria',!V.s.viu&&'salao','queda',g.charId!=='nara'&&'caos']:['luta','queda',g.charId!=='nara'&&'caos']).find(k=>k&&!this.buf.has(k));if(next)this.need(next,true);}},
 };
 {const LS=()=>Platform.key('swp_musica'),sync=()=>{for(const e of document.querySelectorAll('[data-mus]'))e.value=Math.round(MUSOPT.vol*100);},ins=()=>{for(const b of document.querySelectorAll('.game-opt')){if(b.querySelector('[data-mus]'))continue;const l=document.createElement('label');l.className='tog';l.innerHTML='Música <input type="range" data-mus min="0" max="100">';b.insertBefore(l,b.firstChild);l.firstElementChild.addEventListener('input',e=>{e.stopPropagation();MUSOPT.vol=e.target.value/100;try{localStorage.setItem(LS(),String(MUSOPT.vol));}catch(x){}sync();});}sync();};
  const BM=Game.prototype.bindMenu;Game.prototype.bindMenu=function(...a){const r=BM.apply(this,a);try{const v=parseFloat(localStorage.getItem(LS()));MUSOPT.vol=isFinite(v)?clamp(v,0,1):0.6;}catch(e){}ins();
    // o navegador só libera o áudio depois de um toque; no iPhone ele também pode ser interrompido e precisa ser retomado
    const wake=()=>{const S=this.sfx;if(S&&!S.ctx)S.init();if(S&&S.ctx&&S.ctx.state!=='running'){const p=S.ctx.resume();if(p&&p.catch)p.catch(()=>{});}};for(const e of['pointerup','touchend','keydown'])addEventListener(e,wake,{passive:true,capture:true});document.addEventListener('visibilitychange',()=>{if(Music.out&&document.hidden){Music.v=-1;Music.out.gain.cancelScheduledValues(0);Music.out.gain.value=0;}});
    let last=performance.now();setInterval(()=>{const n=performance.now(),d=Math.min(1,(n-last)/1000);last=n;try{Music.tick(this,d);}catch(e){this.fault&&this.fault(e,'música');}},200);return r;};
- const BU=Game.prototype.bindUI;Game.prototype.bindUI=function(...a){const r=BU.apply(this,a);ins();return r;};}
+ const BU=Game.prototype.bindUI;Game.prototype.bindUI=function(...a){const r=BU.apply(this,a);ins();if(!this._mq){this._mq=true;this.bus.on('combat:defeat',({a})=>{if(a===this.player)Music.sting('queda');});}return r;};}
 
 /* ---------- 99. INÍCIO ----------
    Cria o jogo depois que todos os módulos (inclusive os que alteram a classe Game) foram carregados. Deve ser sempre o último do manifesto.

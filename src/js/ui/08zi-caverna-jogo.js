@@ -71,6 +71,7 @@ class CaveSystem{
       for(const l of Ls)hole(l.x,l.y,l.r*1.35,0.8*fl(l));let n=0;for(const b of g.combat.projectiles.list){if(++n>16)break;hole(b.x,b.y-(b.z||10),52,0.85);}n=0;for(const z of g.combat.zones){if(++n>8)break;if(z.x!=null)hole(z.x,z.y,(z.r||z.R||60)*1.5,0.6);}for(const e of g.combat.enemies)if(e.combat.alive&&inRect(vv,e.x,e.y))hole(e.x,e.y-16,30,0.45);
       const G=q.createRadialGradient(w/2,h/2,Math.min(w,h)*0.3,w/2,h/2,Math.hypot(w,h)*0.56);G.addColorStop(0,'rgba(4,1,8,0)');G.addColorStop(1,'rgba(4,1,8,.55)');q.globalCompositeOperation='source-over';q.globalAlpha=1;q.fillStyle=G;q.fillRect(0,0,w,h);c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=true;c.drawImage(L,0,0,w*k,h*k);}
     c.setTransform(T.s,0,0,T.s,T.tx,T.ty);c.globalCompositeOperation='lighter';for(const l of Ls){c.globalAlpha=(l.heart?0.34:0.2)*fl(l)*GFX.light;const r=l.r*0.62;c.drawImage(glowSprite(l.col),l.x-r,l.y-r*0.85,r*2,r*1.7);}
+    if(this.live){this.live.air(c,v,t);c.globalCompositeOperation='lighter';}
     // poeira e fagulhas flutuando
     const m=APERF.lv>=3?8:22;for(let i=0;i<m;i++){const fx=fract(i*0.618+t*0.006*(1+i%3)),fy=fract(i*0.382-t*0.012*(1+i%2)),x=v.x+fract(fx-v.x/v.w*0.6)*v.w,y=v.y+fract(fy-v.y/v.h*0.6)*v.h;c.globalAlpha=0.25+0.25*Math.sin(t*1.7+i*1.9);c.fillStyle=i%3?'rgb(255,120,130)':'rgb(150,235,225)';c.fillRect(x-0.5,y-0.5,1,1);}
     c.globalAlpha=1;c.globalCompositeOperation='source-over';return true;}
@@ -86,7 +87,7 @@ class CaveSystem{
  const RS=CombatSystem.prototype.respawnPlayer;CombatSystem.prototype.respawnPlayer=function(...a){const r=RS.apply(this,a),V=this.g.cave;if(V&&V.inside)V.respawn();return r;};
  // a câmera nunca mostra a rocha entre a cidade e a caverna
  const CP=Camera.prototype.clampPoint;Camera.prototype.clampPoint=function(x,y,world){const g=window.SWP;if(!world||world===STUB_WORLD||!g||!g.player||g.player._pocket||world.height<=CONFIG.world.height)return CP.call(this,x,y,world);const V=g.cave&&g.cave.inside;if(!V)return CP.call(this,x,y,{width:world.width,height:CONFIG.world.height});
-   const hw=this.halfW(),hh=this.halfH(),A=CAVE,k=(v,h,o,s)=>h*2>=s?o+s/2:clamp(v,o+h,o+s-h);return{x:k(x,hw,A.x,A.w),y:k(y,hh,A.y,A.h)};};
+   const hw=this.halfW(),hh=this.halfH(),A=CAVE,k=(v,h,o,s)=>h*2>=s?o+s/2:clamp(v,o+h,o+s-h);const up=g.player.y<CAVE.door.cy?150:0;return{x:k(x,hw,A.x,A.w),y:k(y,hh,A.y-up,A.h+up)};}; // no salão a vista sobe até a cabeça do colosso
  const MM=HUD.prototype.drawMinimap;HUD.prototype.drawMinimap=function(){const V=this.g.cave;if(V&&V.inside)return V.drawMap(this.mmC);const r=MM.call(this);if(V&&!(this.g.quests&&this.g.quests.cur)){const c=this.mmC,s=this.mmS,q=CAVE.seal;c.save();c.translate(q.x*s,q.y*s);c.rotate(Math.PI/4);c.fillStyle='#ff3b52';c.strokeStyle='#120a14';c.lineWidth=1.5;c.fillRect(-4.5,-4.5,9,9);c.strokeRect(-4.5,-4.5,9,9);c.restore();}return r;};
  // marca sobre o selo até a primeira visita
  const DW=AbilityFx.draw;AbilityFx.draw=function(c,g,v,cam,t){DW.call(this,c,g,v,cam,t);const V=g.cave,S=CAVE.seal;if(V&&!V.inside&&!V.s.visto&&!(g.quests&&g.quests.cur)&&inRect(expand(v,40),S.x,S.y))qMark(c,S.x,S.y-34+Math.sin(t*3)*2,'255,84,104',1);};

@@ -72,6 +72,7 @@
     "src/js/world/08zf-mundo-vivo.js",
     "src/js/ui/08zg-missoes.js",
     "src/js/ui/08zi-caverna-jogo.js",
+    "src/js/ui/08zj-caverna-viva.js",
     "src/js/audio/08zh-musica.js",
     "src/js/core/99-inicio.js"
   ]

@@ -1,5 +1,15 @@
 # Changelog
 
+## V0.18.1 · Living City — caverna viva e trilha ampliada (26/12/2026)
+- **Cristais úteis:** o rubro explode nos inimigos por perto (e puxa os vizinhos); o das águas devolve energia e vida. Voltam a cada entrada.
+- **Pedras do teto (`rockFall`):** três pontos cedem quando ela passa, com sombra de aviso; também ferem os guardiões. Golpes muito fortes
+  soltam pedras sobre eles.
+- **Porta com 7 selos:** um se apaga por guardião vencido; no fim a câmera mostra a porta abrindo.
+- **Apresentação do colosso** na primeira entrada no salão: ele abre os olhos por um instante. Ele respira, e as veias pulsam até ele.
+- Água que ondula, morcegos, névoa, feixe de luz na saída e luz própria da heroína.
+- **Trilha:** tema de luta da caverna, toques de vitória, do colosso e de derrota, parte nova na cidade com o tema da heroína, solistas menos
+  mecânicos e trocas no compasso. As faixas compostas ficam guardadas no aparelho (`swp-musica`, IndexedDB).
+
 ## V0.18 · Living City — Caverna do Colosso e trilha sonora (26/12/2026)
 - **Caverna do Colosso (`07a-caverna.js`, `08zi-caverna-jogo.js`):** o Selo das Ruínas abre com magia (F) e leva a uma caverna com
   entrada, duas salas e o salão. Sete guardiões de quatro tipos; vencidos, a porta selada se abre e fica aberta (progresso salvo).
