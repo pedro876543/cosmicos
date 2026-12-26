@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Scarlet Witch & Phoenix — V0.17.1 | Living City</title>
+<title>Scarlet Witch & Phoenix — V0.17.2 | Living City</title>
 <meta name="claude:search" content="Protótipo jogável de um RPG de ação top-down 2.5D feito em Canvas, com tela inicial animada e seleção entre duas heroínas originais: uma tecelã de runas carmesim e uma telepata de energia rosa e violeta, cada uma com visual, animações, efeitos, interface e círculo de habilidades próprios. O jogador explora uma cidade moderna com centro comercial, bairro residencial, praça, parque com lago, área industrial, região abandonada, ruínas místicas e uma área de testes física; dá para pegar, carregar, empurrar e quebrar objetos, abrir portões e conversar com moradores que têm rotinas e reagem ao que acontece, guiando um personagem provisório com teclado e mouse. Tem um motor de habilidades experimentais (projétil, esfera carregada, barreira, feixe contínuo, onda de repulsão e recuperação) com barra de dez espaços, círculo rúnico de seleção e catálogo, combate básico de teste (golpes em sequência, defesa e esquiva), inimigos provisórios corpo a corpo, de longa distância e resistentes numa zona de treinamento, estados como atordoado e derrubado, efeitos sonoros procedurais, tela de derrota com reaparecimento, minimapa, barras de vida e energia, inspeção de objetos, menu de pausa com modo de treinamento e painel de desempenho.">
 <style>
 :root{--panel:rgba(17,15,24,.8);--line:rgba(255,255,255,.09);--ink:#efedf5;--muted:#a39fb3;--acc:#ff5a76;--en1:#7b47e0;--en2:#e9a84a;--acc2:#ffd27a}
@@ -446,7 +446,7 @@ body.cel #questDlg .card{padding:14px 18px;max-height:94vh;overflow:auto}body.ce
    ===================================================================== */
 
 /* ---------- 0. VERSÃO E CONFIGURAÇÃO ---------- */
-const VERSION = { id:'0.17.1', label:'V0.17.1', stage:'Living City' };
+const VERSION = { id:'0.17.2', label:'V0.17.2', stage:'Living City' };
 const CONFIG = {
   world:  { width:2400, height:2200, seed:1306, edge:8 },
   sim:    { step:1/120, maxSteps:12, fine:1/120, eco:1/60, budget:14 }, // step muda entre fine e eco (Game.tunePace); budget: ms de simulação por quadro
@@ -11714,7 +11714,7 @@ class Game{
     this.systems=[]; // ganchos para sistemas futuros (NPCs, combate, habilidades, efeitos)
     this.fPress=null;this.prompt='';this.promptHint='';
     this.state='start';this.ready=false;this.acc=0;this.t=0;this.frameDt=0;this.mouseWorld={x:0,y:0};this.inspectTarget=null;this.nearbyCount=0;this.region=null;
-    addEventListener('resize',()=>this.onResize());
+    addEventListener('resize',()=>{this._rz=true;}); // aplicado no começo do próximo quadro: mudar o tamanho apaga a tela
     this.bindMenu(); // o mundo só é criado depois da escolha da personagem (Game.loadJobs, seção 8V)
     this.last=performance.now();requestAnimationFrame(t=>this.loop(t));
   }
@@ -12284,7 +12284,7 @@ const GFX=Object.assign({preset:'alta'},GFX_PRESETS.alta);
 const ENV_BASE=Object.assign({},ENV_LIM);
 try{const s=JSON.parse(localStorage.getItem(Platform.key('swp_gfx'))||'null');if(s&&s.preset)Object.assign(GFX,s);}catch(e){}
 function gfxApply(g){Object.assign(ENV_LIM,{frag:Math.round(ENV_BASE.frag*GFX.env),marks:Math.round(ENV_BASE.marks*GFX.env),fires:Math.max(2,Math.round(ENV_BASE.fires*GFX.env)),facade:Math.round(ENV_BASE.facade*GFX.env)});
-  if(g&&g.settings)fxoptApply(g.settings);try{localStorage.setItem(Platform.key('swp_gfx'),JSON.stringify(GFX));}catch(e){}if(g&&g.renderer&&g.onResize)g.onResize();gfxSync();}
+  if(g&&g.settings)fxoptApply(g.settings);try{localStorage.setItem(Platform.key('swp_gfx'),JSON.stringify(GFX));}catch(e){}if(g&&g.renderer)g._rz=true;gfxSync();}
 // as opções da 15D passam a combinar com a qualidade escolhida
 fxoptApply=function(s){FXOPT.particles=Math.min(GFX.particles,s&&s.fxPart?0.5:9);FXOPT.shake=GFX.shake*(s&&s.fxShake?0.35:1);FXOPT.flash=GFX.flash*(s&&s.fxFlash?0.35:1);};
 {const TU=VFX.tune;VFX.tune=function(){const r=TU.apply(this,arguments);if(this.lockQ==null)this.q=Math.min(this.q,Math.min(1,FXOPT.particles));return r;};
@@ -12296,7 +12296,7 @@ fxoptApply=function(s){FXOPT.particles=Math.min(GFX.particles,s&&s.fxPart?0.5:9)
  const FD=FxSystem.prototype.distort;if(FD)FxSystem.prototype.distort=function(...a){if(GFX.distort<0.5)return;return FD.apply(this,a);};
  const SM=VFX.smoke;VFX.smoke=function(fx,x,y,z,pal,n,o){return SM.call(this,fx,x,y,z,pal,n*GFX.smoke,o);};
  const RB=VFX.ribbon;VFX.ribbon=function(c,T,o={}){if(GFX.trails<0.35)return;return RB.call(this,c,T,GFX.trails===1?o:Object.assign({},o,{a:(o.a??0.5)*Math.min(1.2,GFX.trails)}));};
- const RZ=Renderer.prototype.resize;Renderer.prototype.resize=function(){const r=RZ.call(this),cap=Platform.cel?2:GFX.res<0.7?1:GFX.res<0.9?1.25:CONFIG.render.maxDpr,d=Math.min(devicePixelRatio||1,cap)*GFX.res;
+ const RZ=Renderer.prototype.resize;Renderer.prototype.resize=function(){const r=RZ.call(this),cap=GFX.res<0.7?1:GFX.res<0.9?1.25:CONFIG.render.maxDpr,d=Platform.cel?Math.min(devicePixelRatio||1,2.5*GFX.res):Math.min(devicePixelRatio||1,cap)*GFX.res; // celular: Baixa 1,5 · Média 2 · Alta 2,5
    if(Math.abs(d-this.dpr)>1e-3){this.dpr=d;this.cv.width=Math.max(1,Math.floor(innerWidth*d));this.cv.height=Math.max(1,Math.floor(innerHeight*d));}return r;};}
 // interface: um seletor com os quatro níveis e "Ajustes avançados" com cada componente, no menu e na pausa
 function gfxBlock(pfx){const el=document.createElement('div');el.className='gfx-box';el.dataset.pfx=pfx;
@@ -12784,13 +12784,15 @@ Platform.hooks.push(mode=>{const cel=mode==='cel',put=(A,B)=>{A.length=0;A.push(
     CHARACTER_DEFS[id].categorias=CATEGORY_DEFS[id].filter(c=>!c.futuro&&c.id!=='exp').map(c=>c.nome);}
   put(CONTROLS,cel?CEL_CONTROLS:PC_CONTROLS);put(LOAD_TIPS,cel?CEL_TIPS:PC_TIPS);
   CONFIG.sim.step=cel?CONFIG.sim.eco:CONFIG.sim.fine;
-  let q=null;try{q=JSON.parse(localStorage.getItem(Platform.key('swp_gfx'))||'null');}catch(e){}Object.assign(GFX,q&&q.preset?q:Object.assign({preset:cel?'baixa':'alta'},GFX_PRESETS[cel?'baixa':'alta']));gfxSync();
+  let q=null;try{q=JSON.parse(localStorage.getItem(Platform.key('swp_gfx'))||'null');}catch(e){}const pd=!cel?'alta':celIphone()||(devicePixelRatio||1)>=3?'alta':'media';if(cel&&q&&q.v!==2&&q.preset!=='custom')q=null; // a "Baixa" antiga do celular era gravada sozinha
+  Object.assign(GFX,q&&q.preset?q:Object.assign({preset:pd},GFX_PRESETS[pd]),{v:2});CONFIG.render.groundScale=cel?((devicePixelRatio||1)>2?2.25:2):1.5;gfxSync();
   const $=id=>document.getElementById(id),html=CONTROLS.map(([k,v])=>`<div><span>${v}</span><span>${cel?`<b>${k}</b>`:k.split(' ').map(x=>`<kbd>${x}</kbd>`).join(' ')}</span></div>`).join('');for(const id of['ctlStart','ctlPause'])if($(id))$(id).innerHTML=html;
   for(const b of document.querySelectorAll('#platSel [data-plat]'))b.setAttribute('aria-pressed',String(b.dataset.plat===mode));
   const sv=readSave(),bc=$('btnContinue');if(bc){const ok=sv&&CHARACTER_DEFS[sv.char];bc.style.display=ok?'':'none';if(ok)bc.textContent=`Continuar com ${CHARACTER_DEFS[sv.char].name}`;}
   const h=document.querySelector('#select .sub');if(h)h.textContent=cel?'Toque na prévia para girar a personagem.':'Clique na prévia para girar a personagem. Ao confirmar, a cidade é carregada.';});
 
 // Tela cheia deitada (Android); no iPhone o navegador não permite, e o aviso de girar o aparelho continua valendo
+const celIphone=()=>/iPhone/.test(navigator.userAgent)&&Math.max(screen.width,screen.height)>=812; // iPhone com recorte: 11 em diante
 function celFull(){if(!Platform.cel||document.fullscreenElement)return;try{const r=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen({navigationUI:'hide'});if(r&&r.then)r.then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{});}catch(e){}}
 
 {const BM=Game.prototype.bindMenu;Game.prototype.bindMenu=function(...a){const r=BM.apply(this,a),$=id=>document.getElementById(id);
@@ -12816,6 +12818,9 @@ const celPortrait=()=>innerHeight>innerWidth;
   const M=this.abilities,fm=this.manifSel&&M.abs?this.manifSel.cur():0;if(fm!==this._celF){const was=this._celF;this._celF=fm;if(was!=null){const L=catsOf(M),cur=L[catOfSet(M,M.setIdx)],go=k=>selectCategory(this,L.findIndex(c=>c.id===k),0);
     if(fm===2){go('absoluto');M.selectSlot(0);}else if(fm===1){go('darkhold');M.selectSlot(1);}else if(cur&&(cur.id==='absoluto'||cur.id==='darkhold')){go('caos');M.selectSlot(0);}}}
   return r;};}
+// Ícones de todas as páginas preparados aos poucos depois de entrar no jogo: trocar de página não engasga nem pisca
+const celIcons=[];function celWarm(id){const L=CEL_CATS[id].flatMap(C=>C.ids).slice();const step=()=>{const k=L.shift();if(!k)return;const im=new Image();im.src=iconURL(k);celIcons.push(im);setTimeout(step,60);};setTimeout(step,1500);}
+{const E=CharFlow.ensure,ja=new Set();CharFlow.ensure=function(g,id){const S=E.call(this,g,id);if(Platform.cel&&!ja.has(id)){ja.add(id);celWarm(id);}return S;};}
 {const S=AbilityManager.prototype.selectSet;AbilityManager.prototype.selectSet=function(i){const r=S.call(this,i);if(Platform.cel&&!this.set.slots[this.sel])this.sel=0;return r;};}
 // Barra só com os espaços usados
 {const U=AbilityHUD.prototype.update;AbilityHUD.prototype.update=function(dt,t){const r=U.call(this,dt,t);if(Platform.cel){const s=this.M.set.slots.map(x=>x?1:0).join('');if(s!==this._cs){this._cs=s;this.cells.forEach((el,i)=>el.classList.toggle('vazio',!this.M.set.slots[i]));}}return r;};}
@@ -12837,18 +12842,22 @@ const DIFICULDADES={tranquilo:{nome:'Tranquilo',dano:0.5},normal:{nome:'Normal',
 const APERF={lv:0,res:[1,0.85,0.72,0.6,0.5],q:[1,0.8,0.6,0.45,0.35],lod:[1,2,2,3,3],min:0.55,ema:0,low:0,ok:0,cool:1.5,wait:12,upT:-99,t:0,frame:0,n:0,fps:60};
 function gameoptLoad(){Object.assign(GAMEOPT,{auto:true,dif:'tranquilo',ceu:true});try{const s=JSON.parse(localStorage.getItem(Platform.key('swp_jogo'))||'null');if(s){if(typeof s.auto==='boolean')GAMEOPT.auto=s.auto;if(typeof s.ceu==='boolean')GAMEOPT.ceu=s.ceu;if(DIFICULDADES[s.dif])GAMEOPT.dif=s.dif;}}catch(e){}gameoptSync();}
 function gameoptSave(){try{localStorage.setItem(Platform.key('swp_jogo'),JSON.stringify(GAMEOPT));}catch(e){}gameoptSync();}
-function aperfSet(g,lv){lv=clamp(lv,0,APERF.res.length-1);if(lv===APERF.lv)return;APERF.lv=lv;try{localStorage.setItem(Platform.key('swp_nivel'),lv);}catch(e){}aperfBody();APERF.cool=1.6;APERF.low=APERF.ok=0;if(g.ready&&g.onResize)g.onResize();}
+const aperfKey=()=>Platform.key('swp_nivel')+(Platform.cel?'_2':''); // no celular os níveis mudaram na V0.17.2
+function aperfSet(g,lv){lv=clamp(lv,0,APERF.res.length-1);if(lv===APERF.lv)return;APERF.lv=lv;try{localStorage.setItem(aperfKey(),lv);}catch(e){}aperfBody();APERF.cool=1.6;APERF.low=APERF.ok=0;if(g.ready)g._rz=true;}
 // painéis sem sombra nos níveis altos: a interface é repintada várias vezes por segundo sobre o jogo
 function aperfBody(){document.body.classList.toggle('leve',APERF.lv>=2);}
+// Aparelho travado em 30 (modo de pouca energia): baixar um nível não muda nada, então volta à
+// qualidade anterior e espera. Um engasgo isolado (abrir um menu, trocar de página) não conta.
 function aperfTick(g,dt){const A=APERF;if(!GAMEOPT.auto){if(A.lv)aperfSet(g,0);return;}if(g.state!=='playing'||dt<=0||dt>=0.25||document.hidden)return;
-  A.t+=dt;A.ema=A.ema?A.ema+(dt-A.ema)*Math.min(1,dt*2.5):dt;A.fps=1/A.ema;if(A.cool>0){A.cool-=dt;return;}
+  A.t+=dt;const d=A.ema&&dt>A.ema*2.5?Math.min(dt,A.ema*1.5):dt;A.ema=A.ema?A.ema+(d-A.ema)*Math.min(1,d*2):d;A.fps=1/A.ema;if(A.cool>0){A.cool-=dt;return;}
+  if(A.try){const T=A.try;T.t+=dt;if(T.t<2.5)return;A.try=null;if(T.fps>27&&T.fps<33&&A.fps>27&&A.fps<33){A.hold=A.t+T.w;A.holdW=Math.min(300,T.w*2);aperfSet(g,T.lv);return;}A.holdW=45;}
   A.low=A.fps<44?A.low+dt*(A.fps<26?2.5:1):Math.max(0,A.low-dt);A.ok=A.fps>56?A.ok+dt:0;
-  if(A.low>0.9&&A.lv<A.res.length-1){if(A.t-A.upT<10)A.wait=Math.min(240,A.wait*2.5);aperfSet(g,A.lv+(A.fps<24?2:1));}
+  if(A.low>1.6&&A.lv<A.res.length-1&&A.t>(A.hold||0)){if(A.t-A.upT<10)A.wait=Math.min(240,A.wait*2.5);A.try={lv:A.lv,fps:A.fps,t:0,w:A.holdW||45};aperfSet(g,A.lv+(A.fps<24?2:1));}
   else if(A.ok>A.wait&&A.lv>0){A.upT=A.t;aperfSet(g,A.lv-1);}}
-{const F=Game.prototype.frame;Game.prototype.frame=function(now){const r=F.call(this,now);if(this.ready)aperfTick(this,this.frameDt);APERF.frame++;return r;};}
+{const F=Game.prototype.frame;Game.prototype.frame=function(now){if(this._rz){this._rz=false;this.onResize();}const r=F.call(this,now);if(this.ready)aperfTick(this,this.frameDt);APERF.frame++;return r;};}
 
 // 8ZE.1 Resolução interna, iluminação e partículas
-{const RZ=Renderer.prototype.resize;Renderer.prototype.resize=function(){const r=RZ.call(this),k=APERF.res[APERF.lv];if(k<1){const d=Math.max(Math.min(APERF.min,this.dpr),this.dpr*k);this.dpr=d;this.cv.width=Math.max(1,Math.floor(innerWidth*d));this.cv.height=Math.max(1,Math.floor(innerHeight*d));}return r;};
+{const RZ=Renderer.prototype.resize;Renderer.prototype.resize=function(){const r=RZ.call(this),k=APERF.res[APERF.lv];if(k<1){const d=Math.max(Math.min(Platform.cel?1.5:APERF.min,this.dpr),this.dpr*k);this.dpr=d;this.cv.width=Math.max(1,Math.floor(innerWidth*d));this.cv.height=Math.max(1,Math.floor(innerHeight*d));}return r;};
  const RE=Renderer.prototype.render;Renderer.prototype.render=function(...a){if(APERF.lv<3)return RE.apply(this,a);const amb=this.ambient;this.ambient=null;try{return RE.apply(this,a);}finally{this.ambient=amb;}};
  const TU=VFX.tune;VFX.tune=function(...a){const r=TU.apply(this,a);if(this.lockQ==null)this.q=Math.min(this.q,APERF.q[APERF.lv]);return r;};}
 
@@ -12880,7 +12889,7 @@ function gameoptInsert(){for(const box of document.querySelectorAll('.gfx-box'))
     el.innerHTML=`<label class="tog">Dificuldade <select data-go="dif">${Object.entries(DIFICULDADES).map(([k,d])=>`<option value="${k}">${d.nome}</option>`).join('')}</select></label><label class="tog"><input type="checkbox" data-go="auto"> Ajustar o FPS sozinho</label><label class="tog"><input type="checkbox" data-go="ceu"> Dia, noite e chuva</label>`;
     el.addEventListener('change',e=>{const k=e.target.dataset.go;if(k==='auto')GAMEOPT.auto=e.target.checked;else if(k==='ceu')GAMEOPT.ceu=e.target.checked;else if(k==='dif')GAMEOPT.dif=e.target.value;APERF.wait=12;gameoptSave();});box.insertAdjacentElement('beforebegin',el);}gameoptSync();}
 {const BM=Game.prototype.bindMenu;Game.prototype.bindMenu=function(...a){const r=BM.apply(this,a);gameoptInsert();gameoptLoad();return r;};
- const IN=Game.prototype.bindUI;Game.prototype.bindUI=function(...a){const r=IN.apply(this,a);gameoptInsert();if(GAMEOPT.auto){let lv=0;try{lv=+localStorage.getItem(Platform.key('swp_nivel'))||0;}catch(e){}APERF.lv=clamp(lv|0,0,APERF.res.length-1);aperfBody();if(APERF.lv)this.onResize();}return r;};}
+ const IN=Game.prototype.bindUI;Game.prototype.bindUI=function(...a){const r=IN.apply(this,a);gameoptInsert();if(GAMEOPT.auto){let lv=0;try{lv=+localStorage.getItem(aperfKey())||0;}catch(e){}APERF.lv=clamp(lv|0,0,APERF.res.length-1);aperfBody();if(APERF.lv)this.onResize();}return r;};}
 Platform.hooks.push(()=>gameoptLoad());
 
 /* ---------- 8ZF. MUNDO VIVO: DIA E NOITE, CHUVA E REPUTAÇÃO (V0.17C) ----------

@@ -40,13 +40,15 @@ Platform.hooks.push(mode=>{const cel=mode==='cel',put=(A,B)=>{A.length=0;A.push(
     CHARACTER_DEFS[id].categorias=CATEGORY_DEFS[id].filter(c=>!c.futuro&&c.id!=='exp').map(c=>c.nome);}
   put(CONTROLS,cel?CEL_CONTROLS:PC_CONTROLS);put(LOAD_TIPS,cel?CEL_TIPS:PC_TIPS);
   CONFIG.sim.step=cel?CONFIG.sim.eco:CONFIG.sim.fine;
-  let q=null;try{q=JSON.parse(localStorage.getItem(Platform.key('swp_gfx'))||'null');}catch(e){}Object.assign(GFX,q&&q.preset?q:Object.assign({preset:cel?'baixa':'alta'},GFX_PRESETS[cel?'baixa':'alta']));gfxSync();
+  let q=null;try{q=JSON.parse(localStorage.getItem(Platform.key('swp_gfx'))||'null');}catch(e){}const pd=!cel?'alta':celIphone()||(devicePixelRatio||1)>=3?'alta':'media';if(cel&&q&&q.v!==2&&q.preset!=='custom')q=null; // a "Baixa" antiga do celular era gravada sozinha
+  Object.assign(GFX,q&&q.preset?q:Object.assign({preset:pd},GFX_PRESETS[pd]),{v:2});CONFIG.render.groundScale=cel?((devicePixelRatio||1)>2?2.25:2):1.5;gfxSync();
   const $=id=>document.getElementById(id),html=CONTROLS.map(([k,v])=>`<div><span>${v}</span><span>${cel?`<b>${k}</b>`:k.split(' ').map(x=>`<kbd>${x}</kbd>`).join(' ')}</span></div>`).join('');for(const id of['ctlStart','ctlPause'])if($(id))$(id).innerHTML=html;
   for(const b of document.querySelectorAll('#platSel [data-plat]'))b.setAttribute('aria-pressed',String(b.dataset.plat===mode));
   const sv=readSave(),bc=$('btnContinue');if(bc){const ok=sv&&CHARACTER_DEFS[sv.char];bc.style.display=ok?'':'none';if(ok)bc.textContent=`Continuar com ${CHARACTER_DEFS[sv.char].name}`;}
   const h=document.querySelector('#select .sub');if(h)h.textContent=cel?'Toque na prévia para girar a personagem.':'Clique na prévia para girar a personagem. Ao confirmar, a cidade é carregada.';});
 
 // Tela cheia deitada (Android); no iPhone o navegador não permite, e o aviso de girar o aparelho continua valendo
+const celIphone=()=>/iPhone/.test(navigator.userAgent)&&Math.max(screen.width,screen.height)>=812; // iPhone com recorte: 11 em diante
 function celFull(){if(!Platform.cel||document.fullscreenElement)return;try{const r=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen({navigationUI:'hide'});if(r&&r.then)r.then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{});}catch(e){}}
 
 {const BM=Game.prototype.bindMenu;Game.prototype.bindMenu=function(...a){const r=BM.apply(this,a),$=id=>document.getElementById(id);
@@ -72,6 +74,9 @@ const celPortrait=()=>innerHeight>innerWidth;
   const M=this.abilities,fm=this.manifSel&&M.abs?this.manifSel.cur():0;if(fm!==this._celF){const was=this._celF;this._celF=fm;if(was!=null){const L=catsOf(M),cur=L[catOfSet(M,M.setIdx)],go=k=>selectCategory(this,L.findIndex(c=>c.id===k),0);
     if(fm===2){go('absoluto');M.selectSlot(0);}else if(fm===1){go('darkhold');M.selectSlot(1);}else if(cur&&(cur.id==='absoluto'||cur.id==='darkhold')){go('caos');M.selectSlot(0);}}}
   return r;};}
+// Ícones de todas as páginas preparados aos poucos depois de entrar no jogo: trocar de página não engasga nem pisca
+const celIcons=[];function celWarm(id){const L=CEL_CATS[id].flatMap(C=>C.ids).slice();const step=()=>{const k=L.shift();if(!k)return;const im=new Image();im.src=iconURL(k);celIcons.push(im);setTimeout(step,60);};setTimeout(step,1500);}
+{const E=CharFlow.ensure,ja=new Set();CharFlow.ensure=function(g,id){const S=E.call(this,g,id);if(Platform.cel&&!ja.has(id)){ja.add(id);celWarm(id);}return S;};}
 {const S=AbilityManager.prototype.selectSet;AbilityManager.prototype.selectSet=function(i){const r=S.call(this,i);if(Platform.cel&&!this.set.slots[this.sel])this.sel=0;return r;};}
 // Barra só com os espaços usados
 {const U=AbilityHUD.prototype.update;AbilityHUD.prototype.update=function(dt,t){const r=U.call(this,dt,t);if(Platform.cel){const s=this.M.set.slots.map(x=>x?1:0).join('');if(s!==this._cs){this._cs=s;this.cells.forEach((el,i)=>el.classList.toggle('vazio',!this.M.set.slots[i]));}}return r;};}

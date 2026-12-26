@@ -1,5 +1,12 @@
 # Changelog
 
+## V0.17.2 · Living City — imagem nítida no celular (26/12/2026)
+- **Celular, resolução:** era 1,2 ponto por ponto e podia cair a 0,55. Agora Baixa 1,5 · Média 2 · Alta 2,5, com mínimo de 1,5, e o
+  chão é pintado com mais detalhe. O padrão passa a Alta no iPhone 11 em diante (e telas de 3 pontos) e Média nos outros.
+- **Tela preta corrigida:** mudar a resolução apagava a imagem depois de desenhada; a troca agora acontece no começo do quadro.
+- **Ajuste automático:** ignora engasgos isolados e não baixa a qualidade quando o aparelho está travado em 30 FPS.
+- **Celular:** ícones de todas as páginas são preparados logo depois de entrar no jogo.
+
 ## V0.17.1 · Living City — mais poderes da Mira no celular (26/12/2026)
 - **Celular:** a Mira passa de 50 para 128 poderes. Cada categoria pode ter páginas de até 8 poderes (`paginas` em `CEL_CATS`) e
   um botão novo, Página, ao lado da categoria. Categorias novas: Runas; Sorte e azar.
