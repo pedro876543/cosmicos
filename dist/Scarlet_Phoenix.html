@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Scarlet Witch & Phoenix — V0.17.2 | Living City</title>
+<title>Scarlet Witch & Phoenix — V0.17.3 | Living City</title>
 <meta name="claude:search" content="Protótipo jogável de um RPG de ação top-down 2.5D feito em Canvas, com tela inicial animada e seleção entre duas heroínas originais: uma tecelã de runas carmesim e uma telepata de energia rosa e violeta, cada uma com visual, animações, efeitos, interface e círculo de habilidades próprios. O jogador explora uma cidade moderna com centro comercial, bairro residencial, praça, parque com lago, área industrial, região abandonada, ruínas místicas e uma área de testes física; dá para pegar, carregar, empurrar e quebrar objetos, abrir portões e conversar com moradores que têm rotinas e reagem ao que acontece, guiando um personagem provisório com teclado e mouse. Tem um motor de habilidades experimentais (projétil, esfera carregada, barreira, feixe contínuo, onda de repulsão e recuperação) com barra de dez espaços, círculo rúnico de seleção e catálogo, combate básico de teste (golpes em sequência, defesa e esquiva), inimigos provisórios corpo a corpo, de longa distância e resistentes numa zona de treinamento, estados como atordoado e derrubado, efeitos sonoros procedurais, tela de derrota com reaparecimento, minimapa, barras de vida e energia, inspeção de objetos, menu de pausa com modo de treinamento e painel de desempenho.">
 <style>
 :root{--panel:rgba(17,15,24,.8);--line:rgba(255,255,255,.09);--ink:#efedf5;--muted:#a39fb3;--acc:#ff5a76;--en1:#7b47e0;--en2:#e9a84a;--acc2:#ffd27a}
@@ -315,6 +315,7 @@ body.cel .menu .stack{max-width:min(440px,max(300px,calc(100vw - 390px)))}
 body.cel #quest{width:176px;padding:5px 8px;z-index:4}body.cel #quest b{font-size:11px}body.cel #quest span,body.cel #quest em{font-size:11px;margin-top:1px}
 body.cel #mapBox .cap{display:block;font-size:9.5px;text-align:center;margin-top:2px}body.cel #zoomTxt{display:none}body.cel #repBox{font-size:10px;margin-top:3px}
 body.cel #questDlg .card{padding:14px 18px;max-height:94vh;overflow:auto}body.cel #questDlg h2{font-size:18px}body.cel #questDlg p{font-size:14px;margin:8px 0}body.cel #questDlg .btn{min-height:44px}
+body.cel.catOpen .hud,body.cel.catOpen #touch{opacity:.12}
 
 </style>
 </head>
@@ -446,7 +447,7 @@ body.cel #questDlg .card{padding:14px 18px;max-height:94vh;overflow:auto}body.ce
    ===================================================================== */
 
 /* ---------- 0. VERSÃO E CONFIGURAÇÃO ---------- */
-const VERSION = { id:'0.17.2', label:'V0.17.2', stage:'Living City' };
+const VERSION = { id:'0.17.3', label:'V0.17.3', stage:'Living City' };
 const CONFIG = {
   world:  { width:2400, height:2200, seed:1306, edge:8 },
   sim:    { step:1/120, maxSteps:12, fine:1/120, eco:1/60, budget:14 }, // step muda entre fine e eco (Game.tunePace); budget: ms de simulação por quadro
@@ -11139,9 +11140,12 @@ class CategoryRing{
     cv.addEventListener('mousemove',e=>{const h=this.hit(e);this.hover=h.i;this.page=h.page;});
     cv.addEventListener('contextmenu',e=>e.preventDefault());cv.addEventListener('wheel',e=>e.preventDefault(),{passive:false});
     addEventListener('resize',()=>this.open&&this.resize());}
-  resize(){const d=Math.min(devicePixelRatio||1,2);this.d=d;this.cv.width=innerWidth*d;this.cv.height=innerHeight*d;}
-  geo(){const W=innerWidth,H=innerHeight,R=Math.min(230,H*0.34,W*0.3);return{W,H,R,cx:W/2,cy:H/2+10,inner:R*0.52,outer:R*0.93};}
+  resize(){const d=Math.min(devicePixelRatio||1,2);this.d=d;this.cv.width=innerWidth*d;this.cv.height=innerHeight*d;this.lab=[];const cs=getComputedStyle(document.body),px=v=>parseFloat(cs.getPropertyValue(v))||0;this.sl=px('--sl');this.sb=px('--sb');}
+  // no celular o círculo usa quase toda a altura: são até 18 opções e cada fatia precisa caber no dedo
+  geo(){const W=innerWidth,H=innerHeight;if(Platform.cel){const h=H-(this.sb||0)*0.6,outer=Math.min(200,h/2-29,W*0.26);return{W,H,R:outer/0.93,cx:W/2,cy:h/2+4,inner:outer*0.55,outer};}
+    const R=Math.min(230,H*0.34,W*0.3);return{W,H,R,cx:W/2,cy:H/2+10,inner:R*0.52,outer:R*0.93};}
   hit(e){const G=this.geo(),dx=e.clientX-G.cx,dy=e.clientY-G.cy,r=Math.hypot(dx,dy),L=catsOf(this.g.abilities),n=L.length;if(!n)return{i:-1,page:-1};
+    if(Platform.cel){const q=(this.lab||[]).findIndex(b=>b&&e.clientX>=b[0]&&e.clientX<=b[1]&&e.clientY>=b[2]&&e.clientY<=b[3]);if(q>=0&&r>G.outer)return{i:q,page:-1};} // tocar no nome também vale
     const step=TAU/n,a=(Math.atan2(dy,dx)+Math.PI/2+step/2+TAU*2)%TAU,i=Math.floor(a/step)%n;
     if(r>=G.inner&&r<=G.outer+14)return{i,page:-1};
     // anel interno de páginas da categoria sob o mouse
@@ -11175,7 +11179,8 @@ class CategoryRing{
       const cnt=catCount(M,C);c.font='600 10px "Segoe UI",system-ui,sans-serif';c.textAlign='center';c.fillStyle=ok?`rgba(${c2},.95)`:'rgba(200,200,215,.45)';c.fillText(C.futuro?'—':String(cnt),ix,iy+sz/2+10);
       // nome do lado de fora do anel
       const lr=outer+16,lx=Math.cos(mid)*lr,ly=Math.sin(mid)*lr,right=Math.cos(mid)>0.15,left=Math.cos(mid)<-0.15;c.textAlign=right?'left':left?'right':'center';
-      c.font=`${hv?'700':'500'} ${hv?12:11}px "Segoe UI",system-ui,sans-serif`;c.fillStyle=hv?'#fff':ok?'rgba(240,236,248,.85)':'rgba(200,198,212,.4)';c.fillText(C.rotulo||C.nome,lx,ly+(Math.sin(mid)>0.5?8:Math.sin(mid)<-0.5?-2:4));}
+      c.font=`${hv?'700':'500'} ${hv?12:11}px "Segoe UI",system-ui,sans-serif`;c.fillStyle=hv?'#fff':ok?'rgba(240,236,248,.85)':'rgba(200,198,212,.4)';const ty=ly+(Math.sin(mid)>0.5?8:Math.sin(mid)<-0.5?-2:4),nm=C.rotulo||C.nome;c.fillText(nm,lx,ty);
+      if(Platform.cel){const w=c.measureText(nm).width,x0=cx+(right?lx:left?lx-w:lx-w/2);this.lab[i]=[x0-6,x0+w+10,cy+ty-14,cy+ty+7];}}
     // páginas da categoria sob o mouse (anel interno)
     const hc=L[this.hover];if(hc&&!hc.futuro&&hc.sets.length>1){const s0=a0+this.hover*step+0.03,span=step-0.06,np=hc.sets.length,pi=hc.sets.indexOf(M.setIdx);
       for(let p=0;p<np;p++){const b0=s0+p*span/np+0.01,b1=b0+span/np-0.02,on=p===this.page,mid=(b0+b1)/2;c.beginPath();c.arc(0,0,inner*0.98,b0,b1);c.arc(0,0,inner*0.68,b1,b0,true);c.closePath();
@@ -11189,8 +11194,10 @@ class CategoryRing{
       if(C.desc){c.fillStyle='rgba(225,220,235,.78)';c.font='10px "Segoe UI",system-ui,sans-serif';wrapText(c,C.desc,0,Platform.cel?-cr*0.42+(two?51:36):cr*0.05,cr*1.65,12.5,3);}
       if(this.msg&&this.msg.i===ci&&this.msg.t<2.2&&this.msg.txt!==catLockText(M,C)){c.fillStyle=`rgba(255,190,190,${1-Math.max(0,this.msg.t-1.6)/0.6})`;c.font='600 10.5px "Segoe UI",system-ui,sans-serif';c.fillText(this.msg.txt,0,cr*0.72);}}
     c.restore();
+    if(Platform.cel){const x=(this.sl||0)+18;c.globalAlpha=k;c.textAlign='left';c.fillStyle='#fff';c.font='600 15px "Segoe UI",system-ui,sans-serif';const y=H-(this.sb||0)-52;c.fillText('Poderes',x,y);
+      c.fillStyle='rgba(225,220,235,.72)';c.font='12px "Segoe UI",system-ui,sans-serif';c.fillText('Toque para escolher',x,y+18);c.fillText('Toque fora para fechar',x,y+34);c.globalAlpha=1;return;}
     c.globalAlpha=k;c.textAlign='center';c.fillStyle='#fff';c.font='600 17px "Segoe UI",system-ui,sans-serif';c.fillText(`${g.player.def.name||g.player.def.nome||''} · Categorias de poder`,cx,cy-R*1.1-26);
-    c.fillStyle='rgba(225,220,235,.72)';c.font='12px "Segoe UI",system-ui,sans-serif';c.fillText(Platform.cel?'Toque numa categoria · toque fora para fechar':'Clique numa categoria (no anel interno, escolha a página) · H ou Esc fecha · jogo pausado',cx,cy+R*1.1+30);c.globalAlpha=1;}
+    c.fillStyle='rgba(225,220,235,.72)';c.font='12px "Segoe UI",system-ui,sans-serif';c.fillText('Clique numa categoria (no anel interno, escolha a página) · H ou Esc fecha · jogo pausado',cx,cy+R*1.1+30);c.globalAlpha=1;}
 }
 function wrapText(c,txt,x,y,w,lh,max){const words=txt.split(' ');let line='',n=0;for(let i=0;i<words.length;i++){const tst=line?line+' '+words[i]:words[i];if(c.measureText(tst).width>w&&line){c.fillText(n===max-1&&i<words.length?line+'…':line,x,y);n++;y+=lh;line=words[i];if(n>=max)return;}else line=tst;}if(line)c.fillText(line,x,y);}
 function catLock(c,x,y,col){c.save();c.strokeStyle=col;c.fillStyle=col;c.lineWidth=1.3;c.beginPath();c.arc(x,y-3,2.6,Math.PI,0);c.stroke();c.fillRect(x-3.6,y-3,7.2,5.6);c.restore();}
@@ -12599,13 +12606,13 @@ class TouchControls{
     el.innerHTML=`<div id="tWorld"></div><div id="tStick"><b></b></div>
       ${b('atk','atk','Ataque').replace('</div>','<b></b></div>')}${b('ab','','')}${b('dodge','dodge','Esquiva')}${b('def','def','Defesa')}${b('tk','tk','Telecinese')}${b('fly','fly','Voo')}${b('down','down','Descer')}${b('cancel','x','Cancelar')}
       <div id="tb-pause" class="tb sm" data-b="pause">${touchSvg('pause')}</div><button id="tAct" type="button"></button><div id="tTip"></div>
-      <div id="tPills"><button type="button" id="tCat"></button><button type="button" id="tPg" aria-label="Próxima página de poderes"></button><button type="button" id="tForm"></button></div>`;
+      <div id="tPills"><button type="button" id="tCat"></button><button type="button" id="tForm"></button></div>`;
     document.body.appendChild(el);const q=s=>el.querySelector(s);this.world=q('#tWorld');this.stickEl=q('#tStick');this.knob=q('#tStick b');this.b={};for(const e of el.querySelectorAll('[data-b]'))this.b[e.dataset.b]=e;
-    this.act=q('#tAct');this.tip=q('#tTip');this.cat=q('#tCat');this.pg=q('#tPg');this.form=q('#tForm');this.abImg=this.b.ab.querySelector('img');this.abLb=this.b.ab.querySelector('span');this.atkKnob=this.b.atk.querySelector('b');
+    this.act=q('#tAct');this.tip=q('#tTip');this.cat=q('#tCat');this.form=q('#tForm');this.abImg=this.b.ab.querySelector('img');this.abLb=this.b.ab.querySelector('span');this.atkKnob=this.b.atk.querySelector('b');
     el.addEventListener('pointerdown',e=>this.down(e));for(const n of['pointerup','pointercancel'])addEventListener(n,e=>this.up(e,n==='pointercancel'));addEventListener('pointermove',e=>this.move(e));
     for(const n of['touchstart','touchmove'])el.addEventListener(n,e=>{if(!e.target.closest('button'))e.preventDefault();},{passive:false}); // sem rolagem, lupa nem mouse simulado
     el.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('gesturestart',e=>{if(Platform.cel)e.preventDefault();});
-    this.cat.onclick=()=>{if(g.state==='playing')this.push('ringToggle');};this.pg.onclick=()=>{const M=g.abilities,ci=catOfSet(M,M.setIdx),C=catsOf(M)[ci];if(g.state!=='playing'||!C||C.sets.length<2)return;if(M.targeting)M.targeting=null;selectCategory(g,ci,(C.sets.indexOf(M.setIdx)+1)%C.sets.length);M.selectSlot(0);g.miniHud.flash(true);};this.form.onclick=()=>{if(g.state==='playing')this.push('transform');};
+    this.cat.onclick=()=>{if(g.state==='playing')this.push('ringToggle');};this.form.onclick=()=>{if(g.state==='playing')this.push('transform');};
     // pegar, soltar, conversar e acionar: a mesma ação da tecla F
     this.act.onclick=()=>{if(g.state==='playing'&&g.prompt){this.I.down.add('KeyF');this.push('inspect');this._f=2;}};}
   push(action,o){this.I.queue.push(Object.assign({action},o));}
@@ -12738,7 +12745,7 @@ class TouchControls{
     cd('dodge',air?0:!cb.can('dodge')?1:cb.cd.dodge/DODGE.cd);cls('atk','on',gr);this.put('atkl',gr?'Mover':this.placing()?'Confirmar':'Ataque',v=>{this.b.atk.querySelector('span').textContent=v;this.b.atk.querySelector('svg').outerHTML=touchSvg(v==='Mover'?'tk':'atk');});
     cls('cancel','hide',!(this.placing()||[...this.ptr.values()].some(P=>P.moved&&['sel','tap','hold','throw'].includes(P.mode))));cls('cancel','on',[...this.ptr.values()].some(P=>P.over));
     const pr=g.prompt&&!g.prompt.startsWith('Inspecionar')&&!this.placing()?g.prompt:'';this.put('act',pr,v=>{this.act.textContent=v;this.act.style.display=v?'':'none';});
-    const C=catsOf(M)[catOfSet(M,M.setIdx)];this.put('cat',C?C.nome:'Poderes',v=>{this.cat.innerHTML=`<small>Poderes</small>${v}`;});const np=C?C.sets.length:1;this.put('pg',np>1?`${C.sets.indexOf(M.setIdx)+1}/${np}`:'',v=>{this.pg.style.display=v?'':'none';this.pg.innerHTML=v?`<small>Página</small>${v}`:'';});
+    const C=catsOf(M)[catOfSet(M,M.setIdx)];this.put('cat',C?C.nome:'Poderes',v=>{this.cat.innerHTML=`<small>Poderes</small>${v}`;});
     this.put('form',!g.manifSel||!M.abs?'':MANIF_LIST[g.manifSel.cur()].nome,v=>{this.form.style.display=v?'':'none';this.form.innerHTML=`<small>Manifestação</small>${v}`;});}
 }
 
@@ -12747,40 +12754,40 @@ class TouchControls{
    As habilidades são as mesmas da versão de computador: aqui só se escolhe quais aparecem e em que categoria. */
 const CEL_CATS={
   mira:[
-    {id:'caos',nome:'Magia do Caos',icone:'mira_projetil',ids:['mira_projetil','mira_esfera','mira_torrente','mira_onda','mira_eclosao','mira_vortice','mira_enxame','mira_erupcao'],mais:[['mira_lacos','mira_tempestade','mira_aprisionar','mira_maldicao','mira_encantar','mira_selar','mira_dissipar','mira_anular']],desc:'Disparos, explosões e maldições.'},
-    {id:'tk',nome:'Telecinese',icone:'mira_tk_levitacao',ids:['mira_tk_levitacao','mira_tk_arremesso','mira_tk_repulsao','mira_tk_coletiva','mira_tk_esmagamento','mira_tk_orbita','mira_tk_turbilhao','mira_tk_atracao'],mais:[['mira_tk_imobilizacao','mira_tk_desarme','mira_intercepta']],desc:'Erguer, arremessar, girar e esmagar.'},
-    {id:'defesa',nome:'Defesa e movimento',rotulo:'Defesa e voo',icone:'mira_escudo',ids:['mira_escudo','mira_cupula','mira_voo','mira_impulso','mira_s_teleporte','mira_barreira','mira_impacto','mira_ascensao'],mais:[['mira_protecao','mira_absorcao','mira_reflexao','mira_purificar','mira_faseamento']],desc:'Escudo, cúpula, voo e teletransporte.'},
-    {id:'mente',nome:'Mente',icone:'mira_controle',ids:['mira_controle','mira_sono','mira_pesadelo','mira_hipnose','mira_confusao','mira_emocao','mira_paralisia','mira_ilusao'],mais:[['mira_invisibilidade','mira_duplicacao','mira_ilusao_ambiental','mira_controle_coletivo','mira_memoria']],desc:'Controlar, iludir e ler mentes.'},
-    {id:'realidade',nome:'Realidade',icone:'mira_reescrita',ids:['mira_hex','mira_reescrita','mira_transmutar','mira_r_travessia','mira_criar','mira_r_ruptura','mira_reescrita_amb','mira_entidades'],mais:[['mira_remodelar','mira_propriedades','mira_desmaterializar','mira_duplicar_mat','mira_restaurar_mat','mira_bio','mira_r_identidade','mira_r_renascimento']],desc:'Hex, reescrita, transmutação e outras realidades.'},
-    {id:'tempo',nome:'Tempo e espaço',icone:'mira_t_paralisacao',ids:['mira_t_paralisacao','mira_t_reversao','mira_t_aceleracao','mira_s_prisao','mira_t_desaceleracao','mira_t_ciclo','mira_t_territorial','mira_t_ancora'],mais:[['mira_portal','mira_s_fenda','mira_s_dobra','mira_s_distorcao','mira_s_coletivo','mira_s_bolso']],desc:'Tempo, portais, fendas e dimensões.'},
+    {id:'caos',nome:'Magia do Caos',icone:'mira_projetil',ids:['mira_projetil','mira_esfera','mira_torrente','mira_onda','mira_eclosao','mira_vortice','mira_enxame','mira_erupcao'],mais:[['mira_lacos','mira_tempestade','mira_aprisionar','mira_maldicao','mira_encantar','mira_selar','mira_dissipar','mira_anular']],descs:['Disparos, ondas e explosões.','Laços, maldições, selos e anulação.']},
+    {id:'tk',nome:'Telecinese',icone:'mira_tk_levitacao',ids:['mira_tk_levitacao','mira_tk_arremesso','mira_tk_repulsao','mira_tk_coletiva','mira_tk_esmagamento','mira_tk_orbita','mira_tk_turbilhao','mira_tk_atracao'],mais:[['mira_tk_imobilizacao','mira_tk_desarme','mira_intercepta']],descs:['Erguer, arremessar, girar e esmagar.','Imobilizar, desarmar e interceptar.']},
+    {id:'defesa',nome:'Defesa e movimento',rotulo:'Defesa e voo',icone:'mira_escudo',ids:['mira_escudo','mira_cupula','mira_voo','mira_impulso','mira_s_teleporte','mira_barreira','mira_impacto','mira_ascensao'],mais:[['mira_protecao','mira_absorcao','mira_reflexao','mira_purificar','mira_faseamento']],descs:['Escudo, cúpula, voo e teletransporte.','Proteger, absorver, refletir e curar.']},
+    {id:'mente',nome:'Mente',icone:'mira_controle',ids:['mira_controle','mira_sono','mira_pesadelo','mira_hipnose','mira_confusao','mira_emocao','mira_paralisia','mira_ilusao'],mais:[['mira_invisibilidade','mira_duplicacao','mira_ilusao_ambiental','mira_controle_coletivo','mira_memoria']],descs:['Controlar, adormecer e assustar.','Invisibilidade, cópias e lembranças.']},
+    {id:'realidade',nome:'Realidade',icone:'mira_reescrita',ids:['mira_hex','mira_reescrita','mira_transmutar','mira_r_travessia','mira_criar','mira_r_ruptura','mira_reescrita_amb','mira_entidades'],mais:[['mira_remodelar','mira_propriedades','mira_desmaterializar','mira_duplicar_mat','mira_restaurar_mat','mira_bio','mira_r_identidade','mira_r_renascimento']],descs:['Hex, reescrita e outras realidades.','Mudar a matéria, a vida e as pessoas.']},
+    {id:'tempo',nome:'Tempo e espaço',icone:'mira_t_paralisacao',ids:['mira_t_paralisacao','mira_t_reversao','mira_t_aceleracao','mira_s_prisao','mira_t_desaceleracao','mira_t_ciclo','mira_t_territorial','mira_t_ancora'],mais:[['mira_portal','mira_s_fenda','mira_s_dobra','mira_s_distorcao','mira_s_coletivo','mira_s_bolso']],descs:['Parar, voltar e mudar o tempo.','Portais, fendas e dimensões.']},
     {id:'runas',nome:'Runas',icone:'mira_runa_explosiva',ids:['mira_runa_explosiva','mira_runa_prisao','mira_runa_protecao','mira_runa_restauracao','mira_runa_enfraquecer','mira_runa_supressao','mira_runa_deteccao','mira_circulo'],desc:'Armadilhas e proteções no chão.'},
     {id:'sorte',nome:'Sorte e azar',icone:'mira_p_sorte',ids:['mira_p_sorte','mira_p_azar','mira_p_resultado','mira_p_causa','mira_probabilidade'],desc:'Mudar o acaso e as consequências.'},
     {id:'darkhold',nome:'Darkhold',icone:'mira_dk_correntes',ids:['mira_darkhold','mira_dk_correntes','mira_dk_invocacao','mira_dk_maldicao','mira_dk_selo','mira_dk_ritual','mira_purificacao','mira_banimento'],desc:'Magia proibida: exige a Manifestação Sombria.'},
     {id:'absoluto',nome:'Caos Absoluto',icone:'mira_x_singularidade',ids:['mira_x_tempestade','mira_x_singularidade','mira_x_aniquilacao','mira_x_julgamento','mira_x_restauracao_total','mira_x_chuva','mira_x_vortice','mira_x_avatar'],mais:[
       ['mira_x_liberacao','mira_x_colunas','mira_x_convergencia','mira_x_santuario','mira_x_reflexao','mira_x_supressao','mira_x_dominio','mira_x_suprema'],
-      ['mira_x_absorcao','mira_x_redirecionar','mira_x_amplificar','mira_x_probabilidade','mira_x_regen','mira_x_restaura','mira_x_reconstroi','mira_x_desencanto']],desc:'Os maiores poderes: exigem o Caos Absoluto.'},
+      ['mira_x_absorcao','mira_x_redirecionar','mira_x_amplificar','mira_x_probabilidade','mira_x_regen','mira_x_restaura','mira_x_reconstroi','mira_x_desencanto']],descs:['Destruir e restaurar em grande escala.','Colunas, santuário e domínio.','Absorver, amplificar e reconstruir.']},
   ],
   nara:[
     {id:'forca',nome:'Força telecinética',icone:'nara_tk_repulsao',ids:['nara_tk_repulsao','nara_tk_arremesso','nara_tk_atracao','nara_tk_tempestade','nara_tk_orbita'],desc:'Empurrar, arremessar, puxar e a tempestade.'},
     {id:'controle',nome:'Controle telecinético',icone:'nara_tk_suspensao',ids:['nara_tk_suspensao','nara_tk_imobilizacao','nara_tk_compressao','nara_tk_coletiva','nara_tk_desarme'],desc:'Suspender, prender e comprimir.'},
   ]};
-// Páginas: a barra mostra até 8 poderes; `mais` traz as páginas seguintes da categoria (um conjunto por página)
-for(const L of Object.values(CEL_CATS)){let k=0;for(const C of L){C.paginas=[C.ids,...(C.mais||[])];C.ids=C.paginas.flat();C.k0=k;k+=C.paginas.length;}}
+// A barra mostra até 8 poderes: cada grupo de `mais` vira outra opção do círculo ("Telecinese 1", "Telecinese 2"), com ícone e texto próprios
+for(const k in CEL_CATS)CEL_CATS[k]=CEL_CATS[k].flatMap(C=>C.mais?[C.ids,...C.mais].map((ids,j)=>({id:C.id+(j?'_'+(j+1):''),nome:`${C.nome}\u00a0${j+1}`,rotulo:`${C.rotulo||C.nome}\u00a0${j+1}`,icone:j?ids[0]:C.icone,ids,desc:C.descs[j]})):[C]);
 const PC_CATS={mira:CATEGORY_DEFS.mira.slice(),nara:CATEGORY_DEFS.nara.slice()},PC_CONTROLS=CONTROLS.slice(),PC_TIPS=LOAD_TIPS.slice();
 const CEL_CONTROLS=[['Lado\u00a0esquerdo','Andar (puxe pouco: devagar · até o fim: correr)'],['Ataque','Joystick · puxar: atira sem parar · tocar: um tiro · segurar parado: carrega a rajada (Mira)'],['Poder','Tocar usa · arrastar mira · soltar lança'],['Alvo\u00a0ou\u00a0área','Arraste e solte, ou toque no botão e depois no lugar'],
-  ['Barra\u00a0de\u00a0baixo','Escolher o poder'],['Poderes','Categorias (pausa o jogo)'],['1/2','Próxima página de poderes da categoria'],['Manifestação','Normal, Darkhold ou Caos Absoluto (Mira)'],['Telecinese','Erguer · o joystick move · o botão ao lado arremessa'],['Voo','Liga e desliga · Subir e Descer'],['Dois\u00a0dedos','Altura do que a telecinese segura']];
+  ['Barra\u00a0de\u00a0baixo','Escolher o poder'],['Poderes','Categorias (pausa o jogo)'],['Manifestação','Normal, Darkhold ou Caos Absoluto (Mira)'],['Telecinese','Erguer · o joystick move · o botão ao lado arremessa'],['Voo','Liga e desliga · Subir e Descer'],['Dois\u00a0dedos','Altura do que a telecinese segura']];
 const CEL_TIPS=['Puxe o joystick de Ataque para atirar sem parar; segure parado para carregar uma rajada maior.','Arraste o botão do poder para mirar e solte para lançar.','O botão Poderes abre as categorias e pausa o jogo.','Com a Telecinese, o joystick leva o alvo; soltar o joystick não arremessa: use o botão Arremessar.',
-  'O botão Manifestação muda a Mira para Darkhold ou Caos Absoluto.','Arraste o poder até o X para desistir.','O botão 1/2 ao lado da categoria mostra mais poderes dela.','Se o jogo ficar pesado, use a qualidade Baixa e feche outros aplicativos.'];
+  'O botão Manifestação muda a Mira para Darkhold ou Caos Absoluto.','Arraste o poder até o X para desistir.','No círculo, Telecinese 1 e Telecinese 2 têm poderes diferentes.','Se o jogo ficar pesado, use a qualidade Baixa e feche outros aplicativos.'];
 // Conjuntos do celular: ficam depois dos de computador, que são esvaziados; assim os índices usados pelo resto do jogo não mudam
 function celSets(M,id){const L=CEL_CATS[id];if(!L)return;const n=ABILITY_SETS.length;for(let i=0;i<n;i++)if(M.sets[i])M.sets[i].slots=Array(10).fill(null);M.sets.length=n;
-  for(const C of L)C.paginas.forEach((P,j)=>M.sets.push({id:'cel_'+C.id+(j||''),nome:C.nome,slots:P.concat(Array(10).fill(null)).slice(0,10)}));
+  for(const C of L)M.sets.push({id:'cel_'+C.id,nome:C.nome,slots:C.ids.concat(Array(10).fill(null)).slice(0,10)});
   M.available=new Set(L.flatMap(C=>C.ids).concat(id==='nara'?['nara_telecinese']:['mira_telecinese']));M.setIdx=n;M.sel=0;M.specialId=null;M.refreshPassives();}
 {const E=CharFlow.ensure;CharFlow.ensure=function(g,id){const novo=!(g.sessions&&g.sessions[id]),S=E.call(this,g,id);if(novo&&Platform.cel)celSets(S.abilities,id);return S;};}
 {const L=loadSave;loadSave=function(g,d){const r=L.call(this,g,d);if(Platform.cel)for(const id in g.sessions||{})celSets(g.sessions[id].abilities,id);return r;};}
 
 // Aplica o modo: categorias, textos, salvamento e qualidade próprios (antes de a cidade existir)
 Platform.hooks.push(mode=>{const cel=mode==='cel',put=(A,B)=>{A.length=0;A.push(...B);};document.body.classList.toggle('cel',cel);
-  for(const id of['mira','nara']){put(CATEGORY_DEFS[id],cel?CEL_CATS[id].map(C=>Object.assign({},C,{sets:C.paginas.map((P,j)=>ABILITY_SETS.length+C.k0+j)})):PC_CATS[id]);
+  for(const id of['mira','nara']){put(CATEGORY_DEFS[id],cel?CEL_CATS[id].map((C,i)=>Object.assign({},C,{sets:[ABILITY_SETS.length+i]})):PC_CATS[id]);
     CHARACTER_DEFS[id].categorias=CATEGORY_DEFS[id].filter(c=>!c.futuro&&c.id!=='exp').map(c=>c.nome);}
   put(CONTROLS,cel?CEL_CONTROLS:PC_CONTROLS);put(LOAD_TIPS,cel?CEL_TIPS:PC_TIPS);
   CONFIG.sim.step=cel?CONFIG.sim.eco:CONFIG.sim.fine;
@@ -12818,7 +12825,7 @@ const celPortrait=()=>innerHeight>innerWidth;
   const M=this.abilities,fm=this.manifSel&&M.abs?this.manifSel.cur():0;if(fm!==this._celF){const was=this._celF;this._celF=fm;if(was!=null){const L=catsOf(M),cur=L[catOfSet(M,M.setIdx)],go=k=>selectCategory(this,L.findIndex(c=>c.id===k),0);
     if(fm===2){go('absoluto');M.selectSlot(0);}else if(fm===1){go('darkhold');M.selectSlot(1);}else if(cur&&(cur.id==='absoluto'||cur.id==='darkhold')){go('caos');M.selectSlot(0);}}}
   return r;};}
-// Ícones de todas as páginas preparados aos poucos depois de entrar no jogo: trocar de página não engasga nem pisca
+// Ícones de todas as categorias preparados aos poucos depois de entrar no jogo: trocar de categoria não engasga nem pisca
 const celIcons=[];function celWarm(id){const L=CEL_CATS[id].flatMap(C=>C.ids).slice();const step=()=>{const k=L.shift();if(!k)return;const im=new Image();im.src=iconURL(k);celIcons.push(im);setTimeout(step,60);};setTimeout(step,1500);}
 {const E=CharFlow.ensure,ja=new Set();CharFlow.ensure=function(g,id){const S=E.call(this,g,id);if(Platform.cel&&!ja.has(id)){ja.add(id);celWarm(id);}return S;};}
 {const S=AbilityManager.prototype.selectSet;AbilityManager.prototype.selectSet=function(i){const r=S.call(this,i);if(Platform.cel&&!this.set.slots[this.sel])this.sel=0;return r;};}

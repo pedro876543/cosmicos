@@ -1,5 +1,10 @@
 # Changelog
 
+## V0.17.3 · Living City — todos os poderes no círculo do celular (26/12/2026)
+- **Celular:** saiu o botão Página. Cada grupo de poderes é uma opção do círculo (Telecinese 1, Telecinese 2, Caos Absoluto 1 a 3),
+  18 no total, com ícone e descrição próprios.
+- O círculo ocupa quase toda a altura da tela no celular, e tocar no nome também escolhe. No computador nada mudou.
+
 ## V0.17.2 · Living City — imagem nítida no celular (26/12/2026)
 - **Celular, resolução:** era 1,2 ponto por ponto e podia cair a 0,55. Agora Baixa 1,5 · Média 2 · Alta 2,5, com mínimo de 1,5, e o
   chão é pintado com mais detalhe. O padrão passa a Alta no iPhone 11 em diante (e telas de 3 pontos) e Média nos outros.
