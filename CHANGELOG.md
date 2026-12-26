@@ -1,5 +1,15 @@
 # Changelog
 
+## V0.18 · Living City — Caverna do Colosso e trilha sonora (26/12/2026)
+- **Caverna do Colosso (`07a-caverna.js`, `08zi-caverna-jogo.js`):** o Selo das Ruínas abre com magia (F) e leva a uma caverna com
+  entrada, duas salas e o salão. Sete guardiões de quatro tipos; vencidos, a porta selada se abre e fica aberta (progresso salvo).
+  Escuridão com luz da heroína, dos cristais e dos poderes; minimapa, painel e sons próprios. O colosso ainda dorme.
+- Derrotada lá dentro, a heroína reaparece na entrada ou, com a porta aberta, na frente do salão.
+- A cidade fica suspensa enquanto ela está na caverna. Oito poderes que mexem com a cidade ou criam lugares não funcionam lá dentro.
+- **Trilha sonora original (`08zh-musica.js`):** cidade de dia, cidade à noite, luta, caverna e Caos Absoluto, compostas e sintetizadas
+  pelo próprio jogo. Barra "Música" no menu e na pausa. Os temas do chefe entram com ele.
+- **Correção:** a barra de volume tinha 16 px de largura.
+
 ## V0.17.4 · Living City — Voo do Caos (26/12/2026)
 - **Voo próprio no Caos Absoluto (`08rp-voo-do-caos.js`), no computador e no celular:** decolagem que racha o chão, runas e pedras em
   órbita, raios escarlates e negros saindo do corpo, rastro elétrico com pedaços de realidade, estouro nas curvas fechadas, onda no

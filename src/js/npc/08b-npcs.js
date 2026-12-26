@@ -274,7 +274,7 @@ class NPCSystem{
   tryTalk(n){if(n.traits.sociability<0.35)return false;const c=this.near(n,90).filter(o=>['idle','stay'].includes(o.brain.stateName)&&o.traits.sociability>0.3&&!o.seat&&o.emotion.stress<0.3);if(!c.length)return false;
     const o=n.rng.pick(c),a=Math.atan2(o.y-n.y,o.x-n.x),tx=o.x-Math.cos(a)*16,ty=o.y-Math.sin(a)*16;o.brain.set('talk',{partner:n,dur:10});n.brain.set('travel',{x:tx,y:ty,then:{state:'talk',data:{partner:o,dur:9,first:true}}});return true;}
   shelterFrom(n,ev){const c=this.spots.safe.filter(p=>Math.hypot(p.x-ev.x,p.y-ev.y)>260).sort((a,b)=>Math.hypot(a.x-n.x,a.y-n.y)-Math.hypot(b.x-n.x,b.y-n.y));
-    if(c.length)return c[0];const a=Math.atan2(n.y-ev.y,n.x-ev.x);return{x:clamp(n.x+Math.cos(a)*260,40,this.g.world.width-40),y:clamp(n.y+Math.sin(a)*260,40,this.g.world.height-40)};}
+    if(c.length)return c[0];const a=Math.atan2(n.y-ev.y,n.x-ev.x);return{x:clamp(n.x+Math.cos(a)*260,40,this.g.world.width-40),y:clamp(n.y+Math.sin(a)*260,40,CONFIG.world.height-40)};}
   // Multidão: separação física entre NPCs e entre NPCs e o jogador (sem atravessar), esbarrões geram irritação
   crowd(){const L=this.list,pl=this.g.player;
     for(let i=0;i<L.length;i++){const a=L[i];if(a.seat)continue;

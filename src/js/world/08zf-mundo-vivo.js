@@ -24,14 +24,14 @@ class WorldLife{
   // 0 = dia claro, 1 = noite fechada
   get night(){const h=this.h;return h>=20||h<5?1:h>=18?smooth01((h-18)/2):h<7?1-smooth01((h-5)/2):0;}
   get dusk(){const h=this.h,k=(a,b)=>Math.max(0,1-Math.abs(h-a)/b);return Math.max(k(18.4,1.4),k(6.2,1.1));}
-  update(dt){const g=this.g;this.t+=dt;if(!GAMEOPT.ceu){this.rain=this.want=0;this.h=12;return;}this.h=(this.h+dt*24/LIFE.day)%24;
+  update(dt){const g=this.g;this.t+=dt;if(g.cave&&g.cave.inside)return;if(!GAMEOPT.ceu){this.rain=this.want=0;this.h=12;return;}this.h=(this.h+dt*24/LIFE.day)%24;
     this.nextRain-=dt;if(this.nextRain<=0){this.want=this.want?0:rand1(0.55,1);this.nextRain=rand2(this.want?LIFE.rainDur:LIFE.rainEvery);if(this.want)this.wantSay=0;}
     this.rain+=clamp(this.want-this.rain,-dt*0.12,dt*0.12);this.flash=Math.max(0,this.flash-dt*3);
     if(this.rain>0.08&&(this.snd-=dt)<=0){this.snd=0.42;g.combat.sfx.play('rainBed',null,this.rain);if(this.rain>0.7&&Math.random()<0.012){this.flash=1;setTimeout(()=>g.state==='playing'&&g.combat.sfx.play('thunder',null,0.8),700);}}
     if((this.sv=(this.sv||0)+dt)>10){this.sv=0;this.save();}
     if((this.cT=(this.cT||0)+dt)>0.5&&this.cap){this.cT=0;const m=Math.floor(this.h*60/10)*10,s=`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')} · ${this.rain>0.2?'Chuva':this.night>0.5?'Noite':this.dusk>0.4?(this.h>12?'Entardecer':'Amanhecer'):'Dia'}`;if(s!==this._cs){this._cs=s;this.cap.textContent=s;}}}
   // devolve true quando desenhou a luz da tela (já com a vinheta)
-  drawSky(c,R,t){if(!GAMEOPT.ceu)return false;const N=this.night,D=this.dusk,W=this.rain;if(N<0.01&&D<0.02&&W<0.02)return false;const g=this.g,cam=g.camera,T=cam._t,d=R.dpr,k=LIFE.lm*d,w=Math.ceil(R.cv.width/k),h=Math.ceil(R.cv.height/k);
+  drawSky(c,R,t){if(this.g.cave&&this.g.cave.inside)return this.g.cave.drawLight(c,R,t);if(!GAMEOPT.ceu)return false;const N=this.night,D=this.dusk,W=this.rain;if(N<0.01&&D<0.02&&W<0.02)return false;const g=this.g,cam=g.camera,T=cam._t,d=R.dpr,k=LIFE.lm*d,w=Math.ceil(R.cv.width/k),h=Math.ceil(R.cv.height/k);
     if(APERF.lv>=4){const lamps=this.lamps;lamps.length=0;c.setTransform(1,0,0,1,0,0);const a=Math.min(0.5,0.46*N+0.16*W*(1-N)+0.1*D*(1-N));c.fillStyle=N>0.3||W>0.3?`rgba(10,14,44,${a})`:`rgba(190,90,60,${a})`;c.fillRect(0,0,R.cv.width,R.cv.height);
       if(N>0.05)for(const e of R.vis)if(e.kind==='lamp')lamps.push(e);this.glow(c,R,T,N,46);return true;} // computador muito fraco: cor lisa, sem o mapa de luz
     let L=this.lm;if(!L||L.width!==w||L.height!==h)L=this.lm=makeCanvas(w,h);const q=L.getContext('2d'),s=T.s/k,ox=T.tx/k,oy=T.ty/k,sp=lifeHole(),fl=this.flash*FXOPT.flash;
@@ -50,7 +50,7 @@ class WorldLife{
   // brilho das lâmpadas e janelas acesas
   glow(c,R,T,N,z){let wins=0;const lamps=this.lamps;if(N>0.05){c.setTransform(T.s,0,0,T.s,T.tx,T.ty);c.globalCompositeOperation='lighter';c.globalAlpha=0.85*N*GFX.light;const S=glowSprite('255,205,130');for(const e of lamps){const y=e.y-(e.h||56)+2;c.drawImage(S,e.x-z/2,y-z/2,z,z);}
       c.globalAlpha=1;c.fillStyle=`rgba(255,196,104,${0.62*N})`;c.beginPath();for(const e of R.vis){const V=e.sprite&&e.sprite.canvas&&e.sprite.canvas._win;if(!V||e.fade<0.9)continue;for(let i=0;i<V.length;i++){const f=fract((e.id*0.618+i*0.377)*7.13);if(f>0.5)continue;const b=V[i];c.rect(e.sx+b[0],e.sy+b[1],b[2],b[3]);wins++;}}if(wins)c.fill();c.globalCompositeOperation='source-over';}}
-  drawRain(c,cam,t){const W=this.rain;if(W<0.03||!GAMEOPT.ceu)return;const w=cam.vw,h=cam.vh,q=VFX.q,n=Math.round(90*W*Math.max(0.4,q)*Math.min(1.4,w*h/7e5+0.5)),ox=cam._t.tx/this.g.renderer.dpr,oy=cam._t.ty/this.g.renderer.dpr;c.save();c.strokeStyle='rgba(196,214,240,.42)';c.lineWidth=1.1;c.beginPath();
+  drawRain(c,cam,t){if(this.g.cave&&this.g.cave.inside)return;const W=this.rain;if(W<0.03||!GAMEOPT.ceu)return;const w=cam.vw,h=cam.vh,q=VFX.q,n=Math.round(90*W*Math.max(0.4,q)*Math.min(1.4,w*h/7e5+0.5)),ox=cam._t.tx/this.g.renderer.dpr,oy=cam._t.ty/this.g.renderer.dpr;c.save();c.strokeStyle='rgba(196,214,240,.42)';c.lineWidth=1.1;c.beginPath();
     for(let i=0;i<n;i++){const v=720+(i%5)*90,x=(((i*137.5+ox*0.9-t*v*0.16)%(w+60))+w+60)%(w+60)-30,y=(((i*71.3+oy*0.9+t*v)%(h+60))+h+60)%(h+60)-30;c.moveTo(x,y);c.lineTo(x-2.6,y+15);}c.stroke();
     c.strokeStyle='rgba(210,225,245,.38)';c.lineWidth=1;c.beginPath();const m=Math.round(n*0.3);for(let i=0;i<m;i++){const k=t*2.4+i*0.37,s=Math.floor(k),u=k-s,x=((fract(Math.sin((s*7+i)*12.98)*4375.5)*w+ox)%w+w)%w,y=((fract(Math.sin((s*3+i)*78.23)*2375.5)*h+oy)%h+h)%h,r=1+u*4;c.moveTo(x+r,y);c.ellipse(x,y,r,r*0.5,0,0,TAU);}c.stroke();
     if(this.flash>0.02){c.fillStyle=`rgba(225,232,255,${0.28*this.flash*this.flash*FXOPT.flash})`;c.fillRect(0,0,w,h);}c.restore();}

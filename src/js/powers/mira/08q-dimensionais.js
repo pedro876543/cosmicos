@@ -63,7 +63,7 @@ class DimManager{
   phaseEnd(){const o=this.o,W=this.g.world;this.phaseT=0;if(this.astral)return;o._phase=false;if(W.blocked(o.x,o.y,(o.radius||6)-0.5,o.z||0)){const f=W.findFree(o.x,o.y,o.radius||6);o.x=o.px=f.x;o.y=o.py=f.y;this.M.note('Faseamento: a Mira voltou ao estado sólido numa posição livre');}
     else this.M.note('Faseamento encerrado');this.g.combat.fx.burst('cOrbStage',o.x,o.y,8,{scale:0.6});}
   // ----- banimento -----
-  banish(t,dur){const g=this.g,W=g.world,isB=t instanceof PhysicsBody,pk=W.findFree(40+(this.banished.length%4)*26,W.height-40,8);const B={e:t,x:t.x,y:t.y,t:0,dur,body:isB};
+  banish(t,dur){const g=this.g,W=g.world,isB=t instanceof PhysicsBody,pk=W.findFree(40+(this.banished.length%4)*26,CONFIG.world.height-40,8);const B={e:t,x:t.x,y:t.y,t:0,dur,body:isB};
     g.combat.fx.burst('cWisps',t.x,t.y,14,{scale:0.9});t._banished=true;if(isB){t.x=pk.x;t.y=pk.y;if('px'in t){t.px=pk.x;t.py=pk.y;}t.vx=t.vy=t.vz=0;t.sleeping=true;}
     else{const s=t.combat.status.add('banido',{dur:dur+0.5,source:this.o});if(s)s.power=9;t.combat.interrupt&&t.combat.interrupt('banimento');t.combat.invulnerable=()=>true;t.x=t.px=pk.x;t.y=t.py=pk.y;if(t.target===this.o)t.target=null;}
     this.banished.push(B);return B;}

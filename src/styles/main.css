@@ -59,6 +59,7 @@ kbd{display:inline-block;min-width:18px;padding:0 5px;border:1px solid rgba(255,
 .row{display:flex;gap:14px;flex-wrap:wrap;margin-top:16px;align-items:center}
 label.tog{display:flex;align-items:center;gap:7px;cursor:pointer;color:#d8d5e2}
 label.tog input{width:16px;height:16px;accent-color:#c8304f}
+label.tog input[type=range]{width:112px;height:18px}
 #start{background:radial-gradient(ellipse at 50% 30%,rgba(40,14,30,.86),rgba(8,5,12,.96) 70%)}
 #menuBg{position:absolute;inset:0;width:100%;height:100%}
 .menu{position:relative;width:min(620px,92vw);text-align:center}
@@ -199,3 +200,8 @@ body.leve .panel,body.leve .ab,body.leve .ab.sel{box-shadow:none}
 #quest b{display:block;font-size:12.5px;color:#ffd27a}#quest span{display:block;font-size:12.5px;margin-top:2px}#quest em{display:block;font-style:normal;font-size:12px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
 #questDlg .card{width:min(460px,92vw)}#questDlg p{line-height:1.5}#questDlg .qp{color:#ffd27a;font-size:13px}
 #repBox{display:flex;justify-content:space-between;font-size:11.5px;margin-top:6px;color:var(--muted)}#repBox b{font-weight:600}
+
+/* caverna do colosso (8ZI) */
+#caveFade{position:fixed;inset:0;z-index:60;background:#050207;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;opacity:0;pointer-events:none;transition:opacity .4s}
+#caveFade.on{opacity:1;pointer-events:auto}#caveFade b{font-size:24px;letter-spacing:.04em;color:#ffd9de}#caveFade span{color:var(--muted);font-size:13px}
+#cavePanel{left:14px;top:190px;width:240px;padding:8px 12px;pointer-events:none;border-color:rgba(255,120,140,.35)}#cavePanel b{display:block;font-size:12.5px;color:#ffd27a}#cavePanel span{display:block;font-size:12.5px;margin-top:2px}

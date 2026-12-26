@@ -13,6 +13,7 @@
     "src/js/world/05-sprites.js",
     "src/js/world/06-chao.js",
     "src/js/world/07-cidade.js",
+    "src/js/world/07a-caverna.js",
     "src/js/physics/07b-fisica.js",
     "src/js/physics/07c-objetos.js",
     "src/js/characters/08-personagem-animacao.js",
@@ -70,6 +71,8 @@
     "src/js/ui/08ze-desempenho-automatico.js",
     "src/js/world/08zf-mundo-vivo.js",
     "src/js/ui/08zg-missoes.js",
+    "src/js/ui/08zi-caverna-jogo.js",
+    "src/js/audio/08zh-musica.js",
     "src/js/core/99-inicio.js"
   ]
 }

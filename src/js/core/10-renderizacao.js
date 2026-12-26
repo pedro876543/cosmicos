@@ -61,7 +61,7 @@ class Renderer{
   render(g,alpha,t){
     const c=this.c,cam=g.camera,W=this.world,d=this.dpr,T=cam._t,v=cam.view();
     c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.filter='none';c.shadowBlur=0;c.setLineDash([]); // estado limpo a cada quadro (14.1C: evita tela lavada e rastros se algum efeito vazar)
-    c.fillStyle='#14121a';if(v.x<0||v.y<0||v.x+v.w>W.width||v.y+v.h>W.height||!this.chunks.length)c.fillRect(0,0,this.cv.width,this.cv.height); // dentro da cidade o chão cobre a tela inteira
+    c.fillStyle=g.cave&&g.cave.inside?'#070409':'#14121a';if(v.x<0||v.y<0||v.x+v.w>W.width||v.y+v.h>W.height||!this.chunks.length||g.cave&&g.cave.inside)c.fillRect(0,0,this.cv.width,this.cv.height); // dentro da cidade o chão cobre a tela inteira
     c.setTransform(T.s,0,0,T.s,T.tx,T.ty);
     c.imageSmoothingEnabled=true;
     this._T=T;this.scaleBegin(T.s);let nch=0;for(const ch of this.chunks)if(ch.x<v.x+v.w&&ch.x+ch.size>v.x&&ch.y<v.y+v.h&&ch.y+ch.size>v.y){const K=this.scaled(ch.canvas,ch.size,ch.size,true);if(K){c.setTransform(1,0,0,1,0,0);c.drawImage(K,Math.round(ch.x*T.s+T.tx),Math.round(ch.y*T.s+T.ty));c.setTransform(T.s,0,0,T.s,T.tx,T.ty);}else c.drawImage(ch.canvas,ch.x,ch.y,ch.size,ch.size);nch++;}
