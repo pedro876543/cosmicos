@@ -30,13 +30,13 @@ class TouchControls{
     el.innerHTML=`<div id="tWorld"></div><div id="tStick"><b></b></div>
       ${b('atk','atk','Ataque').replace('</div>','<b></b></div>')}${b('ab','','')}${b('dodge','dodge','Esquiva')}${b('def','def','Defesa')}${b('tk','tk','Telecinese')}${b('fly','fly','Voo')}${b('down','down','Descer')}${b('cancel','x','Cancelar')}
       <div id="tb-pause" class="tb sm" data-b="pause">${touchSvg('pause')}</div><button id="tAct" type="button"></button><div id="tTip"></div>
-      <div id="tPills"><button type="button" id="tCat"></button><button type="button" id="tForm"></button></div>`;
+      <div id="tPills"><button type="button" id="tCat"></button><button type="button" id="tPg" aria-label="Próxima página de poderes"></button><button type="button" id="tForm"></button></div>`;
     document.body.appendChild(el);const q=s=>el.querySelector(s);this.world=q('#tWorld');this.stickEl=q('#tStick');this.knob=q('#tStick b');this.b={};for(const e of el.querySelectorAll('[data-b]'))this.b[e.dataset.b]=e;
-    this.act=q('#tAct');this.tip=q('#tTip');this.cat=q('#tCat');this.form=q('#tForm');this.abImg=this.b.ab.querySelector('img');this.abLb=this.b.ab.querySelector('span');this.atkKnob=this.b.atk.querySelector('b');
+    this.act=q('#tAct');this.tip=q('#tTip');this.cat=q('#tCat');this.pg=q('#tPg');this.form=q('#tForm');this.abImg=this.b.ab.querySelector('img');this.abLb=this.b.ab.querySelector('span');this.atkKnob=this.b.atk.querySelector('b');
     el.addEventListener('pointerdown',e=>this.down(e));for(const n of['pointerup','pointercancel'])addEventListener(n,e=>this.up(e,n==='pointercancel'));addEventListener('pointermove',e=>this.move(e));
     for(const n of['touchstart','touchmove'])el.addEventListener(n,e=>{if(!e.target.closest('button'))e.preventDefault();},{passive:false}); // sem rolagem, lupa nem mouse simulado
     el.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('gesturestart',e=>{if(Platform.cel)e.preventDefault();});
-    this.cat.onclick=()=>{if(g.state==='playing')this.push('ringToggle');};this.form.onclick=()=>{if(g.state==='playing')this.push('transform');};
+    this.cat.onclick=()=>{if(g.state==='playing')this.push('ringToggle');};this.pg.onclick=()=>{const M=g.abilities,ci=catOfSet(M,M.setIdx),C=catsOf(M)[ci];if(g.state!=='playing'||!C||C.sets.length<2)return;if(M.targeting)M.targeting=null;selectCategory(g,ci,(C.sets.indexOf(M.setIdx)+1)%C.sets.length);M.selectSlot(0);g.miniHud.flash(true);};this.form.onclick=()=>{if(g.state==='playing')this.push('transform');};
     // pegar, soltar, conversar e acionar: a mesma ação da tecla F
     this.act.onclick=()=>{if(g.state==='playing'&&g.prompt){this.I.down.add('KeyF');this.push('inspect');this._f=2;}};}
   push(action,o){this.I.queue.push(Object.assign({action},o));}
@@ -169,6 +169,6 @@ class TouchControls{
     cd('dodge',air?0:!cb.can('dodge')?1:cb.cd.dodge/DODGE.cd);cls('atk','on',gr);this.put('atkl',gr?'Mover':this.placing()?'Confirmar':'Ataque',v=>{this.b.atk.querySelector('span').textContent=v;this.b.atk.querySelector('svg').outerHTML=touchSvg(v==='Mover'?'tk':'atk');});
     cls('cancel','hide',!(this.placing()||[...this.ptr.values()].some(P=>P.moved&&['sel','tap','hold','throw'].includes(P.mode))));cls('cancel','on',[...this.ptr.values()].some(P=>P.over));
     const pr=g.prompt&&!g.prompt.startsWith('Inspecionar')&&!this.placing()?g.prompt:'';this.put('act',pr,v=>{this.act.textContent=v;this.act.style.display=v?'':'none';});
-    const C=catsOf(M)[catOfSet(M,M.setIdx)];this.put('cat',C?C.nome:'Poderes',v=>{this.cat.innerHTML=`<small>Poderes</small>${v}`;});
+    const C=catsOf(M)[catOfSet(M,M.setIdx)];this.put('cat',C?C.nome:'Poderes',v=>{this.cat.innerHTML=`<small>Poderes</small>${v}`;});const np=C?C.sets.length:1;this.put('pg',np>1?`${C.sets.indexOf(M.setIdx)+1}/${np}`:'',v=>{this.pg.style.display=v?'':'none';this.pg.innerHTML=v?`<small>Página</small>${v}`:'';});
     this.put('form',!g.manifSel||!M.abs?'':MANIF_LIST[g.manifSel.cur()].nome,v=>{this.form.style.display=v?'':'none';this.form.innerHTML=`<small>Manifestação</small>${v}`;});}
 }

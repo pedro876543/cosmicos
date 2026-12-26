@@ -3,34 +3,40 @@
    As habilidades são as mesmas da versão de computador: aqui só se escolhe quais aparecem e em que categoria. */
 const CEL_CATS={
   mira:[
-    {id:'caos',nome:'Magia do Caos',icone:'mira_projetil',ids:['mira_projetil','mira_esfera','mira_torrente','mira_onda','mira_eclosao','mira_vortice','mira_enxame','mira_erupcao'],desc:'Disparos, ondas e explosões.'},
-    {id:'tk',nome:'Telecinese',icone:'mira_tk_levitacao',ids:['mira_tk_levitacao','mira_tk_arremesso','mira_tk_repulsao','mira_tk_coletiva','mira_tk_esmagamento','mira_tk_orbita','mira_tk_turbilhao'],desc:'Erguer, arremessar, girar e esmagar.'},
-    {id:'defesa',nome:'Defesa e movimento',rotulo:'Defesa e voo',icone:'mira_escudo',ids:['mira_escudo','mira_cupula','mira_voo','mira_impulso','mira_s_teleporte','mira_barreira','mira_impacto'],desc:'Escudo, cúpula, voo e teletransporte.'},
-    {id:'mente',nome:'Mente',icone:'mira_controle',ids:['mira_controle','mira_sono','mira_pesadelo','mira_hipnose','mira_confusao'],desc:'Controlar, adormecer e assustar.'},
-    {id:'realidade',nome:'Realidade',icone:'mira_reescrita',ids:['mira_hex','mira_reescrita','mira_transmutar','mira_r_travessia','mira_criar','mira_r_ruptura'],desc:'Hex, reescrita, transmutação e outras realidades.'},
-    {id:'tempo',nome:'Tempo e espaço',icone:'mira_t_paralisacao',ids:['mira_t_paralisacao','mira_t_reversao','mira_t_aceleracao','mira_s_prisao'],desc:'Parar, voltar e acelerar o tempo; prisão dimensional.'},
-    {id:'darkhold',nome:'Darkhold',icone:'mira_dk_correntes',ids:['mira_darkhold','mira_dk_correntes','mira_dk_invocacao','mira_dk_maldicao','mira_dk_selo'],desc:'Magia proibida: exige a Manifestação Sombria.'},
-    {id:'absoluto',nome:'Caos Absoluto',icone:'mira_x_singularidade',ids:['mira_x_tempestade','mira_x_singularidade','mira_x_aniquilacao','mira_x_julgamento','mira_x_restauracao_total','mira_x_chuva','mira_x_vortice','mira_x_avatar'],desc:'Os maiores poderes: exigem o Caos Absoluto.'},
+    {id:'caos',nome:'Magia do Caos',icone:'mira_projetil',ids:['mira_projetil','mira_esfera','mira_torrente','mira_onda','mira_eclosao','mira_vortice','mira_enxame','mira_erupcao'],mais:[['mira_lacos','mira_tempestade','mira_aprisionar','mira_maldicao','mira_encantar','mira_selar','mira_dissipar','mira_anular']],desc:'Disparos, explosões e maldições.'},
+    {id:'tk',nome:'Telecinese',icone:'mira_tk_levitacao',ids:['mira_tk_levitacao','mira_tk_arremesso','mira_tk_repulsao','mira_tk_coletiva','mira_tk_esmagamento','mira_tk_orbita','mira_tk_turbilhao','mira_tk_atracao'],mais:[['mira_tk_imobilizacao','mira_tk_desarme','mira_intercepta']],desc:'Erguer, arremessar, girar e esmagar.'},
+    {id:'defesa',nome:'Defesa e movimento',rotulo:'Defesa e voo',icone:'mira_escudo',ids:['mira_escudo','mira_cupula','mira_voo','mira_impulso','mira_s_teleporte','mira_barreira','mira_impacto','mira_ascensao'],mais:[['mira_protecao','mira_absorcao','mira_reflexao','mira_purificar','mira_faseamento']],desc:'Escudo, cúpula, voo e teletransporte.'},
+    {id:'mente',nome:'Mente',icone:'mira_controle',ids:['mira_controle','mira_sono','mira_pesadelo','mira_hipnose','mira_confusao','mira_emocao','mira_paralisia','mira_ilusao'],mais:[['mira_invisibilidade','mira_duplicacao','mira_ilusao_ambiental','mira_controle_coletivo','mira_memoria']],desc:'Controlar, iludir e ler mentes.'},
+    {id:'realidade',nome:'Realidade',icone:'mira_reescrita',ids:['mira_hex','mira_reescrita','mira_transmutar','mira_r_travessia','mira_criar','mira_r_ruptura','mira_reescrita_amb','mira_entidades'],mais:[['mira_remodelar','mira_propriedades','mira_desmaterializar','mira_duplicar_mat','mira_restaurar_mat','mira_bio','mira_r_identidade','mira_r_renascimento']],desc:'Hex, reescrita, transmutação e outras realidades.'},
+    {id:'tempo',nome:'Tempo e espaço',icone:'mira_t_paralisacao',ids:['mira_t_paralisacao','mira_t_reversao','mira_t_aceleracao','mira_s_prisao','mira_t_desaceleracao','mira_t_ciclo','mira_t_territorial','mira_t_ancora'],mais:[['mira_portal','mira_s_fenda','mira_s_dobra','mira_s_distorcao','mira_s_coletivo','mira_s_bolso']],desc:'Tempo, portais, fendas e dimensões.'},
+    {id:'runas',nome:'Runas',icone:'mira_runa_explosiva',ids:['mira_runa_explosiva','mira_runa_prisao','mira_runa_protecao','mira_runa_restauracao','mira_runa_enfraquecer','mira_runa_supressao','mira_runa_deteccao','mira_circulo'],desc:'Armadilhas e proteções no chão.'},
+    {id:'sorte',nome:'Sorte e azar',icone:'mira_p_sorte',ids:['mira_p_sorte','mira_p_azar','mira_p_resultado','mira_p_causa','mira_probabilidade'],desc:'Mudar o acaso e as consequências.'},
+    {id:'darkhold',nome:'Darkhold',icone:'mira_dk_correntes',ids:['mira_darkhold','mira_dk_correntes','mira_dk_invocacao','mira_dk_maldicao','mira_dk_selo','mira_dk_ritual','mira_purificacao','mira_banimento'],desc:'Magia proibida: exige a Manifestação Sombria.'},
+    {id:'absoluto',nome:'Caos Absoluto',icone:'mira_x_singularidade',ids:['mira_x_tempestade','mira_x_singularidade','mira_x_aniquilacao','mira_x_julgamento','mira_x_restauracao_total','mira_x_chuva','mira_x_vortice','mira_x_avatar'],mais:[
+      ['mira_x_liberacao','mira_x_colunas','mira_x_convergencia','mira_x_santuario','mira_x_reflexao','mira_x_supressao','mira_x_dominio','mira_x_suprema'],
+      ['mira_x_absorcao','mira_x_redirecionar','mira_x_amplificar','mira_x_probabilidade','mira_x_regen','mira_x_restaura','mira_x_reconstroi','mira_x_desencanto']],desc:'Os maiores poderes: exigem o Caos Absoluto.'},
   ],
   nara:[
     {id:'forca',nome:'Força telecinética',icone:'nara_tk_repulsao',ids:['nara_tk_repulsao','nara_tk_arremesso','nara_tk_atracao','nara_tk_tempestade','nara_tk_orbita'],desc:'Empurrar, arremessar, puxar e a tempestade.'},
     {id:'controle',nome:'Controle telecinético',icone:'nara_tk_suspensao',ids:['nara_tk_suspensao','nara_tk_imobilizacao','nara_tk_compressao','nara_tk_coletiva','nara_tk_desarme'],desc:'Suspender, prender e comprimir.'},
   ]};
+// Páginas: a barra mostra até 8 poderes; `mais` traz as páginas seguintes da categoria (um conjunto por página)
+for(const L of Object.values(CEL_CATS)){let k=0;for(const C of L){C.paginas=[C.ids,...(C.mais||[])];C.ids=C.paginas.flat();C.k0=k;k+=C.paginas.length;}}
 const PC_CATS={mira:CATEGORY_DEFS.mira.slice(),nara:CATEGORY_DEFS.nara.slice()},PC_CONTROLS=CONTROLS.slice(),PC_TIPS=LOAD_TIPS.slice();
 const CEL_CONTROLS=[['Lado\u00a0esquerdo','Andar (puxe pouco: devagar · até o fim: correr)'],['Ataque','Joystick · puxar: atira sem parar · tocar: um tiro · segurar parado: carrega a rajada (Mira)'],['Poder','Tocar usa · arrastar mira · soltar lança'],['Alvo\u00a0ou\u00a0área','Arraste e solte, ou toque no botão e depois no lugar'],
-  ['Barra\u00a0de\u00a0baixo','Escolher o poder'],['Poderes','Categorias (pausa o jogo)'],['Manifestação','Normal, Darkhold ou Caos Absoluto (Mira)'],['Telecinese','Erguer · o joystick move · o botão ao lado arremessa'],['Voo','Liga e desliga · Subir e Descer'],['Dois\u00a0dedos','Altura do que a telecinese segura']];
+  ['Barra\u00a0de\u00a0baixo','Escolher o poder'],['Poderes','Categorias (pausa o jogo)'],['1/2','Próxima página de poderes da categoria'],['Manifestação','Normal, Darkhold ou Caos Absoluto (Mira)'],['Telecinese','Erguer · o joystick move · o botão ao lado arremessa'],['Voo','Liga e desliga · Subir e Descer'],['Dois\u00a0dedos','Altura do que a telecinese segura']];
 const CEL_TIPS=['Puxe o joystick de Ataque para atirar sem parar; segure parado para carregar uma rajada maior.','Arraste o botão do poder para mirar e solte para lançar.','O botão Poderes abre as categorias e pausa o jogo.','Com a Telecinese, o joystick leva o alvo; soltar o joystick não arremessa: use o botão Arremessar.',
-  'O botão Manifestação muda a Mira para Darkhold ou Caos Absoluto.','Arraste o poder até o X para desistir.','Se o jogo ficar pesado, use a qualidade Baixa e feche outros aplicativos.'];
+  'O botão Manifestação muda a Mira para Darkhold ou Caos Absoluto.','Arraste o poder até o X para desistir.','O botão 1/2 ao lado da categoria mostra mais poderes dela.','Se o jogo ficar pesado, use a qualidade Baixa e feche outros aplicativos.'];
 // Conjuntos do celular: ficam depois dos de computador, que são esvaziados; assim os índices usados pelo resto do jogo não mudam
 function celSets(M,id){const L=CEL_CATS[id];if(!L)return;const n=ABILITY_SETS.length;for(let i=0;i<n;i++)if(M.sets[i])M.sets[i].slots=Array(10).fill(null);M.sets.length=n;
-  for(const C of L)M.sets.push({id:'cel_'+C.id,nome:C.nome,slots:C.ids.concat(Array(10).fill(null)).slice(0,10)});
+  for(const C of L)C.paginas.forEach((P,j)=>M.sets.push({id:'cel_'+C.id+(j||''),nome:C.nome,slots:P.concat(Array(10).fill(null)).slice(0,10)}));
   M.available=new Set(L.flatMap(C=>C.ids).concat(id==='nara'?['nara_telecinese']:['mira_telecinese']));M.setIdx=n;M.sel=0;M.specialId=null;M.refreshPassives();}
 {const E=CharFlow.ensure;CharFlow.ensure=function(g,id){const novo=!(g.sessions&&g.sessions[id]),S=E.call(this,g,id);if(novo&&Platform.cel)celSets(S.abilities,id);return S;};}
 {const L=loadSave;loadSave=function(g,d){const r=L.call(this,g,d);if(Platform.cel)for(const id in g.sessions||{})celSets(g.sessions[id].abilities,id);return r;};}
 
 // Aplica o modo: categorias, textos, salvamento e qualidade próprios (antes de a cidade existir)
 Platform.hooks.push(mode=>{const cel=mode==='cel',put=(A,B)=>{A.length=0;A.push(...B);};document.body.classList.toggle('cel',cel);
-  for(const id of['mira','nara']){put(CATEGORY_DEFS[id],cel?CEL_CATS[id].map((C,i)=>Object.assign({},C,{sets:[ABILITY_SETS.length+i]})):PC_CATS[id]);
+  for(const id of['mira','nara']){put(CATEGORY_DEFS[id],cel?CEL_CATS[id].map(C=>Object.assign({},C,{sets:C.paginas.map((P,j)=>ABILITY_SETS.length+C.k0+j)})):PC_CATS[id]);
     CHARACTER_DEFS[id].categorias=CATEGORY_DEFS[id].filter(c=>!c.futuro&&c.id!=='exp').map(c=>c.nome);}
   put(CONTROLS,cel?CEL_CONTROLS:PC_CONTROLS);put(LOAD_TIPS,cel?CEL_TIPS:PC_TIPS);
   CONFIG.sim.step=cel?CONFIG.sim.eco:CONFIG.sim.fine;

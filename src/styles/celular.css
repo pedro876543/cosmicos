@@ -51,7 +51,7 @@ body.cel #toast{top:calc(8px + var(--st));padding:6px 12px;max-width:min(320px,4
 body.cel #abBar{bottom:calc(8px + var(--sb));padding:5px 6px;z-index:4}
 body.cel .ab{width:44px;height:44px}body.cel .ab img{width:34px;height:34px}body.cel .ab.vazio,body.cel .ab b{display:none}
 body.cel #inspect{bottom:116px;padding:8px 12px;width:min(360px,46vw)}
-body.cel #abFlash{bottom:122px;font-size:16px}body.cel #abFlash small{display:none}
+body.cel #abFlash{bottom:calc(114px + var(--sb));font-size:16px}body.cel #abFlash small{display:none}
 body.cel #manifSel ul,body.cel #manifSel .mf-h span,body.cel #manifSel .mf-k{display:none}body.cel #manifSel .mf-card{padding:14px 12px}
 body.cel #catRing{touch-action:manipulation}
 .cel-ctx{left:50%!important;top:50%!important;transform:translate(-50%,-50%);width:min(380px,70vw);max-width:none!important;max-height:92vh;overflow:auto;z-index:56!important;touch-action:pan-y}
@@ -80,7 +80,7 @@ body.cel.ready #touch{display:block;position:fixed;inset:0;z-index:3;touch-actio
 #tb-tk{right:calc(10px + var(--sr));bottom:calc(134px + var(--sb));width:50px;height:50px}
 #tb-fly{right:calc(124px + var(--sr));bottom:calc(154px + var(--sb));width:46px;height:46px}
 #tb-down{right:calc(187px + var(--sr));bottom:calc(98px + var(--sb));width:46px;height:46px}
-#tb-cancel{right:calc(196px + var(--sr));bottom:calc(158px + var(--sb));width:50px;height:50px;border-color:rgba(255,120,130,.7)}#tb-cancel.on{background:rgba(170,30,50,.85)}
+#tb-cancel{right:calc(122px + var(--sr));bottom:calc(204px + var(--sb));width:50px;height:50px;border-color:rgba(255,120,130,.7)}#tb-cancel.on{background:rgba(170,30,50,.85)}
 #tb-pause{top:calc(8px + var(--st));right:calc(124px + var(--sr));width:40px;height:40px;border-radius:10px}
 #tPills{position:absolute;left:50%;bottom:calc(68px + var(--sb));transform:translateX(-50%);display:flex;gap:6px}
 #tPills button,#tAct{font:600 12.5px/1.15 inherit;font-family:inherit;color:#f3eef8;background:rgba(17,15,24,.78);border:1px solid rgba(255,255,255,.22);border-radius:9px;padding:4px 12px;min-height:38px;white-space:nowrap}
@@ -88,11 +88,15 @@ body.cel.ready #touch{display:block;position:fixed;inset:0;z-index:3;touch-actio
 #tPills #tCat{border-color:color-mix(in srgb,var(--acc) 60%,transparent)}
 #tAct{position:absolute;left:50%;bottom:calc(114px + var(--sb));transform:translateX(-50%);border-color:#ffd27a;max-width:44vw;overflow:hidden;text-overflow:ellipsis}
 #tTip{position:absolute;left:50%;top:calc(56px + var(--st));transform:translateX(-50%);padding:6px 12px;border-radius:9px;background:rgba(17,15,24,.82);font-size:13px;opacity:0;pointer-events:none;transition:opacity .15s;max-width:50vw;text-align:center}#tTip.on{opacity:1}
-body.cel{--bx:0px}body.cel #abBar{left:calc(50% - var(--bx))}#tPills{left:calc(50% - var(--bx))}#tAct{left:calc(50% - var(--bx))}
-@media (max-width:860px){body.cel{--bx:16px}}
-@media (max-width:800px){body.cel{--bx:28px}body.cel .ab{width:38px;height:38px}body.cel .ab img{width:28px;height:28px}}
-@media (max-width:700px){body.cel{--bx:46px}body.cel .ab{width:35px;height:35px}body.cel .ab img{width:26px;height:26px}#tPills button{padding:4px 8px;font-size:11.5px}}
-@media (max-width:620px){body.cel{--bx:64px}body.cel .ab{width:31px;height:31px;margin:0 -1px}body.cel .ab img{width:23px;height:23px}}
+/* a barra fica centralizada no espaço livre: vai até o botão de Poder (138+66 px da borda, mais o recorte do iPhone) */
+body.cel{--cel-ab:44px;--fim:calc(216px + var(--sr))}
+body.cel #abBar{left:auto;right:max(var(--fim),calc(50vw - 197px));transform:none}
+body.cel .ab{width:var(--cel-ab);height:var(--cel-ab)}body.cel .ab img{width:calc(var(--cel-ab) - 10px);height:calc(var(--cel-ab) - 10px)}
+#tPills,#tAct{left:auto;right:max(var(--fim),calc(50vw - 197px));transform:none}
+@media (max-width:860px){body.cel{--cel-ab:41px}}
+@media (max-width:800px){body.cel{--cel-ab:37px}}
+@media (max-width:700px){body.cel{--cel-ab:34px}#tPills button{padding:4px 8px;font-size:11.5px}}
+@media (max-width:620px){body.cel{--cel-ab:31px}body.cel .ab{margin:0 -1px}}
 body.cel #pause .card{display:flex;flex-direction:column}body.cel #ctlPause{order:5;margin-top:12px}
 body.cel #tb-ab span{max-width:92px;overflow:hidden;text-overflow:ellipsis}
 body.cel .menu .stack{max-width:min(440px,max(300px,calc(100vw - 390px)))}

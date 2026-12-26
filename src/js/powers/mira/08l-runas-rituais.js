@@ -12,6 +12,7 @@ Object.assign(STATUS_DEFS,{
 const _onSt12b=Combatant.prototype.onStatus;Combatant.prototype.onStatus=function(key,on,s){_onSt12b.call(this,key,on,s);if(key!=='enfraquecido')return;const A=this.attrs;
   if(on){A.addMod({id:'enfraq_f',key:'forca',mul:0.8});A.addMod({id:'enfraq_d',key:'defesa',add:-1});A.addMod({id:'enfraq_r',key:'resFisica',add:-0.1});A.addMod({id:'enfraq_v',key:'velocidade',mul:0.9});}
   else for(const k of['enfraq_f','enfraq_d','enfraq_r','enfraq_v'])A.removeMod(k);};
+function runeName(T){return T.nome==='Explosiva'?T.nome:'de '+T.nome;}
 const RUNE_TYPES={
   supressao:{id:'mira_runa_supressao',nome:'Supressão Mágica',R:42,seed:21,col:'200,120,255'},
   protecao:{id:'mira_runa_protecao',nome:'Proteção',R:36,seed:3,col:'255,190,215'},
@@ -40,9 +41,9 @@ class Runes{
     if(e)surf=e.kind==='building'||e.kind==='ruinWall'||TK_FIXED.has(e.kind)?'parede/estrutura':'objeto';
     const b=e&&(e._lifted||e),r={type,T,x,y,e:e||null,ox:e?x-b.x:0,oy:e?y-b.y:0,oz:e?Math.min(14,(b.h||8)*0.6):0,surf,R:T.R*M.dom(T.id,'tamanho'),t:0,dur:(30+6*(L-1))*M.dom(T.id,'duracao'),
       power:spellPower(M,T.id),hp:40+10*(L-1),hpMax:40+10*(L-1),caster:this.o,casterName:this.o.name,charges:type==='aprisionamento'?2:1,arm:0.7,on:true,circle:null,pool:type==='restauracao'?(60+15*(L-1))*this.restoreMul:0,seen:new Set(),acc:0};
-    this.list.push(r);this.fade.push({x,y,z:r.oz,t:0,col:T.col,grow:true});g.combat.sfx.play('seal',r,0.6);M.note(`Runa de ${T.nome} gravada (${surf})`);M.emit('runa:gravada',{r});this.residue(x,y,T.col);return r;}
+    this.list.push(r);this.fade.push({x,y,z:r.oz,t:0,col:T.col,grow:true});g.combat.sfx.play('seal',r,0.6);M.note(`Runa ${runeName(T)} gravada (${surf})`);M.emit('runa:gravada',{r});this.residue(x,y,T.col);return r;}
   remove(r,why){this.list=this.list.filter(x=>x!==r);if(r.circle){const C=r.circle;C.runes=C.runes.filter(x=>x!==r);if(C.runes.length<3)this.breakCircle(C,'runas insuficientes');else this.shape(C);}
-    const p=this.pos(r);this.fade.push({x:p.x,y:p.y,z:p.z,t:0,col:r.T.col});if(why)this.M.note(`Runa de ${r.T.nome} desfeita: ${why}`);}
+    const p=this.pos(r);this.fade.push({x:p.x,y:p.y,z:p.z,t:0,col:r.T.col});if(why)this.M.note(`Runa ${runeName(r.T)} desfeita: ${why}`);}
   residue(x,y,col){this.residues.push({x,y,col,t:0});if(this.residues.length>40)this.residues.shift();}
   shape(C){const pts=C.runes.map(r=>this.pos(r)),cx=pts.reduce((s,p)=>s+p.x,0)/pts.length,cy=pts.reduce((s,p)=>s+p.y,0)/pts.length,k=1.12+0.05*(this.M.lv('mira_circulo')-1);
     C.cx=cx;C.cy=cy;C.poly=pts.map(p=>({x:cx+(p.x-cx)*k,y:cy+(p.y-cy)*k,a:Math.atan2(p.y-cy,p.x-cx)})).sort((a,b)=>a.a-b.a);C.R=Math.max(...C.poly.map(p=>Math.hypot(p.x-cx,p.y-cy)));}
@@ -116,7 +117,7 @@ const RUNE_DESC={supressao:'Cria uma área onde outros usuários de magia não c
   enfraquecimento:'Inimigos dentro perdem força, defesa, resistência física e velocidade enquanto permanecerem na área.',
   restauracao:'Recupera aos poucos a vida de aliados e a integridade de objetos danificados na área, até esgotar o limite da runa (configurável no painel).'};
 const RUNE_IDS=Object.values(RUNE_TYPES).map(T=>T.id);
-for(const[type,T]of Object.entries(RUNE_TYPES))ABILITY_DEFS[T.id]=Object.assign({},RUNE_BASE,{id:T.id,nome:`Runa de ${T.nome}`,nomeEn:{supressao:'Null Rune',protecao:'Ward Rune',aprisionamento:'Snare Rune',explosiva:'Blast Rune',deteccao:'Sentinel Rune',enfraquecimento:'Sapping Rune',restauracao:'Mending Rune'}[type],icone:T.id,
+for(const[type,T]of Object.entries(RUNE_TYPES))ABILITY_DEFS[T.id]=Object.assign({},RUNE_BASE,{id:T.id,nome:`Runa ${runeName(T)}`,nomeEn:{supressao:'Null Rune',protecao:'Ward Rune',aprisionamento:'Snare Rune',explosiva:'Blast Rune',deteccao:'Sentinel Rune',enfraquecimento:'Sapping Rune',restauracao:'Mending Rune'}[type],icone:T.id,
   desc:RUNE_DESC[type]+' Pode ser gravada no chão, em paredes, objetos e estruturas; tem resistência própria e pode ser destruída por ataques ou dissipada.',runeType:type,area:T.R,custo:type==='deteccao'?8:12,recarga:2.5,
   vfx:'Runa luminosa que surge traço a traço, com anel de influência',sfx:'Batida cristalina',ambiente:`Raio ${T.R}; ativa por ${type==='explosiva'||type==='aprisionamento'?'proximidade':'presença na área'}`,evolucao:'Mais runas simultâneas (1 + 1 a cada 2 níveis), duração, raio e potência.'});
 Object.assign(ABILITY_DEFS,{

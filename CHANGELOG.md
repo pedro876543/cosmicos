@@ -1,5 +1,12 @@
 # Changelog
 
+## V0.17.1 · Living City — mais poderes da Mira no celular (26/12/2026)
+- **Celular:** a Mira passa de 50 para 128 poderes. Cada categoria pode ter páginas de até 8 poderes (`paginas` em `CEL_CATS`) e
+  um botão novo, Página, ao lado da categoria. Categorias novas: Runas; Sorte e azar.
+- **iPhone 11 a 18:** com o recorte da câmera, a barra de poderes cobria o botão de Poder; agora ela para antes dele.
+- **iPhone:** o botão Cancelar saiu da área de mira (ficava onde se toca no alvo) e foi para cima do Voo.
+- Nome corrigido: Runa Explosiva. O modo Computador não mudou fora isso.
+
 ## V0.17 · Living City — lutas mais leves, missões e cidade viva (25/12/2026)
 - **Desempenho (`08ze-desempenho-automatico.js`):** cinco níveis automáticos (resolução, partículas, personagens guardados em imagem)
   que mudam conforme o FPS. Pode ser desligado no menu e na pausa.

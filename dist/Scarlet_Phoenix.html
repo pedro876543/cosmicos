@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Scarlet Witch & Phoenix — V0.17 | Living City</title>
+<title>Scarlet Witch & Phoenix — V0.17.1 | Living City</title>
 <meta name="claude:search" content="Protótipo jogável de um RPG de ação top-down 2.5D feito em Canvas, com tela inicial animada e seleção entre duas heroínas originais: uma tecelã de runas carmesim e uma telepata de energia rosa e violeta, cada uma com visual, animações, efeitos, interface e círculo de habilidades próprios. O jogador explora uma cidade moderna com centro comercial, bairro residencial, praça, parque com lago, área industrial, região abandonada, ruínas místicas e uma área de testes física; dá para pegar, carregar, empurrar e quebrar objetos, abrir portões e conversar com moradores que têm rotinas e reagem ao que acontece, guiando um personagem provisório com teclado e mouse. Tem um motor de habilidades experimentais (projétil, esfera carregada, barreira, feixe contínuo, onda de repulsão e recuperação) com barra de dez espaços, círculo rúnico de seleção e catálogo, combate básico de teste (golpes em sequência, defesa e esquiva), inimigos provisórios corpo a corpo, de longa distância e resistentes numa zona de treinamento, estados como atordoado e derrubado, efeitos sonoros procedurais, tela de derrota com reaparecimento, minimapa, barras de vida e energia, inspeção de objetos, menu de pausa com modo de treinamento e painel de desempenho.">
 <style>
 :root{--panel:rgba(17,15,24,.8);--line:rgba(255,255,255,.09);--ink:#efedf5;--muted:#a39fb3;--acc:#ff5a76;--en1:#7b47e0;--en2:#e9a84a;--acc2:#ffd27a}
@@ -261,7 +261,7 @@ body.cel #toast{top:calc(8px + var(--st));padding:6px 12px;max-width:min(320px,4
 body.cel #abBar{bottom:calc(8px + var(--sb));padding:5px 6px;z-index:4}
 body.cel .ab{width:44px;height:44px}body.cel .ab img{width:34px;height:34px}body.cel .ab.vazio,body.cel .ab b{display:none}
 body.cel #inspect{bottom:116px;padding:8px 12px;width:min(360px,46vw)}
-body.cel #abFlash{bottom:122px;font-size:16px}body.cel #abFlash small{display:none}
+body.cel #abFlash{bottom:calc(114px + var(--sb));font-size:16px}body.cel #abFlash small{display:none}
 body.cel #manifSel ul,body.cel #manifSel .mf-h span,body.cel #manifSel .mf-k{display:none}body.cel #manifSel .mf-card{padding:14px 12px}
 body.cel #catRing{touch-action:manipulation}
 .cel-ctx{left:50%!important;top:50%!important;transform:translate(-50%,-50%);width:min(380px,70vw);max-width:none!important;max-height:92vh;overflow:auto;z-index:56!important;touch-action:pan-y}
@@ -290,7 +290,7 @@ body.cel.ready #touch{display:block;position:fixed;inset:0;z-index:3;touch-actio
 #tb-tk{right:calc(10px + var(--sr));bottom:calc(134px + var(--sb));width:50px;height:50px}
 #tb-fly{right:calc(124px + var(--sr));bottom:calc(154px + var(--sb));width:46px;height:46px}
 #tb-down{right:calc(187px + var(--sr));bottom:calc(98px + var(--sb));width:46px;height:46px}
-#tb-cancel{right:calc(196px + var(--sr));bottom:calc(158px + var(--sb));width:50px;height:50px;border-color:rgba(255,120,130,.7)}#tb-cancel.on{background:rgba(170,30,50,.85)}
+#tb-cancel{right:calc(122px + var(--sr));bottom:calc(204px + var(--sb));width:50px;height:50px;border-color:rgba(255,120,130,.7)}#tb-cancel.on{background:rgba(170,30,50,.85)}
 #tb-pause{top:calc(8px + var(--st));right:calc(124px + var(--sr));width:40px;height:40px;border-radius:10px}
 #tPills{position:absolute;left:50%;bottom:calc(68px + var(--sb));transform:translateX(-50%);display:flex;gap:6px}
 #tPills button,#tAct{font:600 12.5px/1.15 inherit;font-family:inherit;color:#f3eef8;background:rgba(17,15,24,.78);border:1px solid rgba(255,255,255,.22);border-radius:9px;padding:4px 12px;min-height:38px;white-space:nowrap}
@@ -298,11 +298,15 @@ body.cel.ready #touch{display:block;position:fixed;inset:0;z-index:3;touch-actio
 #tPills #tCat{border-color:color-mix(in srgb,var(--acc) 60%,transparent)}
 #tAct{position:absolute;left:50%;bottom:calc(114px + var(--sb));transform:translateX(-50%);border-color:#ffd27a;max-width:44vw;overflow:hidden;text-overflow:ellipsis}
 #tTip{position:absolute;left:50%;top:calc(56px + var(--st));transform:translateX(-50%);padding:6px 12px;border-radius:9px;background:rgba(17,15,24,.82);font-size:13px;opacity:0;pointer-events:none;transition:opacity .15s;max-width:50vw;text-align:center}#tTip.on{opacity:1}
-body.cel{--bx:0px}body.cel #abBar{left:calc(50% - var(--bx))}#tPills{left:calc(50% - var(--bx))}#tAct{left:calc(50% - var(--bx))}
-@media (max-width:860px){body.cel{--bx:16px}}
-@media (max-width:800px){body.cel{--bx:28px}body.cel .ab{width:38px;height:38px}body.cel .ab img{width:28px;height:28px}}
-@media (max-width:700px){body.cel{--bx:46px}body.cel .ab{width:35px;height:35px}body.cel .ab img{width:26px;height:26px}#tPills button{padding:4px 8px;font-size:11.5px}}
-@media (max-width:620px){body.cel{--bx:64px}body.cel .ab{width:31px;height:31px;margin:0 -1px}body.cel .ab img{width:23px;height:23px}}
+/* a barra fica centralizada no espaço livre: vai até o botão de Poder (138+66 px da borda, mais o recorte do iPhone) */
+body.cel{--cel-ab:44px;--fim:calc(216px + var(--sr))}
+body.cel #abBar{left:auto;right:max(var(--fim),calc(50vw - 197px));transform:none}
+body.cel .ab{width:var(--cel-ab);height:var(--cel-ab)}body.cel .ab img{width:calc(var(--cel-ab) - 10px);height:calc(var(--cel-ab) - 10px)}
+#tPills,#tAct{left:auto;right:max(var(--fim),calc(50vw - 197px));transform:none}
+@media (max-width:860px){body.cel{--cel-ab:41px}}
+@media (max-width:800px){body.cel{--cel-ab:37px}}
+@media (max-width:700px){body.cel{--cel-ab:34px}#tPills button{padding:4px 8px;font-size:11.5px}}
+@media (max-width:620px){body.cel{--cel-ab:31px}body.cel .ab{margin:0 -1px}}
 body.cel #pause .card{display:flex;flex-direction:column}body.cel #ctlPause{order:5;margin-top:12px}
 body.cel #tb-ab span{max-width:92px;overflow:hidden;text-overflow:ellipsis}
 body.cel .menu .stack{max-width:min(440px,max(300px,calc(100vw - 390px)))}
@@ -442,7 +446,7 @@ body.cel #questDlg .card{padding:14px 18px;max-height:94vh;overflow:auto}body.ce
    ===================================================================== */
 
 /* ---------- 0. VERSÃO E CONFIGURAÇÃO ---------- */
-const VERSION = { id:'0.17.0', label:'V0.17', stage:'Living City' };
+const VERSION = { id:'0.17.1', label:'V0.17.1', stage:'Living City' };
 const CONFIG = {
   world:  { width:2400, height:2200, seed:1306, edge:8 },
   sim:    { step:1/120, maxSteps:12, fine:1/120, eco:1/60, budget:14 }, // step muda entre fine e eco (Game.tunePace); budget: ms de simulação por quadro
@@ -6330,6 +6334,7 @@ Object.assign(STATUS_DEFS,{
 const _onSt12b=Combatant.prototype.onStatus;Combatant.prototype.onStatus=function(key,on,s){_onSt12b.call(this,key,on,s);if(key!=='enfraquecido')return;const A=this.attrs;
   if(on){A.addMod({id:'enfraq_f',key:'forca',mul:0.8});A.addMod({id:'enfraq_d',key:'defesa',add:-1});A.addMod({id:'enfraq_r',key:'resFisica',add:-0.1});A.addMod({id:'enfraq_v',key:'velocidade',mul:0.9});}
   else for(const k of['enfraq_f','enfraq_d','enfraq_r','enfraq_v'])A.removeMod(k);};
+function runeName(T){return T.nome==='Explosiva'?T.nome:'de '+T.nome;}
 const RUNE_TYPES={
   supressao:{id:'mira_runa_supressao',nome:'Supressão Mágica',R:42,seed:21,col:'200,120,255'},
   protecao:{id:'mira_runa_protecao',nome:'Proteção',R:36,seed:3,col:'255,190,215'},
@@ -6358,9 +6363,9 @@ class Runes{
     if(e)surf=e.kind==='building'||e.kind==='ruinWall'||TK_FIXED.has(e.kind)?'parede/estrutura':'objeto';
     const b=e&&(e._lifted||e),r={type,T,x,y,e:e||null,ox:e?x-b.x:0,oy:e?y-b.y:0,oz:e?Math.min(14,(b.h||8)*0.6):0,surf,R:T.R*M.dom(T.id,'tamanho'),t:0,dur:(30+6*(L-1))*M.dom(T.id,'duracao'),
       power:spellPower(M,T.id),hp:40+10*(L-1),hpMax:40+10*(L-1),caster:this.o,casterName:this.o.name,charges:type==='aprisionamento'?2:1,arm:0.7,on:true,circle:null,pool:type==='restauracao'?(60+15*(L-1))*this.restoreMul:0,seen:new Set(),acc:0};
-    this.list.push(r);this.fade.push({x,y,z:r.oz,t:0,col:T.col,grow:true});g.combat.sfx.play('seal',r,0.6);M.note(`Runa de ${T.nome} gravada (${surf})`);M.emit('runa:gravada',{r});this.residue(x,y,T.col);return r;}
+    this.list.push(r);this.fade.push({x,y,z:r.oz,t:0,col:T.col,grow:true});g.combat.sfx.play('seal',r,0.6);M.note(`Runa ${runeName(T)} gravada (${surf})`);M.emit('runa:gravada',{r});this.residue(x,y,T.col);return r;}
   remove(r,why){this.list=this.list.filter(x=>x!==r);if(r.circle){const C=r.circle;C.runes=C.runes.filter(x=>x!==r);if(C.runes.length<3)this.breakCircle(C,'runas insuficientes');else this.shape(C);}
-    const p=this.pos(r);this.fade.push({x:p.x,y:p.y,z:p.z,t:0,col:r.T.col});if(why)this.M.note(`Runa de ${r.T.nome} desfeita: ${why}`);}
+    const p=this.pos(r);this.fade.push({x:p.x,y:p.y,z:p.z,t:0,col:r.T.col});if(why)this.M.note(`Runa ${runeName(r.T)} desfeita: ${why}`);}
   residue(x,y,col){this.residues.push({x,y,col,t:0});if(this.residues.length>40)this.residues.shift();}
   shape(C){const pts=C.runes.map(r=>this.pos(r)),cx=pts.reduce((s,p)=>s+p.x,0)/pts.length,cy=pts.reduce((s,p)=>s+p.y,0)/pts.length,k=1.12+0.05*(this.M.lv('mira_circulo')-1);
     C.cx=cx;C.cy=cy;C.poly=pts.map(p=>({x:cx+(p.x-cx)*k,y:cy+(p.y-cy)*k,a:Math.atan2(p.y-cy,p.x-cx)})).sort((a,b)=>a.a-b.a);C.R=Math.max(...C.poly.map(p=>Math.hypot(p.x-cx,p.y-cy)));}
@@ -6434,7 +6439,7 @@ const RUNE_DESC={supressao:'Cria uma área onde outros usuários de magia não c
   enfraquecimento:'Inimigos dentro perdem força, defesa, resistência física e velocidade enquanto permanecerem na área.',
   restauracao:'Recupera aos poucos a vida de aliados e a integridade de objetos danificados na área, até esgotar o limite da runa (configurável no painel).'};
 const RUNE_IDS=Object.values(RUNE_TYPES).map(T=>T.id);
-for(const[type,T]of Object.entries(RUNE_TYPES))ABILITY_DEFS[T.id]=Object.assign({},RUNE_BASE,{id:T.id,nome:`Runa de ${T.nome}`,nomeEn:{supressao:'Null Rune',protecao:'Ward Rune',aprisionamento:'Snare Rune',explosiva:'Blast Rune',deteccao:'Sentinel Rune',enfraquecimento:'Sapping Rune',restauracao:'Mending Rune'}[type],icone:T.id,
+for(const[type,T]of Object.entries(RUNE_TYPES))ABILITY_DEFS[T.id]=Object.assign({},RUNE_BASE,{id:T.id,nome:`Runa ${runeName(T)}`,nomeEn:{supressao:'Null Rune',protecao:'Ward Rune',aprisionamento:'Snare Rune',explosiva:'Blast Rune',deteccao:'Sentinel Rune',enfraquecimento:'Sapping Rune',restauracao:'Mending Rune'}[type],icone:T.id,
   desc:RUNE_DESC[type]+' Pode ser gravada no chão, em paredes, objetos e estruturas; tem resistência própria e pode ser destruída por ataques ou dissipada.',runeType:type,area:T.R,custo:type==='deteccao'?8:12,recarga:2.5,
   vfx:'Runa luminosa que surge traço a traço, com anel de influência',sfx:'Batida cristalina',ambiente:`Raio ${T.R}; ativa por ${type==='explosiva'||type==='aprisionamento'?'proximidade':'presença na área'}`,evolucao:'Mais runas simultâneas (1 + 1 a cada 2 níveis), duração, raio e potência.'});
 Object.assign(ABILITY_DEFS,{
@@ -11180,7 +11185,7 @@ class CategoryRing{
     const ci=this.hover>=0?this.hover:cur,C=L[ci];c.textAlign='center';
     if(C){const ok=catUsable(M,C),cnt=catCount(M,C),cr=inner*(hc&&hc.sets&&hc.sets.length>1?0.62:0.9);
       c.fillStyle='#fff';c.font='700 15px "Segoe UI",system-ui,sans-serif';const two=Platform.cel?c.measureText(C.nome).width>cr*1.7:C.nome.length>18;wrapText(c,C.nome,0,-cr*0.42,cr*1.7,16,2);
-      c.font='500 10.5px "Segoe UI",system-ui,sans-serif';c.fillStyle=this.msg&&this.msg.i===ci&&this.msg.t<1.2?'#ffb0b0':`rgba(${c2},.95)`;c.fillText(C.futuro?'Etapa futura':ok?`${cnt} habilidade${cnt>1?'s':''}${C.sets.length>1?` · ${C.sets.length} páginas`:''}`:catLockText(M,C),0,-cr*0.42+(two?36:20));
+      c.font='500 10.5px "Segoe UI",system-ui,sans-serif';c.fillStyle=this.msg&&this.msg.i===ci&&this.msg.t<1.2?'#ffb0b0':`rgba(${c2},.95)`;c.fillText(C.futuro?'Etapa futura':ok?Platform.cel?`${cnt} poderes`:`${cnt} habilidade${cnt>1?'s':''}${C.sets.length>1?` · ${C.sets.length} páginas`:''}`:catLockText(M,C),0,-cr*0.42+(two?36:20));
       if(C.desc){c.fillStyle='rgba(225,220,235,.78)';c.font='10px "Segoe UI",system-ui,sans-serif';wrapText(c,C.desc,0,Platform.cel?-cr*0.42+(two?51:36):cr*0.05,cr*1.65,12.5,3);}
       if(this.msg&&this.msg.i===ci&&this.msg.t<2.2&&this.msg.txt!==catLockText(M,C)){c.fillStyle=`rgba(255,190,190,${1-Math.max(0,this.msg.t-1.6)/0.6})`;c.font='600 10.5px "Segoe UI",system-ui,sans-serif';c.fillText(this.msg.txt,0,cr*0.72);}}
     c.restore();
@@ -12594,13 +12599,13 @@ class TouchControls{
     el.innerHTML=`<div id="tWorld"></div><div id="tStick"><b></b></div>
       ${b('atk','atk','Ataque').replace('</div>','<b></b></div>')}${b('ab','','')}${b('dodge','dodge','Esquiva')}${b('def','def','Defesa')}${b('tk','tk','Telecinese')}${b('fly','fly','Voo')}${b('down','down','Descer')}${b('cancel','x','Cancelar')}
       <div id="tb-pause" class="tb sm" data-b="pause">${touchSvg('pause')}</div><button id="tAct" type="button"></button><div id="tTip"></div>
-      <div id="tPills"><button type="button" id="tCat"></button><button type="button" id="tForm"></button></div>`;
+      <div id="tPills"><button type="button" id="tCat"></button><button type="button" id="tPg" aria-label="Próxima página de poderes"></button><button type="button" id="tForm"></button></div>`;
     document.body.appendChild(el);const q=s=>el.querySelector(s);this.world=q('#tWorld');this.stickEl=q('#tStick');this.knob=q('#tStick b');this.b={};for(const e of el.querySelectorAll('[data-b]'))this.b[e.dataset.b]=e;
-    this.act=q('#tAct');this.tip=q('#tTip');this.cat=q('#tCat');this.form=q('#tForm');this.abImg=this.b.ab.querySelector('img');this.abLb=this.b.ab.querySelector('span');this.atkKnob=this.b.atk.querySelector('b');
+    this.act=q('#tAct');this.tip=q('#tTip');this.cat=q('#tCat');this.pg=q('#tPg');this.form=q('#tForm');this.abImg=this.b.ab.querySelector('img');this.abLb=this.b.ab.querySelector('span');this.atkKnob=this.b.atk.querySelector('b');
     el.addEventListener('pointerdown',e=>this.down(e));for(const n of['pointerup','pointercancel'])addEventListener(n,e=>this.up(e,n==='pointercancel'));addEventListener('pointermove',e=>this.move(e));
     for(const n of['touchstart','touchmove'])el.addEventListener(n,e=>{if(!e.target.closest('button'))e.preventDefault();},{passive:false}); // sem rolagem, lupa nem mouse simulado
     el.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('gesturestart',e=>{if(Platform.cel)e.preventDefault();});
-    this.cat.onclick=()=>{if(g.state==='playing')this.push('ringToggle');};this.form.onclick=()=>{if(g.state==='playing')this.push('transform');};
+    this.cat.onclick=()=>{if(g.state==='playing')this.push('ringToggle');};this.pg.onclick=()=>{const M=g.abilities,ci=catOfSet(M,M.setIdx),C=catsOf(M)[ci];if(g.state!=='playing'||!C||C.sets.length<2)return;if(M.targeting)M.targeting=null;selectCategory(g,ci,(C.sets.indexOf(M.setIdx)+1)%C.sets.length);M.selectSlot(0);g.miniHud.flash(true);};this.form.onclick=()=>{if(g.state==='playing')this.push('transform');};
     // pegar, soltar, conversar e acionar: a mesma ação da tecla F
     this.act.onclick=()=>{if(g.state==='playing'&&g.prompt){this.I.down.add('KeyF');this.push('inspect');this._f=2;}};}
   push(action,o){this.I.queue.push(Object.assign({action},o));}
@@ -12733,7 +12738,7 @@ class TouchControls{
     cd('dodge',air?0:!cb.can('dodge')?1:cb.cd.dodge/DODGE.cd);cls('atk','on',gr);this.put('atkl',gr?'Mover':this.placing()?'Confirmar':'Ataque',v=>{this.b.atk.querySelector('span').textContent=v;this.b.atk.querySelector('svg').outerHTML=touchSvg(v==='Mover'?'tk':'atk');});
     cls('cancel','hide',!(this.placing()||[...this.ptr.values()].some(P=>P.moved&&['sel','tap','hold','throw'].includes(P.mode))));cls('cancel','on',[...this.ptr.values()].some(P=>P.over));
     const pr=g.prompt&&!g.prompt.startsWith('Inspecionar')&&!this.placing()?g.prompt:'';this.put('act',pr,v=>{this.act.textContent=v;this.act.style.display=v?'':'none';});
-    const C=catsOf(M)[catOfSet(M,M.setIdx)];this.put('cat',C?C.nome:'Poderes',v=>{this.cat.innerHTML=`<small>Poderes</small>${v}`;});
+    const C=catsOf(M)[catOfSet(M,M.setIdx)];this.put('cat',C?C.nome:'Poderes',v=>{this.cat.innerHTML=`<small>Poderes</small>${v}`;});const np=C?C.sets.length:1;this.put('pg',np>1?`${C.sets.indexOf(M.setIdx)+1}/${np}`:'',v=>{this.pg.style.display=v?'':'none';this.pg.innerHTML=v?`<small>Página</small>${v}`:'';});
     this.put('form',!g.manifSel||!M.abs?'':MANIF_LIST[g.manifSel.cur()].nome,v=>{this.form.style.display=v?'':'none';this.form.innerHTML=`<small>Manifestação</small>${v}`;});}
 }
 
@@ -12742,34 +12747,40 @@ class TouchControls{
    As habilidades são as mesmas da versão de computador: aqui só se escolhe quais aparecem e em que categoria. */
 const CEL_CATS={
   mira:[
-    {id:'caos',nome:'Magia do Caos',icone:'mira_projetil',ids:['mira_projetil','mira_esfera','mira_torrente','mira_onda','mira_eclosao','mira_vortice','mira_enxame','mira_erupcao'],desc:'Disparos, ondas e explosões.'},
-    {id:'tk',nome:'Telecinese',icone:'mira_tk_levitacao',ids:['mira_tk_levitacao','mira_tk_arremesso','mira_tk_repulsao','mira_tk_coletiva','mira_tk_esmagamento','mira_tk_orbita','mira_tk_turbilhao'],desc:'Erguer, arremessar, girar e esmagar.'},
-    {id:'defesa',nome:'Defesa e movimento',rotulo:'Defesa e voo',icone:'mira_escudo',ids:['mira_escudo','mira_cupula','mira_voo','mira_impulso','mira_s_teleporte','mira_barreira','mira_impacto'],desc:'Escudo, cúpula, voo e teletransporte.'},
-    {id:'mente',nome:'Mente',icone:'mira_controle',ids:['mira_controle','mira_sono','mira_pesadelo','mira_hipnose','mira_confusao'],desc:'Controlar, adormecer e assustar.'},
-    {id:'realidade',nome:'Realidade',icone:'mira_reescrita',ids:['mira_hex','mira_reescrita','mira_transmutar','mira_r_travessia','mira_criar','mira_r_ruptura'],desc:'Hex, reescrita, transmutação e outras realidades.'},
-    {id:'tempo',nome:'Tempo e espaço',icone:'mira_t_paralisacao',ids:['mira_t_paralisacao','mira_t_reversao','mira_t_aceleracao','mira_s_prisao'],desc:'Parar, voltar e acelerar o tempo; prisão dimensional.'},
-    {id:'darkhold',nome:'Darkhold',icone:'mira_dk_correntes',ids:['mira_darkhold','mira_dk_correntes','mira_dk_invocacao','mira_dk_maldicao','mira_dk_selo'],desc:'Magia proibida: exige a Manifestação Sombria.'},
-    {id:'absoluto',nome:'Caos Absoluto',icone:'mira_x_singularidade',ids:['mira_x_tempestade','mira_x_singularidade','mira_x_aniquilacao','mira_x_julgamento','mira_x_restauracao_total','mira_x_chuva','mira_x_vortice','mira_x_avatar'],desc:'Os maiores poderes: exigem o Caos Absoluto.'},
+    {id:'caos',nome:'Magia do Caos',icone:'mira_projetil',ids:['mira_projetil','mira_esfera','mira_torrente','mira_onda','mira_eclosao','mira_vortice','mira_enxame','mira_erupcao'],mais:[['mira_lacos','mira_tempestade','mira_aprisionar','mira_maldicao','mira_encantar','mira_selar','mira_dissipar','mira_anular']],desc:'Disparos, explosões e maldições.'},
+    {id:'tk',nome:'Telecinese',icone:'mira_tk_levitacao',ids:['mira_tk_levitacao','mira_tk_arremesso','mira_tk_repulsao','mira_tk_coletiva','mira_tk_esmagamento','mira_tk_orbita','mira_tk_turbilhao','mira_tk_atracao'],mais:[['mira_tk_imobilizacao','mira_tk_desarme','mira_intercepta']],desc:'Erguer, arremessar, girar e esmagar.'},
+    {id:'defesa',nome:'Defesa e movimento',rotulo:'Defesa e voo',icone:'mira_escudo',ids:['mira_escudo','mira_cupula','mira_voo','mira_impulso','mira_s_teleporte','mira_barreira','mira_impacto','mira_ascensao'],mais:[['mira_protecao','mira_absorcao','mira_reflexao','mira_purificar','mira_faseamento']],desc:'Escudo, cúpula, voo e teletransporte.'},
+    {id:'mente',nome:'Mente',icone:'mira_controle',ids:['mira_controle','mira_sono','mira_pesadelo','mira_hipnose','mira_confusao','mira_emocao','mira_paralisia','mira_ilusao'],mais:[['mira_invisibilidade','mira_duplicacao','mira_ilusao_ambiental','mira_controle_coletivo','mira_memoria']],desc:'Controlar, iludir e ler mentes.'},
+    {id:'realidade',nome:'Realidade',icone:'mira_reescrita',ids:['mira_hex','mira_reescrita','mira_transmutar','mira_r_travessia','mira_criar','mira_r_ruptura','mira_reescrita_amb','mira_entidades'],mais:[['mira_remodelar','mira_propriedades','mira_desmaterializar','mira_duplicar_mat','mira_restaurar_mat','mira_bio','mira_r_identidade','mira_r_renascimento']],desc:'Hex, reescrita, transmutação e outras realidades.'},
+    {id:'tempo',nome:'Tempo e espaço',icone:'mira_t_paralisacao',ids:['mira_t_paralisacao','mira_t_reversao','mira_t_aceleracao','mira_s_prisao','mira_t_desaceleracao','mira_t_ciclo','mira_t_territorial','mira_t_ancora'],mais:[['mira_portal','mira_s_fenda','mira_s_dobra','mira_s_distorcao','mira_s_coletivo','mira_s_bolso']],desc:'Tempo, portais, fendas e dimensões.'},
+    {id:'runas',nome:'Runas',icone:'mira_runa_explosiva',ids:['mira_runa_explosiva','mira_runa_prisao','mira_runa_protecao','mira_runa_restauracao','mira_runa_enfraquecer','mira_runa_supressao','mira_runa_deteccao','mira_circulo'],desc:'Armadilhas e proteções no chão.'},
+    {id:'sorte',nome:'Sorte e azar',icone:'mira_p_sorte',ids:['mira_p_sorte','mira_p_azar','mira_p_resultado','mira_p_causa','mira_probabilidade'],desc:'Mudar o acaso e as consequências.'},
+    {id:'darkhold',nome:'Darkhold',icone:'mira_dk_correntes',ids:['mira_darkhold','mira_dk_correntes','mira_dk_invocacao','mira_dk_maldicao','mira_dk_selo','mira_dk_ritual','mira_purificacao','mira_banimento'],desc:'Magia proibida: exige a Manifestação Sombria.'},
+    {id:'absoluto',nome:'Caos Absoluto',icone:'mira_x_singularidade',ids:['mira_x_tempestade','mira_x_singularidade','mira_x_aniquilacao','mira_x_julgamento','mira_x_restauracao_total','mira_x_chuva','mira_x_vortice','mira_x_avatar'],mais:[
+      ['mira_x_liberacao','mira_x_colunas','mira_x_convergencia','mira_x_santuario','mira_x_reflexao','mira_x_supressao','mira_x_dominio','mira_x_suprema'],
+      ['mira_x_absorcao','mira_x_redirecionar','mira_x_amplificar','mira_x_probabilidade','mira_x_regen','mira_x_restaura','mira_x_reconstroi','mira_x_desencanto']],desc:'Os maiores poderes: exigem o Caos Absoluto.'},
   ],
   nara:[
     {id:'forca',nome:'Força telecinética',icone:'nara_tk_repulsao',ids:['nara_tk_repulsao','nara_tk_arremesso','nara_tk_atracao','nara_tk_tempestade','nara_tk_orbita'],desc:'Empurrar, arremessar, puxar e a tempestade.'},
     {id:'controle',nome:'Controle telecinético',icone:'nara_tk_suspensao',ids:['nara_tk_suspensao','nara_tk_imobilizacao','nara_tk_compressao','nara_tk_coletiva','nara_tk_desarme'],desc:'Suspender, prender e comprimir.'},
   ]};
+// Páginas: a barra mostra até 8 poderes; `mais` traz as páginas seguintes da categoria (um conjunto por página)
+for(const L of Object.values(CEL_CATS)){let k=0;for(const C of L){C.paginas=[C.ids,...(C.mais||[])];C.ids=C.paginas.flat();C.k0=k;k+=C.paginas.length;}}
 const PC_CATS={mira:CATEGORY_DEFS.mira.slice(),nara:CATEGORY_DEFS.nara.slice()},PC_CONTROLS=CONTROLS.slice(),PC_TIPS=LOAD_TIPS.slice();
 const CEL_CONTROLS=[['Lado\u00a0esquerdo','Andar (puxe pouco: devagar · até o fim: correr)'],['Ataque','Joystick · puxar: atira sem parar · tocar: um tiro · segurar parado: carrega a rajada (Mira)'],['Poder','Tocar usa · arrastar mira · soltar lança'],['Alvo\u00a0ou\u00a0área','Arraste e solte, ou toque no botão e depois no lugar'],
-  ['Barra\u00a0de\u00a0baixo','Escolher o poder'],['Poderes','Categorias (pausa o jogo)'],['Manifestação','Normal, Darkhold ou Caos Absoluto (Mira)'],['Telecinese','Erguer · o joystick move · o botão ao lado arremessa'],['Voo','Liga e desliga · Subir e Descer'],['Dois\u00a0dedos','Altura do que a telecinese segura']];
+  ['Barra\u00a0de\u00a0baixo','Escolher o poder'],['Poderes','Categorias (pausa o jogo)'],['1/2','Próxima página de poderes da categoria'],['Manifestação','Normal, Darkhold ou Caos Absoluto (Mira)'],['Telecinese','Erguer · o joystick move · o botão ao lado arremessa'],['Voo','Liga e desliga · Subir e Descer'],['Dois\u00a0dedos','Altura do que a telecinese segura']];
 const CEL_TIPS=['Puxe o joystick de Ataque para atirar sem parar; segure parado para carregar uma rajada maior.','Arraste o botão do poder para mirar e solte para lançar.','O botão Poderes abre as categorias e pausa o jogo.','Com a Telecinese, o joystick leva o alvo; soltar o joystick não arremessa: use o botão Arremessar.',
-  'O botão Manifestação muda a Mira para Darkhold ou Caos Absoluto.','Arraste o poder até o X para desistir.','Se o jogo ficar pesado, use a qualidade Baixa e feche outros aplicativos.'];
+  'O botão Manifestação muda a Mira para Darkhold ou Caos Absoluto.','Arraste o poder até o X para desistir.','O botão 1/2 ao lado da categoria mostra mais poderes dela.','Se o jogo ficar pesado, use a qualidade Baixa e feche outros aplicativos.'];
 // Conjuntos do celular: ficam depois dos de computador, que são esvaziados; assim os índices usados pelo resto do jogo não mudam
 function celSets(M,id){const L=CEL_CATS[id];if(!L)return;const n=ABILITY_SETS.length;for(let i=0;i<n;i++)if(M.sets[i])M.sets[i].slots=Array(10).fill(null);M.sets.length=n;
-  for(const C of L)M.sets.push({id:'cel_'+C.id,nome:C.nome,slots:C.ids.concat(Array(10).fill(null)).slice(0,10)});
+  for(const C of L)C.paginas.forEach((P,j)=>M.sets.push({id:'cel_'+C.id+(j||''),nome:C.nome,slots:P.concat(Array(10).fill(null)).slice(0,10)}));
   M.available=new Set(L.flatMap(C=>C.ids).concat(id==='nara'?['nara_telecinese']:['mira_telecinese']));M.setIdx=n;M.sel=0;M.specialId=null;M.refreshPassives();}
 {const E=CharFlow.ensure;CharFlow.ensure=function(g,id){const novo=!(g.sessions&&g.sessions[id]),S=E.call(this,g,id);if(novo&&Platform.cel)celSets(S.abilities,id);return S;};}
 {const L=loadSave;loadSave=function(g,d){const r=L.call(this,g,d);if(Platform.cel)for(const id in g.sessions||{})celSets(g.sessions[id].abilities,id);return r;};}
 
 // Aplica o modo: categorias, textos, salvamento e qualidade próprios (antes de a cidade existir)
 Platform.hooks.push(mode=>{const cel=mode==='cel',put=(A,B)=>{A.length=0;A.push(...B);};document.body.classList.toggle('cel',cel);
-  for(const id of['mira','nara']){put(CATEGORY_DEFS[id],cel?CEL_CATS[id].map((C,i)=>Object.assign({},C,{sets:[ABILITY_SETS.length+i]})):PC_CATS[id]);
+  for(const id of['mira','nara']){put(CATEGORY_DEFS[id],cel?CEL_CATS[id].map(C=>Object.assign({},C,{sets:C.paginas.map((P,j)=>ABILITY_SETS.length+C.k0+j)})):PC_CATS[id]);
     CHARACTER_DEFS[id].categorias=CATEGORY_DEFS[id].filter(c=>!c.futuro&&c.id!=='exp').map(c=>c.nome);}
   put(CONTROLS,cel?CEL_CONTROLS:PC_CONTROLS);put(LOAD_TIPS,cel?CEL_TIPS:PC_TIPS);
   CONFIG.sim.step=cel?CONFIG.sim.eco:CONFIG.sim.fine;
