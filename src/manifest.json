@@ -64,6 +64,7 @@
     "src/js/ui/08zb-tempo-jogo.js",
     "src/js/powers/mira/08rn-caos-absoluto-explosao.js",
     "src/js/powers/mira/08ro-darkhold-para-caos.js",
+    "src/js/powers/mira/08rp-voo-do-caos.js",
     "src/js/ui/08zc-celular-toque.js",
     "src/js/ui/08zd-celular-jogo.js",
     "src/js/ui/08ze-desempenho-automatico.js",

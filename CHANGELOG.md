@@ -1,5 +1,12 @@
 # Changelog
 
+## V0.17.4 · Living City — Voo do Caos (26/12/2026)
+- **Voo próprio no Caos Absoluto (`08rp-voo-do-caos.js`), no computador e no celular:** decolagem que racha o chão, runas e pedras em
+  órbita, raios escarlates e negros saindo do corpo, rastro elétrico com pedaços de realidade, estouro nas curvas fechadas, onda no
+  pouso e som próprio. Começa e termina junto com a forma, mesmo no ar.
+- **Raios que caem embaixo dela:** 2 de dano, só em inimigos; não atingem pessoas nem objetos. Mais frequentes em alta velocidade.
+- Versão leve com FPS baixo ou partículas reduzidas; "Reduzir flashes" suaviza os raios. O voo comum e o do Darkhold não mudaram.
+
 ## V0.17.3 · Living City — todos os poderes no círculo do celular (26/12/2026)
 - **Celular:** saiu o botão Página. Cada grupo de poderes é uma opção do círculo (Telecinese 1, Telecinese 2, Caos Absoluto 1 a 3),
   18 no total, com ícone e descrição próprios.
