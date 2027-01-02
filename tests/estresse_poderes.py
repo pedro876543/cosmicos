@@ -1,6 +1,6 @@
 # Teste de estresse: usa 22 poderes ao acaso pelos controles reais, encerra tudo, espera e confere se o mundo voltou ao normal
 # (nada congelado, preso, flutuando, fora do mapa, com estado eterno ou erro contornado). Relógio simulado: roda mais rápido que o tempo real.
-# Uso: npm run build && python tests/estresse_poderes.py 1-9 [abs] [nara]   (sementes 1 a 8; abs = com o Caos Absoluto; cav = dentro da caverna; chefe = durante a luta do colosso)
+# Uso: npm run build && python tests/estresse_poderes.py 1-9 [abs] [nara]   (sementes 1 a 8; abs = com o Caos Absoluto; cav = dentro da caverna; chefe = durante a luta do colosso; ecos = com todas as melhorias)
 import os,sys,json
 from playwright.sync_api import sync_playwright
 from estresse_poderes_base import boot
@@ -9,7 +9,7 @@ SIM="""async ([seed,n,abs,cav,chefe])=>{const g=SWP,M=g.abilities,D=SWP_REG.ABIL
  const ids=[];for(const s of M.sets)for(const id of s.slots)if(id&&D[id]&&!D[id].oculta&&(abs||!D[id].reqAbs))ids.push(id);
  const used=[],bad=[];const chk=(t)=>{if(cav&&!p._pocket&&(p.x<320||p.x>1960||p.y<2560||p.y>3960)&&!bad.some(b=>b.includes('saiu')))bad.push(t+': MIRA saiu da caverna '+(p.x|0)+','+(p.y|0));const nan=a=>[a.x,a.y,a.z||0,a.vx||0,a.vy||0].some(v=>!Number.isFinite(v));for(const a of g.world.dynamic)if(nan(a)&&!a._nanR){a._nanR=1;bad.push(t+': NaN '+(a.name||a.kind));}};
  const base={ground:g.world.groundFx.length};
- await __run(async()=>{if(cav){g.cave.load().forEach(f=>f());g.cave.arrive();await fr(30);if(chefe){g.cave.s.porta=true;g.cave.s.viu=true;p.x=p.px=1510;p.y=p.py=3000;g.cave.luta.start();await fr(420);}}if(abs){M.abs;M._abs.activate();await fr(200);}
+ await __run(async()=>{if(window.__ecos)for(const id of ['ricochete','marca','eco','fragmentos','concentracao','retaliacao','folego','rastro','reflexo','impacto','sede','furia'])g.ecos.s.r[id]=3;if(cav){g.cave.load().forEach(f=>f());g.cave.arrive();await fr(30);if(chefe){g.cave.s.porta=true;g.cave.s.viu=true;p.x=p.px=1510;p.y=p.py=3000;g.cave.luta.start();await fr(420);}}if(abs){M.abs;M._abs.activate();await fr(200);}
   for(let k=0;k<n;k++){const id=ids[(Math.random()*ids.length)|0],def=D[id];used.push(id);
    if(!p.combat.alive)g.respawn();if(g.combat.enemies.filter(e=>e.combat.alive).length<4)g.combat.spawnNearPlayer(['brawler','shooter','tank','sorcerer'][(Math.random()*4)|0]);
    const near=[...g.combat.enemies.filter(e=>e.combat.alive),...g.npcs.list,...g.physics.bodies.filter(b=>b.type==='dynamic')].filter(a=>Math.hypot(a.x-p.x,a.y-p.y)<200);const T=near[(Math.random()*near.length)|0]||{x:p.x+60,y:p.y};
@@ -37,7 +37,7 @@ SIM="""async ([seed,n,abs,cav,chefe])=>{const g=SWP,M=g.abilities,D=SWP_REG.ABIL
 with sync_playwright() as pw:
     for s in seeds:
         b,pg,errs=boot(pw,html,char)
-        try:r=pg.evaluate(SIM,[s,40 if 'cav' in sys.argv or 'chefe' in sys.argv else 22,abs_,'cav' in sys.argv or 'chefe' in sys.argv,'chefe' in sys.argv])
+        try:pg.evaluate('v=>{window.__ecos=v}','ecos' in sys.argv);r=pg.evaluate(SIM,[s,40 if 'cav' in sys.argv or 'chefe' in sys.argv else 22,abs_,'cav' in sys.argv or 'chefe' in sys.argv,'chefe' in sys.argv])
         except Exception as x:r={'used':[],'bad':['EXC '+str(x)[:300]]}
         print('##',s,'usados',len(r['used']),len(r['bad']),'erros de página',len(errs));
         for q in r['bad'][:25]:print('   ',q[:230])

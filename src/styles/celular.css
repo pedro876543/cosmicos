@@ -114,3 +114,9 @@ body.cel #questDlg .card{padding:14px 18px;max-height:calc(94*var(--vh));overflo
 body.cel.catOpen .hud,body.cel.catOpen #touch{opacity:.12}
 body.cel #cavePanel{width:176px;padding:5px 8px;z-index:4}body.cel #cavePanel b,body.cel #cavePanel span{font-size:11px}
 body.cel #chefe{top:calc(8px + var(--st));width:min(360px,calc(36*var(--vw)))}body.cel #chefe b{font-size:12.5px}body.cel #chefe span{font-size:11px;line-height:17px}body.cel #chefe .cb{height:10px;margin-top:2px}body.cel.chefe #toast{top:calc(52px + var(--st))}
+
+/* ecos do caos (08zm) */
+body.cel #ecoBar{height:3px;margin-top:3px}body.cel #ecoDlg{padding:calc(6px + var(--st)) calc(10px + var(--sr)) calc(6px + var(--sb)) calc(10px + var(--sl))}
+body.cel #ecoDlg .ew{width:100%;max-width:800px;max-height:100%}body.cel #ecoDlg h2{font-size:19px}body.cel #ecoDlg p{font-size:13px;margin:2px 0 8px}
+body.cel #ecoDlg .er{gap:8px}body.cel #ecoDlg .ec{padding:9px 10px 9px}body.cel #ecoDlg .er .ei svg{width:26px;height:26px}body.cel #ecoDlg .er .ei{height:27px}body.cel #ecoDlg .er .eg{margin-top:0}body.cel #ecoDlg .ec strong{font-size:16px}
+body.cel #ecoDlg .er .ed{font-size:13px;line-height:1.35;margin:5px 0 8px}body.cel #ecoDlg .row{margin-top:10px}body.cel #ecoDlg .btn{min-height:44px}body.cel #ecoDlg button.ec.on{transform:none}

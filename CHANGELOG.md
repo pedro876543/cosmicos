@@ -1,5 +1,17 @@
 # Changelog
 
+## V0.20 · Living City — Ecos do Caos: a evolução da Mira, parte 1 (02/01/2027)
+- **Essência:** cada inimigo vencido vale 1, 2 (feiticeiros) ou 3 (pesados). Enche a linha dourada sob a energia. Custo do eco: de 4 a 8.
+  Inimigos criados no treino, ou com vida/energia infinitas, não contam.
+- **Cristal:** com a essência cheia e sem inimigos atacando, um cristal aparece perto da Mira. F ou o botão Absorver abre a escolha de 1 entre 3.
+  As opções ficam guardadas: adiar ou recarregar o jogo não sorteia outras.
+- **12 melhorias de 3 níveis (`ECOS`, em `08zm-ecos-do-caos.js`):** Ricochete, Marca Carmesim, Eco Arcano, Fragmentos Vivos, Concentração, Retaliação,
+  Segundo Fôlego, Rastro de Caos, Reflexo Escarlate, Impacto Instável, Sede do Caos, Fúria Carmesim. Os efeitos passivos só atingem inimigos.
+- **Ecos garantidos:** 1 na primeira conclusão de cada missão e 2 na primeira vitória contra o colosso (valem para quem já tinha vencido).
+  Refazer missão dá 4 de essência; revanche com o colosso dá 8.
+- **Pausa → Ecos do Caos:** lista com níveis e essência. Texto novo nos tutoriais gerais. Salvamento em `swp_ecos`. Só para a Mira.
+- **Testes:** `tests/ecos_do_caos.py`; `luta_colosso.py … ecos=N`; `estresse_poderes.py … ecos`.
+
 ## V0.19.1 · Living City — Colosso mais justo e cenas da luta (02/01/2027)
 - **Cena de abertura (`08zl-colosso-cenas.js`), só na primeira luta:** ela toca o cristal com a magia, o coração bate três vezes, os olhos
   acendem, ele se levanta e ruge. Nas outras tentativas a apresentação é curta (antes, a da fase 1 repetia inteira a cada derrota).

@@ -1,16 +1,16 @@
 # Robô que joga a luta do colosso como uma pessoa: demora a reagir, deixa de ver alguns avisos e erra um pouco a mira.
 # Serve para medir se a dificuldade está justa. Relógio simulado e com a tela minúscula (roda bem mais rápido que o tempo real).
-# Uso: npm run build && python tests/luta_colosso.py <tranquilo|normal|dificil> <novato|medio|bom> <sementes, ex. 1-6> [nara]
+# Uso: npm run build && python tests/luta_colosso.py <tranquilo|normal|dificil> <novato|medio|bom> <sementes, ex. 1-6> [nara] [ecos=N: N melhorias ao acaso]
 import os,sys,json
 from estresse_poderes_base import boot,HTML
 from playwright.sync_api import sync_playwright
 PERFIL={'novato':dict(reac=.52,cego=.34,erro=26,pausa=.45),'medio':dict(reac=.36,cego=.16,erro=16,pausa=.25),'bom':dict(reac=.24,cego=.05,erro=8,pausa=.1)}
-SIM="""async ([seed,dif,P,tent])=>{const g=SWP,p=g.player,M=g.abilities,I=g.input;__seed(seed*7919+3);const fr=async k=>{for(let i=0;i<(k||1);i++)await new Promise(r=>requestAnimationFrame(r));};
+SIM="""async ([seed,dif,P,tent,ne])=>{const g=SWP,p=g.player,M=g.abilities,I=g.input;__seed(seed*7919+3);const fr=async k=>{for(let i=0;i<(k||1);i++)await new Promise(r=>requestAnimationFrame(r));};
  g.training.infiniteEnergy=false;g.training.invulnerable=false;const RD=g.renderer.render;let nr=0;g.renderer.render=function(...a){if(nr++%3===0)return RD.apply(this,a);};// desenha 1 em 3 quadros: a posição das mãos vem do desenho
 
  const sel=document.querySelector('[data-go="dif"]');sel.value=dif;sel.dispatchEvent(new Event('change',{bubbles:true}));
  const out={tent:[],dano:{},venceu:false};const TA=g.combat.damage.toActor;g.combat.damage.toActor=function(t,h){const a=t===p?p.combat.attrs.hp:0,r=TA.call(this,t,h);if(t===p){const d=a-p.combat.attrs.hp;if(d>0)out.dano[h.label||'?']=+((out.dano[h.label||'?']||0)+d).toFixed(1);}return r;};
- await __run(async()=>{g.cave.load().forEach(f=>f());g.cave.arrive();await fr(30);const V=g.cave,L=V.luta;V.s.porta=true;V.s.viu=true;
+ await __run(async()=>{g.cave.load().forEach(f=>f());g.cave.arrive();await fr(30);const V=g.cave,L=V.luta;V.s.porta=true;V.s.viu=true;if(ne){const E=g.ecos,K=E.sorteia.bind(E);for(let i=0;i<ne;i++){E.s.of=null;const o=K(),id=o[(Math.random()*o.length)|0];E.s.r[id]=(E.s.r[id]||0)+1;}E.s.of=null;out.ecos=E.s.r;}
   const keys={moveRight:'KeyD',moveLeft:'KeyA',moveUp:'KeyW',moveDown:'KeyS'},set=(a,b)=>b?I.down.add(keys[a]):I.down.delete(keys[a]);
   const visto=new WeakMap(),ver=o=>{let v=visto.get(o);if(!v||v.m!==(o.m||0)){v={t:g.t,m:o.m||0,cego:Math.random()<P.cego,ex:(Math.random()-.5)*P.erro,ey:(Math.random()-.5)*P.erro};visto.set(o,v);}return !v.cego&&g.t-v.t>=P.reac?v:null;};
   const seg=(x,y,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],u=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1)));return Math.hypot(x-a[0]-dx*u,y-a[1]-dy*u);};
@@ -46,8 +46,8 @@ SIM="""async ([seed,dif,P,tent])=>{const g=SWP,p=g.player,M=g.abilities,I=g.inpu
  });
  out.falhas=(g.faults||[]).map(F=>F.where+' '+F.k+' '+F.stack.slice(0,300));return out;}"""
 if __name__=='__main__':
-    dif,perf,seeds=sys.argv[1],sys.argv[2],range(*[int(v)+i for i,v in enumerate(sys.argv[3].split('-'))]);char='nara' if 'nara' in sys.argv else 'mira'
+    dif,perf,seeds=sys.argv[1],sys.argv[2],range(*[int(v)+i for i,v in enumerate(sys.argv[3].split('-'))]);char='nara' if 'nara' in sys.argv else 'mira';ne=next((int(a[5:]) for a in sys.argv if a.startswith('ecos=')),0)
     with sync_playwright() as pw:
         for s in seeds:
-            b,pg,errs=boot(pw,HTML,char);r=pg.evaluate(SIM,[s,dif,PERFIL[perf],6]);b.close()
+            b,pg,errs=boot(pw,HTML,char);r=pg.evaluate(SIM,[s,dif,PERFIL[perf],6,ne]);b.close()
             print(json.dumps(dict(dif=dif,perfil=perf,s=s,**r,erros=errs[:3]),ensure_ascii=False),flush=True)
