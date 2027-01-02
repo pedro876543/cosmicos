@@ -160,7 +160,7 @@ class Training14{
 
 // 8X.4 Integração: menu inicial, pausa, Grimório/Arquivo Psíquico, Esc, laço e retomada após o carregamento
 (function(){const css=document.createElement('style');css.textContent=`
-#tutScr{z-index:45;background:rgba(6,4,10,.86)}#tutScr .tut-card{width:min(1020px,96vw);height:min(720px,92vh);background:rgba(17,15,24,.97);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;padding:14px 16px}
+#tutScr{z-index:45;background:rgba(6,4,10,.86)}#tutScr .tut-card{width:min(1020px,calc(96*var(--vw)));height:min(720px,calc(92*var(--vh)));background:rgba(17,15,24,.97);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;padding:14px 16px}
 #tutScr h2{margin:0 0 8px}#tutScr .tut-tabs{display:flex;gap:6px;align-items:center}#tutScr .btn.on{border-color:#ff8aa8;color:#fff}
 #tutScr .tut-body{display:grid;grid-template-columns:260px minmax(0,1fr);gap:14px;flex:1;min-height:0;margin-top:10px}
 #tutScr .tut-nav{overflow:auto;padding-right:6px;border-right:1px solid var(--line)}#tutScr .tut-det{overflow:auto;padding-right:6px}
@@ -171,7 +171,7 @@ class Training14{
 #tutScr .tut-sub{font-size:12px;color:var(--muted)}#tutScr .tut-f{font-size:14px;color:#ffd3da;margin:10px 0 4px}#tutScr p{font-size:13px;line-height:1.5}
 #tutScr .tut-grid{display:grid;gap:4px;margin:8px 0}#tutScr .tut-row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;font-size:12.5px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.04)}#tutScr .tut-row b{color:var(--muted);font-weight:600}
 #tutScr h4{margin:12px 0 4px;font-size:13px}#tutScr ul{margin:0;padding-left:18px;font-size:12.5px;line-height:1.5}
-#trainPanel{left:14px;top:186px;width:min(400px,40vw);padding:10px 14px;pointer-events:auto;z-index:6}
+#trainPanel{left:14px;top:186px;width:min(400px,calc(40*var(--vw)));padding:10px 14px;pointer-events:auto;z-index:6}
 #trainPanel .tr-h{display:flex;align-items:center;gap:8px;font-size:13.5px}#trainPanel .tr-h img{width:24px;height:24px}
 #trainPanel ol{margin:8px 0;padding-left:20px;font-size:12.5px;line-height:1.6}#trainPanel li{color:var(--muted)}#trainPanel li.cur{color:#fff;font-weight:600}#trainPanel li.ok{color:#9fe0a8}
 #trainPanel .tr-menu{font-size:12.5px;color:#ffd27a;margin-bottom:4px}#trainPanel .tr-done{font-size:13px;color:#9fe0a8;font-weight:650}#trainPanel .tr-b{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}`;document.head.appendChild(css);})();

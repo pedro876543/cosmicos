@@ -80,7 +80,7 @@ const Targeting={
   bounds(s){if(s.type==='circle')return{x:s.x-s.r,y:s.y-s.r,w:s.r*2,h:s.r*2};if(s.type==='rect')return s;const R=s.r||s.len;return{x:s.x-R,y:s.y-R,w:R*2,h:R*2};},
   // Retorna {actors, bodies, statics} dentro da forma, já filtrados
   query(g,s,f={}){const out={actors:[],bodies:[],statics:[]},b=expand(this.bounds(s),12),kinds=f.kinds||['actor','body','static'];
-    if(kinds.includes('actor'))for(const a of g.combat.allActors()){if(!inRect(b,a.x,a.y)||!this.contains(s,a.x,a.y,a.radius))continue;if(this.pass(g,a,f))out.actors.push(a);}
+    if(kinds.includes('actor'))for(const a of g.combat.allActors()){if(!a._big&&!inRect(b,a.x,a.y)||!this.contains(s,a.x,a.y,a.radius))continue;if(this.pass(g,a,f))out.actors.push(a);}
     if(kinds.includes('body'))for(const o of g.physics.bodies){if(o.carried||o.state==='destruido'||!inRect(b,o.x,o.y))continue;if(!this.contains(s,o.x,o.y,o.r||Math.max(o.hw,o.hd)))continue;if(this.pass(g,o,f))out.bodies.push(o);}
     if(kinds.includes('static')){const q=g.world.colHash.query(b,[]);for(const o of q){if(!o.props||o._removed||o.kind==='building')continue;const C=o.collider,cx=C.type==='rect'?C.x+C.w/2:C.x,cy=C.type==='rect'?C.y+C.h/2:C.y;if(this.contains(s,cx,cy,C.r||Math.min(C.w||0,C.h||0)/2)&&this.pass(g,o,f))out.statics.push(o);}}
     if(f.max){const all=out.actors.concat(out.bodies,out.statics).sort((p,q)=>Math.hypot(p.x-s.x,p.y-s.y)-Math.hypot(q.x-s.x,q.y-s.y)).slice(0,f.max);for(const k in out)out[k]=out[k].filter(e=>all.includes(e));}

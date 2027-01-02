@@ -231,7 +231,7 @@ function drawAbsReturn(c,a,t,alpha,k){const p=a.pos(alpha),z=a.z||0,u=1-k/0.9;c.
 // Sequência visual da transformação (runas que surgem aos poucos, colunas de energia, levitação, distorção, escurecimento discreto)
 PREP_DRAW.mira_abs_ativar=function(c,M,r,t,lw){const o=M.o,u=clamp(r.t/Math.max(r.def.preparo,0.01),0,1),z=o.z||0,y0=o.y;
   // escurecimento discreto do ambiente em volta (sem esconder NPCs)
-  c.save();c.globalAlpha=0.22*smooth01(u/0.6);c.fillStyle='#10030a';c.beginPath();c.ellipse(o.x,y0,90,54,0,0,TAU);c.fill();c.restore();
+  c.save();c.globalAlpha=0.22*smooth01(Math.min(1,u/0.6));c.fillStyle='#10030a';c.beginPath();c.ellipse(o.x,y0,90,54,0,0,TAU);c.fill();c.restore();
   if(u>0.55)VFX.distort(c,o.x,o.y-z-14,26+u*18,0.03+0.05*(u-0.55),0.4);
   c.save();c.globalCompositeOperation='lighter';
   // 3) runas surgindo uma a uma no chão e subindo em colunas

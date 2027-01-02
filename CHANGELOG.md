@@ -1,5 +1,110 @@
 # Changelog
 
+## V0.19 · Living City — A luta do colosso e tela deitada automática (02/01/2027)
+- **Colosso de Pedra (`08zk-colosso-luta.js`):** F no salão desperta o chefe. Três fases (O despertar, Fúria, Desespero), todo ataque avisado
+  no chão: punhos que se soltam dos braços, varrida, tremor com pedras, raio do cristal, fragmentos, fendas no chão, espiral de esferas.
+- **Ponto fraco:** as placas do peito seguram o dano; quando ele cansa ou perde o equilíbrio, o cristal abre. Acertá-lo devolve vida e energia.
+  Poderes de controle não o prendem: tiram equilíbrio. Nenhum poder consegue removê-lo, movê-lo ou convertê-lo.
+- Derrota: a próxima tentativa começa na fase em que parou. Vitória: +30 de vida e +30 de energia máximas; dá para enfrentá-lo de novo.
+- Vida do chefe conforme a dificuldade: 1500, 2000 ou 2500.
+- **Músicas do chefe:** uma por fase (`chefe1`–`chefe3`), cada vez mais intensa, e o toque `triunfo`.
+- **Tela deitada automática (`01b`, `Gira`):** com o celular em pé, a página inteira é desenhada girada, com os toques acompanhando.
+  Medidas de tela no CSS passam a usar `--vw`/`--vh`.
+- **Teste:** `tests/estresse_poderes.py <sementes> chefe`.
+
+## V0.18.1 · Living City — caverna viva e trilha ampliada (26/12/2026)
+- **Cristais úteis:** o rubro explode nos inimigos por perto (e puxa os vizinhos); o das águas devolve energia e vida. Voltam a cada entrada.
+- **Pedras do teto (`rockFall`):** três pontos cedem quando ela passa, com sombra de aviso; também ferem os guardiões. Golpes muito fortes
+  soltam pedras sobre eles.
+- **Porta com 7 selos:** um se apaga por guardião vencido; no fim a câmera mostra a porta abrindo.
+- **Apresentação do colosso** na primeira entrada no salão: ele abre os olhos por um instante. Ele respira, e as veias pulsam até ele.
+- Água que ondula, morcegos, névoa, feixe de luz na saída e luz própria da heroína.
+- **Trilha:** tema de luta da caverna, toques de vitória, do colosso e de derrota, parte nova na cidade com o tema da heroína, solistas menos
+  mecânicos e trocas no compasso. As faixas compostas ficam guardadas no aparelho (`swp-musica`, IndexedDB).
+
+## V0.18 · Living City — Caverna do Colosso e trilha sonora (26/12/2026)
+- **Caverna do Colosso (`07a-caverna.js`, `08zi-caverna-jogo.js`):** o Selo das Ruínas abre com magia (F) e leva a uma caverna com
+  entrada, duas salas e o salão. Sete guardiões de quatro tipos; vencidos, a porta selada se abre e fica aberta (progresso salvo).
+  Escuridão com luz da heroína, dos cristais e dos poderes; minimapa, painel e sons próprios. O colosso ainda dorme.
+- Derrotada lá dentro, a heroína reaparece na entrada ou, com a porta aberta, na frente do salão.
+- A cidade fica suspensa enquanto ela está na caverna. Oito poderes que mexem com a cidade ou criam lugares não funcionam lá dentro.
+- **Trilha sonora original (`08zh-musica.js`):** cidade de dia, cidade à noite, luta, caverna e Caos Absoluto, compostas e sintetizadas
+  pelo próprio jogo. Barra "Música" no menu e na pausa. Os temas do chefe entram com ele.
+- **Correção:** a barra de volume tinha 16 px de largura.
+
+## V0.17.4 · Living City — Voo do Caos (26/12/2026)
+- **Voo próprio no Caos Absoluto (`08rp-voo-do-caos.js`), no computador e no celular:** decolagem que racha o chão, runas e pedras em
+  órbita, raios escarlates e negros saindo do corpo, rastro elétrico com pedaços de realidade, estouro nas curvas fechadas, onda no
+  pouso e som próprio. Começa e termina junto com a forma, mesmo no ar.
+- **Raios que caem embaixo dela:** 2 de dano, só em inimigos; não atingem pessoas nem objetos. Mais frequentes em alta velocidade.
+- Versão leve com FPS baixo ou partículas reduzidas; "Reduzir flashes" suaviza os raios. O voo comum e o do Darkhold não mudaram.
+
+## V0.17.3 · Living City — todos os poderes no círculo do celular (26/12/2026)
+- **Celular:** saiu o botão Página. Cada grupo de poderes é uma opção do círculo (Telecinese 1, Telecinese 2, Caos Absoluto 1 a 3),
+  18 no total, com ícone e descrição próprios.
+- O círculo ocupa quase toda a altura da tela no celular, e tocar no nome também escolhe. No computador nada mudou.
+
+## V0.17.2 · Living City — imagem nítida no celular (26/12/2026)
+- **Celular, resolução:** era 1,2 ponto por ponto e podia cair a 0,55. Agora Baixa 1,5 · Média 2 · Alta 2,5, com mínimo de 1,5, e o
+  chão é pintado com mais detalhe. O padrão passa a Alta no iPhone 11 em diante (e telas de 3 pontos) e Média nos outros.
+- **Tela preta corrigida:** mudar a resolução apagava a imagem depois de desenhada; a troca agora acontece no começo do quadro.
+- **Ajuste automático:** ignora engasgos isolados e não baixa a qualidade quando o aparelho está travado em 30 FPS.
+- **Celular:** ícones de todas as páginas são preparados logo depois de entrar no jogo.
+
+## V0.17.1 · Living City — mais poderes da Mira no celular (26/12/2026)
+- **Celular:** a Mira passa de 50 para 128 poderes. Cada categoria pode ter páginas de até 8 poderes (`paginas` em `CEL_CATS`) e
+  um botão novo, Página, ao lado da categoria. Categorias novas: Runas; Sorte e azar.
+- **iPhone 11 a 18:** com o recorte da câmera, a barra de poderes cobria o botão de Poder; agora ela para antes dele.
+- **iPhone:** o botão Cancelar saiu da área de mira (ficava onde se toca no alvo) e foi para cima do Voo.
+- Nome corrigido: Runa Explosiva. O modo Computador não mudou fora isso.
+
+## V0.17 · Living City — lutas mais leves, missões e cidade viva (25/12/2026)
+- **Desempenho (`08ze-desempenho-automatico.js`):** cinco níveis automáticos (resolução, partículas, personagens guardados em imagem)
+  que mudam conforme o FPS. Pode ser desligado no menu e na pausa.
+- **Dificuldade:** Tranquilo (padrão, metade do dano recebido), Normal e Difícil. Com FPS abaixo de 28 o dano cai mais 30%.
+- **Missões (`08zg-missoes.js`):** Assalto no Mercado, As páginas perdidas e Resgate na fábrica, com diálogo, painel, seta, marcas no
+  mapa, recompensa permanente, desistência e nova tentativa. Quem dá missão tem prioridade no F.
+- **Mundo vivo (`08zf-mundo-vivo.js`):** dia de 14 minutos com noite, postes e janelas acesas; chuva com guarda-chuvas, som e
+  trovões; reputação de Temida a Heroína da cidade, que muda como as pessoas reagem. Opção "Dia, noite e chuva" para desligar.
+- **Nara:** continua como personagem básica; não haverá mais poderes novos para ela.
+
+## Site — modo offline (24/12/2026)
+- `src/site/sw.js`: o site guarda o jogo no aparelho na primeira visita e abre sem internet; com internet, usa sempre a versão mais nova. O jogo (V0.16.4) não mudou.
+
+## Site — ícone e modo aplicativo (23/12/2026)
+- `tools/site.mjs` e `src/site/`: ícone, capa do link e manifesto para o site no Vercel. O jogo (V0.16.4) não mudou.
+
+## V0.16.4 · Mobile — do Darkhold direto para o Caos Absoluto (23/12/2026)
+- Escolher Caos Absoluto com o Darkhold ativo não volta mais à forma normal (Computador e Celular). Sequência própria em
+  `08ro-darkhold-para-caos.js`: as correntes do livro se partem, as páginas queimam, um eclipse a engole e a explosão solta uma
+  onda negra e páginas em chamas.
+- Sem energia para a transformação, a Mira continua no Darkhold (antes ele era desligado mesmo assim).
+
+## V0.16.3 · Mobile — joystick de ataque, telecinese no joystick e nova transformação (23/12/2026)
+- **Celular, joystick de ataque:** puxar atira sem parar na direção; tocar dá um tiro; segurar parado carrega a rajada.
+- **Celular, telecinese:** com algo erguido, o joystick move o alvo (velocidade conforme o quanto puxa). Soltar o joystick
+  não arremessa; o botão de poder vira Arremessar e o de Telecinese vira Soltar.
+- **Celular, sensibilidade (`TSTICK`):** direcional gradual (devagar a correndo), mira dos poderes com curso maior e
+  suavizada, alvo da telecinese sem saltos.
+- **Celular, zoom fixo (`CEL_VIEW`):** mesma distância em qualquer aparelho; dois dedos não mudam mais o zoom.
+- **Celular, poderes:** de 32 para 50 da Mira e de 8 para 10 da Nara.
+- **Caos Absoluto, transformação (Computador e Celular, `08rn-caos-absoluto-explosao.js`):** câmera aproxima, mundo
+  escurece, chão racha, raios, implosão, clarão, coluna de luz, três ondas de choque, mandala, câmera lenta e sons novos. O
+  empurrão ficou maior e atordoa inimigos próximos por 1,4 s, sem dano. Preparo de 2,8 para 3,6 s.
+- **Correção:** mancha preta opaca no chão no fim da concentração do Caos Absoluto.
+
+## V0.16.2 · Mobile — versão para celular, parte 1 de 2 (23/12/2026)
+O modo Computador não mudou.
+- **Menu inicial:** escolha entre Computador e Celular (`core/01b-plataforma.js`). O jogo sugere conforme o aparelho e
+  lembra a escolha; cada modo tem salvamento e qualidade gráfica próprios.
+- **Toque (`ui/08zc-celular-toque.js`):** direcional, Ataque (segurar carrega a rajada), Poder, Esquiva, Defesa,
+  Telecinese, Voo/Subir/Descer, interação, pinça para zoom, X para cancelar. Tocar mira sozinho; arrastar o botão mira.
+- **Poderes (`ui/08zd-celular-jogo.js`):** 32 da Mira em 8 categorias e 8 da Nara em 2, no botão Poderes; botão
+  Manifestação (normal, Darkhold, Caos Absoluto), que já abre a categoria correspondente.
+- **Leveza:** metade das pessoas, qualidade Baixa por padrão, 60 passos por segundo.
+- Pausa e salva ao sair do jogo; pede para virar o celular quando está em pé.
+- `tests/celular_toque.py`. Parte 2 (pendente): menus grandes, tutoriais adaptados e acabamento.
+
 ## V0.16.1 · Beyond Reality — revisão geral: FPS, travamentos e correções (22/12/2026)
 Nenhum poder, controle ou visual novo.
 - **FPS (simulação).** Em computadores mais lentos, cada quadro atrasado pedia mais passos de simulação (até 12), que

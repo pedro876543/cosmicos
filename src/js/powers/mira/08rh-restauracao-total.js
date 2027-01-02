@@ -29,7 +29,7 @@ Object.assign(ABILITY_DEFS,{
 {const A=CHARACTER_DEFS.mira.abilities;if(!A.disponiveis.includes('mira_x_restauracao_total'))A.disponiveis.push('mira_x_restauracao_total');const S=A.sets[XS_SET_IDX];if(S&&!S.includes('mira_x_restauracao_total'))S.push('mira_x_restauracao_total');}
 {const CK=AbilityManager.prototype.check;AbilityManager.prototype.check=function(def){if(this._xrest&&def&&def.id!=='mira_absoluto')return'concentrada na Restauração Total';const w=CK.call(this,def);if(w)return w;
   if(def&&def.id==='mira_x_restauracao_total'&&!this.infinite()){const A=this.o.combat.attrs;if(A.en<A.get('enMax')*0.5)return'energia insuficiente (precisa de pelo menos metade)';}return null;};}
-function xRestDist(g,x,y){const W=g.world;return Math.max(Math.hypot(x,y),Math.hypot(W.width-x,y),Math.hypot(x,W.height-y),Math.hypot(W.width-x,W.height-y));}
+function xRestDist(g,x,y){const W=g.cave&&g.cave.inside?g.world:CONFIG.world;return Math.max(Math.hypot(x,y),Math.hypot(W.width-x,y),Math.hypot(x,W.height-y),Math.hypot(W.width-x,W.height-y));}
 const XRT={prepTick(m,r){const o=m.o,u=clamp(r.t/r.def.preparo,0,1),fx=m.g.combat.fx;o._frozen=true;if(Math.random()<0.6)fxConverge(fx,o.x,o.y,(o.z||0)+18,50+70*u,2,[XSC,XGOLD,XWHITE],{dur:0.5,dz:10});
     m._xrestBall={u,t:(m._xrestBall?m._xrestBall.t:0)+1/60};if(!(m.fly&&m.fly.active)&&o.z<4+8*u){o.z=4+8*u;o.vz=0;}if(o===m.g.player)m.g.camera.addTrauma(0.002+0.004*u);},
   execute(m,r){const g=m.g,o=m.o,cs=g.combat,A=o.combat.attrs,en=A.en;if(!m.infinite())A.en=0;const R=xRestDist(g,o.x,o.y)+40;

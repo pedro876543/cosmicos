@@ -48,9 +48,12 @@ class CategoryRing{
     cv.addEventListener('mousemove',e=>{const h=this.hit(e);this.hover=h.i;this.page=h.page;});
     cv.addEventListener('contextmenu',e=>e.preventDefault());cv.addEventListener('wheel',e=>e.preventDefault(),{passive:false});
     addEventListener('resize',()=>this.open&&this.resize());}
-  resize(){const d=Math.min(devicePixelRatio||1,2);this.d=d;this.cv.width=innerWidth*d;this.cv.height=innerHeight*d;}
-  geo(){const W=innerWidth,H=innerHeight,R=Math.min(230,H*0.34,W*0.3);return{W,H,R,cx:W/2,cy:H/2+10,inner:R*0.52,outer:R*0.93};}
+  resize(){const d=Math.min(devicePixelRatio||1,2);this.d=d;this.cv.width=innerWidth*d;this.cv.height=innerHeight*d;this.lab=[];const cs=getComputedStyle(document.body),px=v=>parseFloat(cs.getPropertyValue(v))||0;this.sl=px('--sl');this.sb=px('--sb');}
+  // no celular o círculo usa quase toda a altura: são até 18 opções e cada fatia precisa caber no dedo
+  geo(){const W=innerWidth,H=innerHeight;if(Platform.cel){const h=H-(this.sb||0)*0.6,outer=Math.min(200,h/2-29,W*0.26);return{W,H,R:outer/0.93,cx:W/2,cy:h/2+4,inner:outer*0.55,outer};}
+    const R=Math.min(230,H*0.34,W*0.3);return{W,H,R,cx:W/2,cy:H/2+10,inner:R*0.52,outer:R*0.93};}
   hit(e){const G=this.geo(),dx=e.clientX-G.cx,dy=e.clientY-G.cy,r=Math.hypot(dx,dy),L=catsOf(this.g.abilities),n=L.length;if(!n)return{i:-1,page:-1};
+    if(Platform.cel){const q=(this.lab||[]).findIndex(b=>b&&e.clientX>=b[0]&&e.clientX<=b[1]&&e.clientY>=b[2]&&e.clientY<=b[3]);if(q>=0&&r>G.outer)return{i:q,page:-1};} // tocar no nome também vale
     const step=TAU/n,a=(Math.atan2(dy,dx)+Math.PI/2+step/2+TAU*2)%TAU,i=Math.floor(a/step)%n;
     if(r>=G.inner&&r<=G.outer+14)return{i,page:-1};
     // anel interno de páginas da categoria sob o mouse
@@ -84,7 +87,8 @@ class CategoryRing{
       const cnt=catCount(M,C);c.font='600 10px "Segoe UI",system-ui,sans-serif';c.textAlign='center';c.fillStyle=ok?`rgba(${c2},.95)`:'rgba(200,200,215,.45)';c.fillText(C.futuro?'—':String(cnt),ix,iy+sz/2+10);
       // nome do lado de fora do anel
       const lr=outer+16,lx=Math.cos(mid)*lr,ly=Math.sin(mid)*lr,right=Math.cos(mid)>0.15,left=Math.cos(mid)<-0.15;c.textAlign=right?'left':left?'right':'center';
-      c.font=`${hv?'700':'500'} ${hv?12:11}px "Segoe UI",system-ui,sans-serif`;c.fillStyle=hv?'#fff':ok?'rgba(240,236,248,.85)':'rgba(200,198,212,.4)';c.fillText(C.rotulo||C.nome,lx,ly+(Math.sin(mid)>0.5?8:Math.sin(mid)<-0.5?-2:4));}
+      c.font=`${hv?'700':'500'} ${hv?12:11}px "Segoe UI",system-ui,sans-serif`;c.fillStyle=hv?'#fff':ok?'rgba(240,236,248,.85)':'rgba(200,198,212,.4)';const ty=ly+(Math.sin(mid)>0.5?8:Math.sin(mid)<-0.5?-2:4),nm=C.rotulo||C.nome;c.fillText(nm,lx,ty);
+      if(Platform.cel){const w=c.measureText(nm).width,x0=cx+(right?lx:left?lx-w:lx-w/2);this.lab[i]=[x0-6,x0+w+10,cy+ty-14,cy+ty+7];}}
     // páginas da categoria sob o mouse (anel interno)
     const hc=L[this.hover];if(hc&&!hc.futuro&&hc.sets.length>1){const s0=a0+this.hover*step+0.03,span=step-0.06,np=hc.sets.length,pi=hc.sets.indexOf(M.setIdx);
       for(let p=0;p<np;p++){const b0=s0+p*span/np+0.01,b1=b0+span/np-0.02,on=p===this.page,mid=(b0+b1)/2;c.beginPath();c.arc(0,0,inner*0.98,b0,b1);c.arc(0,0,inner*0.68,b1,b0,true);c.closePath();
@@ -93,11 +97,13 @@ class CategoryRing{
     // centro: categoria sob o mouse (ou a atual)
     const ci=this.hover>=0?this.hover:cur,C=L[ci];c.textAlign='center';
     if(C){const ok=catUsable(M,C),cnt=catCount(M,C),cr=inner*(hc&&hc.sets&&hc.sets.length>1?0.62:0.9);
-      c.fillStyle='#fff';c.font='700 15px "Segoe UI",system-ui,sans-serif';wrapText(c,C.nome,0,-cr*0.42,cr*1.7,16,2);
-      c.font='500 10.5px "Segoe UI",system-ui,sans-serif';c.fillStyle=this.msg&&this.msg.i===ci&&this.msg.t<1.2?'#ffb0b0':`rgba(${c2},.95)`;c.fillText(C.futuro?'Etapa futura':ok?`${cnt} habilidade${cnt>1?'s':''}${C.sets.length>1?` · ${C.sets.length} páginas`:''}`:catLockText(M,C),0,-cr*0.42+(C.nome.length>18?36:20));
-      if(C.desc){c.fillStyle='rgba(225,220,235,.78)';c.font='10px "Segoe UI",system-ui,sans-serif';wrapText(c,C.desc,0,cr*0.05,cr*1.65,12.5,3);}
+      c.fillStyle='#fff';c.font='700 15px "Segoe UI",system-ui,sans-serif';const two=Platform.cel?c.measureText(C.nome).width>cr*1.7:C.nome.length>18;wrapText(c,C.nome,0,-cr*0.42,cr*1.7,16,2);
+      c.font='500 10.5px "Segoe UI",system-ui,sans-serif';c.fillStyle=this.msg&&this.msg.i===ci&&this.msg.t<1.2?'#ffb0b0':`rgba(${c2},.95)`;c.fillText(C.futuro?'Etapa futura':ok?Platform.cel?`${cnt} poderes`:`${cnt} habilidade${cnt>1?'s':''}${C.sets.length>1?` · ${C.sets.length} páginas`:''}`:catLockText(M,C),0,-cr*0.42+(two?36:20));
+      if(C.desc){c.fillStyle='rgba(225,220,235,.78)';c.font='10px "Segoe UI",system-ui,sans-serif';wrapText(c,C.desc,0,Platform.cel?-cr*0.42+(two?51:36):cr*0.05,cr*1.65,12.5,3);}
       if(this.msg&&this.msg.i===ci&&this.msg.t<2.2&&this.msg.txt!==catLockText(M,C)){c.fillStyle=`rgba(255,190,190,${1-Math.max(0,this.msg.t-1.6)/0.6})`;c.font='600 10.5px "Segoe UI",system-ui,sans-serif';c.fillText(this.msg.txt,0,cr*0.72);}}
     c.restore();
+    if(Platform.cel){const x=(this.sl||0)+18;c.globalAlpha=k;c.textAlign='left';c.fillStyle='#fff';c.font='600 15px "Segoe UI",system-ui,sans-serif';const y=H-(this.sb||0)-52;c.fillText('Poderes',x,y);
+      c.fillStyle='rgba(225,220,235,.72)';c.font='12px "Segoe UI",system-ui,sans-serif';c.fillText('Toque para escolher',x,y+18);c.fillText('Toque fora para fechar',x,y+34);c.globalAlpha=1;return;}
     c.globalAlpha=k;c.textAlign='center';c.fillStyle='#fff';c.font='600 17px "Segoe UI",system-ui,sans-serif';c.fillText(`${g.player.def.name||g.player.def.nome||''} · Categorias de poder`,cx,cy-R*1.1-26);
     c.fillStyle='rgba(225,220,235,.72)';c.font='12px "Segoe UI",system-ui,sans-serif';c.fillText('Clique numa categoria (no anel interno, escolha a página) · H ou Esc fecha · jogo pausado',cx,cy+R*1.1+30);c.globalAlpha=1;}
 }
@@ -135,7 +141,7 @@ class MiniHud{
 
 // 8U.4 Integração
 (function(){const css=document.createElement('style');css.textContent=`
-#catRing{position:fixed;inset:0;width:100vw;height:100vh;z-index:30;display:none;cursor:pointer}
+#catRing{position:fixed;inset:0;width:calc(100*var(--vw));height:calc(100*var(--vh));z-index:30;display:none;cursor:pointer}
 body.catOpen #hint,body.catOpen #abMini,body.catOpen #toast,body.catOpen #inspect{opacity:.15}
 #abRing{display:none!important}#abMini{display:none!important}
 #hint{top:244px!important;bottom:auto!important;right:10px!important}

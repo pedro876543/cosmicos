@@ -307,8 +307,8 @@ function drawReality(c,g,t,lw,v){const RM=g._realm;if(!RM)return;c.save();
   c.restore();}
 {const D0=AbilityFx.draw;AbilityFx.draw=function(c,g,v,cam,t){D0.call(this,c,g,v,cam,t);drawReality(c,g,t,1/cam.zoom,v);};}
 // tinta do chão da realidade (antes das entidades)
-function realityGroundFx(g){const W=g.world;if(W._rGround)return;W._rGround=true;W.groundFx.push({b:{x:0,y:0,w:W.width,h:W.height},draw:(c,t)=>{const RM=g._realm;if(!RM)return;for(const L of RM.layers){if(L.props&&!L.props.has('ground')&&!L.props.has('build'))continue;const col=L.def.ground;if(!col)continue;c.save();
-  if(L.region){c.beginPath();c.ellipse(L.region.x,L.region.y,L.region.R,L.region.R*0.6,0,0,TAU);c.clip();}c.fillStyle=col;c.fillRect(0,0,W.width,W.height);c.restore();}}});}
+function realityGroundFx(g){const W=g.world;if(W._rGround)return;W._rGround=true;W.groundFx.push({b:{x:0,y:0,w:W.width,h:CONFIG.world.height},draw:(c,t)=>{const RM=g._realm;if(!RM)return;for(const L of RM.layers){if(L.props&&!L.props.has('ground')&&!L.props.has('build'))continue;const col=L.def.ground;if(!col)continue;c.save();
+  if(L.region){c.beginPath();c.ellipse(L.region.x,L.region.y,L.region.R,L.region.R*0.6,0,0,TAU);c.clip();}c.fillStyle=col;c.fillRect(0,0,W.width,CONFIG.world.height);c.restore();}}});}
 Object.assign(ICON_COLORS,{mira_r_travessia:'#ff7aa0',mira_r_criacao:'#ffd696',mira_r_ruptura:'#ffd2dc',mira_r_colapso:'#c8a0ff',mira_r_reconstrucao:'#a0ffc8',mira_r_identidade:'#ffb0d0',mira_r_supressao:'#ff7aa0',mira_r_renascimento:'#fff0b0',mira_r_suprema:'#ff3a5a'});
 Object.assign(ICON_DRAW,{
   mira_r_travessia:tkIcon((c,s)=>{c.beginPath();c.arc(s*0.38,s/2,s*0.24,0,TAU);c.stroke();c.beginPath();c.arc(s*0.62,s/2,s*0.24,0,TAU);c.stroke();}),

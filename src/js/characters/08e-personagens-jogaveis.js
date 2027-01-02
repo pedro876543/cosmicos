@@ -310,9 +310,9 @@ const CharFlow={
 };
 // Progresso simples por sessão (configurações e evolução das habilidades) — sem sistema complexo de salvamento
 const SAVE_KEY='swp-sessao-v2';
-function readSave(){try{const s=localStorage.getItem(SAVE_KEY);return s?JSON.parse(s):null;}catch(e){return null;}}
+function readSave(){try{const s=localStorage.getItem(Platform.key(SAVE_KEY));return s?JSON.parse(s):null;}catch(e){return null;}}
 function writeSave(g){try{if(!g.charId)return;const chars={};for(const[id,S]of Object.entries(g.sessions||{})){const M=S.abilities;chars[id]={sets:M.sets.map(s=>s.slots),setIdx:M.setIdx,sel:M.sel,special:M.specialId||null,mastery:Object.fromEntries([...M.st].filter(([k])=>ABILITY_DEFS[k]).map(([k,s])=>[k,{xp:s.xp,level:s.level,uses:s.uses}]))};}
-  localStorage.setItem(SAVE_KEY,JSON.stringify({v:1,char:g.charId,settings:g.settings,chars,at:Date.now()}));}catch(e){}}
+  localStorage.setItem(Platform.key(SAVE_KEY),JSON.stringify({v:1,char:g.charId,settings:g.settings,chars,at:Date.now()}));}catch(e){}}
 function loadSave(g,d){if(d.settings)Object.assign(g.settings,d.settings);for(const[id,C]of Object.entries(d.chars||{})){if(!CHARACTER_DEFS[id])continue;const M=CharFlow.ensure(g,id).abilities;
   (C.sets||[]).forEach((s,i)=>{if(M.sets[i])M.sets[i].slots=s.map(x=>x&&ABILITY_DEFS[x]&&(!M.available||M.available.has(x))?x:null).concat(Array(10).fill(null)).slice(0,10);});M.setIdx=clamp(C.setIdx|0,0,4);M.sel=clamp(C.sel|0,0,9);if(C.special&&ABILITY_DEFS[C.special])M.specialId=C.special;{const DF=CHARACTER_DEFS[id].abilities,have=new Set(M.sets.flatMap(x=>x.slots).filter(Boolean));DF.sets.forEach((x,i)=>x.forEach((a,k)=>{if(a&&!have.has(a)&&M.sets[i]&&!M.sets[i].slots[k]){M.sets[i].slots[k]=a;have.add(a);}}));}
   for(const[k,v]of Object.entries(C.mastery||{})){const s=M.st.get(k);if(s){s.xp=v.xp||0;s.level=v.level||1;s.uses=v.uses||0;}}}}

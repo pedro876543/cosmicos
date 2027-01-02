@@ -79,7 +79,7 @@ class Character extends Actor{
     const l=Math.hypot(mx,my);if(l>0){mx/=l;my/=l;} // diagonais normalizadas
     const aim=cb&&(cb.down>0.05||!cb.alive)?this.chestYaw:it.aim!=null?it.aim:this.chestYaw;
     let mul=1;if(l>0){const c=Math.cos(angDiff(this.chestYaw,Math.atan2(my,mx)));mul=c<0?lerp(M.strafeMul,M.backMul,-c):lerp(M.strafeMul,1,c);}
-    const max=(it.run&&l>0?M.runSpeed:M.walkSpeed)*mul*(this.carrying?0.85:1)*(cb?cb.speedMul():1),tvx=mx*max,tvy=my*max;
+    const max=(it.run&&l>0?M.runSpeed:M.walkSpeed)*(it.mag??1)*mul*(this.carrying?0.85:1)*(cb?cb.speedMul():1),tvx=mx*max,tvy=my*max;
     const k=l>0?((this.vx*tvx+this.vy*tvy)<0?M.decel*1.25:M.accel):M.decel;
     const nvx=damp(this.vx,tvx,k,dt),nvy=damp(this.vy,tvy,k,dt);
     this.ax=(nvx-this.vx)/dt;this.ay=(nvy-this.vy)/dt;this.vx=nvx;this.vy=nvy;
@@ -365,7 +365,7 @@ const Accessories={
 // Controlador do jogador: converte a entrada em intenção (direção de movimento e mira independentes).
 class PlayerController{
   constructor(game){this.g=game;}
-  intent(a){const I=this.g.input;const mx=(I.isDown('moveRight')?1:0)-(I.isDown('moveLeft')?1:0),my=(I.isDown('moveDown')?1:0)-(I.isDown('moveUp')?1:0);
+  intent(a){const I=this.g.input;const S=I.stick,mx=S?S.x:(I.isDown('moveRight')?1:0)-(I.isDown('moveLeft')?1:0),my=S?S.y:(I.isDown('moveDown')?1:0)-(I.isDown('moveUp')?1:0);
     let aim=null;if(I.mouse.moved){const w=this.g.mouseWorld;aim=Math.atan2(w.y-(a.y-16),w.x-a.x);}else if(mx||my)aim=Math.atan2(my,mx);
-    return{mx,my,run:I.isDown('run'),aim};}
+    return{mx,my,run:S?S.run:I.isDown('run'),mag:S?S.mag:1,aim};}
 }

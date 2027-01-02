@@ -10,7 +10,7 @@ class Game{
     this.systems=[]; // ganchos para sistemas futuros (NPCs, combate, habilidades, efeitos)
     this.fPress=null;this.prompt='';this.promptHint='';
     this.state='start';this.ready=false;this.acc=0;this.t=0;this.frameDt=0;this.mouseWorld={x:0,y:0};this.inspectTarget=null;this.nearbyCount=0;this.region=null;
-    addEventListener('resize',()=>this.onResize());
+    addEventListener('resize',()=>{this._rz=true;}); // aplicado no começo do próximo quadro: mudar o tamanho apaga a tela
     this.bindMenu(); // o mundo só é criado depois da escolha da personagem (Game.loadJobs, seção 8V)
     this.last=performance.now();requestAnimationFrame(t=>this.loop(t));
   }

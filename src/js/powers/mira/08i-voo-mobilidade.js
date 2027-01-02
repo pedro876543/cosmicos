@@ -26,7 +26,7 @@ class Flight{
     const r=this.M.find('mira_voo');if(r)this.M.finish(r,'pouso');}
   clear(){const o=this.o;this.stop();o.z=0;o.vz=0;this.trail.length=0;this.rings.length=0;this.landT=0;}
   // Impulso Escarlate: explosão controlada que lança a Mira na direção do movimento (ou da mira), em terra ou no ar
-  dirNow(){const I=this.g.input,mx=(I.isDown('moveRight')?1:0)-(I.isDown('moveLeft')?1:0),my=(I.isDown('moveDown')?1:0)-(I.isDown('moveUp')?1:0);return mx||my?Math.atan2(my,mx):this.M.aim();}
+  dirNow(){const I=this.g.input;if(I.stick)return Math.atan2(I.stick.y,I.stick.x);const mx=(I.isDown('moveRight')?1:0)-(I.isDown('moveLeft')?1:0),my=(I.isDown('moveDown')?1:0)-(I.isDown('moveUp')?1:0);return mx||my?Math.atan2(my,mx):this.M.aim();}
   impulseFx(ang,strong){const o=this.o,cs=this.g.combat,z=(o.z||0)+9;cs.fx.burst(strong?'cBurst':'cBurstSmall',o.x-Math.cos(ang)*4,o.y-Math.sin(ang)*4,z,{scale:strong?0.75:0.5});cs.fx.burst('cMuzzle',o.x,o.y,z,{dir:ang+Math.PI});
     cs.sfx.play('impulse',o,strong?1:0.7);this.dash={x0:o.x,y0:o.y,z,ang,t:0,dur:strong?0.42:0.32,strong};}
   impulse(strong){const o=this.o,cb=o.combat,ang=this.dirNow();cb.startDodge(ang,IMPULSE_FULL);this.impulseFx(ang,true);

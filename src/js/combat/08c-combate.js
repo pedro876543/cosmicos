@@ -435,7 +435,7 @@ class CombatSystem{
   noise(x,y,src,intensity,text){const k=((x/160)|0)*100+((y/160)|0),t=this.noiseT.get(k)||-9;if(this.time-t<0.8)return;this.noiseT.set(k,this.time);
     const pl=this.g.player;this.g.npcs.log.emit({type:'combate',x,y,intensity,danger:intensity*0.9,interest:0.5,text,by:src===pl?pl:null});}
   allActors(){return[this.g.player].concat(this.enemies,this.g.npcs.list);}
-  actorsNear(x,y,r){const out=[];for(const a of this._actors)if(Math.abs(a.x-x)<r&&Math.abs(a.y-y)<r)out.push(a);return out;}
+  actorsNear(x,y,r){const out=[];for(const a of this._actors)if(Math.abs(a.x-x)<r+(a._big||0)&&Math.abs(a.y-y)<r+(a._big||0))out.push(a);return out;}
   segBlocked(x0,y0,x1,y1,z=10){const W=this.g.world,n=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)/7));for(let i=1;i<n;i++){const t=i/n;if(W.blocked(lerp(x0,x1,t),lerp(y0,y1,t),0.8,z))return true;}return false;}
   alertAround(e){for(const o of this.enemies)if(o!==e&&!o.target&&o.combat.alive&&Math.hypot(o.x-e.x,o.y-e.y)<180){o.target=this.g.player;o.lastSeenT=this.time;}}
   threatTo(e){const p=this.g.player,A=p.combat.action,d=Math.hypot(p.x-e.x,p.y-e.y);
@@ -520,7 +520,7 @@ class CombatSystem{
     for(const h of this.hitboxes){c.fillStyle=`rgba(${h.col},.22)`;c.strokeStyle=`rgba(${h.col},.9)`;c.beginPath();c.moveTo(h.x,h.y);c.arc(h.x,h.y,h.r,h.a-h.half,h.a+h.half);c.closePath();c.fill();c.stroke();}}
   // Em espaço de tela: barras de vida e estados dos inimigos, números de dano
   drawScreen(c,cam,v){const vv=expand(v,40);c.textAlign='center';c.textBaseline='middle';
-    for(const e of this.enemies){const cb=e.combat;if(!inRect(vv,e.x,e.y)||e.alpha<0.05)continue;const hp=cb.attrs.hp,mx=cb.attrs.get('hpMax');if(cb.alive&&hp>=mx&&this.time-cb.engagedT>4&&!e.target)continue;
+    for(const e of this.enemies){const cb=e.combat;if(e._big||!inRect(vv,e.x,e.y)||e.alpha<0.05)continue;const hp=cb.attrs.hp,mx=cb.attrs.get('hpMax');if(cb.alive&&hp>=mx&&this.time-cb.engagedT>4&&!e.target)continue;
       const sp=cam.toScreen(e.x,e.y-46*e.type.scale*(1-0.72*cb.down)),w=34,x=sp.x-w/2,y=sp.y;c.globalAlpha=e.alpha;c.fillStyle='rgba(10,8,14,.72)';rrect(c,x-1,y-1,w+2,6,3);c.fill();
       c.fillStyle=cb.alive?'#e2425c':'#6a6470';rrect(c,x,y,Math.max(0,w*hp/mx),4,2);c.fill();
       let ix=sp.x-((cb.status.list.size-1)*9)/2;c.font='9px "Segoe UI",system-ui,sans-serif';for(const k of cb.status.list.keys()){const D=STATUS_DEFS[k];c.fillStyle=D.color;c.fillText(D.icon,ix,y-6);ix+=9;}c.globalAlpha=1;}
