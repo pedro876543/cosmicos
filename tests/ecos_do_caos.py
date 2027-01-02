@@ -1,10 +1,10 @@
-# Ecos do Caos (evolução da Mira): essência, cristal, escolha, salvamento e o efeito real de cada uma das 12 melhorias nos 3 níveis.
+# Ecos do Caos (evolução da Mira): essência, cristal, escolha, salvamento e o efeito real de cada uma das 12 melhorias nos 3 níveis, das 6 combinações e dos 4 raros.
 # Uso: npm run build && python tests/ecos_do_caos.py
 from estresse_poderes_base import boot,HTML
 from playwright.sync_api import sync_playwright
 JS="""async ()=>{const g=SWP,p=g.player,I=g.input,M=g.abilities,E=g.ecos,C=g.combat,A=p.combat.attrs,R=[];const ok=(n,c,x)=>R.push((c?'ok ':'XX ')+n+(x===undefined?'':' '+JSON.stringify(x)));const fr=async k=>{for(let i=0;i<(k||1);i++)await new Promise(r=>requestAnimationFrame(r));};
  g.training.invulnerable=false;g.training.infiniteEnergy=false;
- await __run(async()=>{const Z={x:p.x,y:p.y};const zera=()=>{E.s.r={};E.s.of=null;};
+ await __run(async()=>{const Z={x:p.x,y:p.y};const zera=()=>{E.s.r={};E.s.of=E.s.ofr=null;E.s.pend=E.s.pr=0;E.cdPele=0;};
   const limpa=async()=>{C.removeAll();C.projectiles.clear();E.trilha.length=0;E.cargas=0;E.cdOnda=E.cdRefl=E.cdFol=0;p.combat.reset();p.x=p.px=Z.x;p.y=p.py=Z.y;p.vx=p.vy=0;I.down.clear();I.mouse.buttons.fill(false);g.npcs.list.slice().forEach(n=>{if(Math.hypot(n.x-p.x,n.y-p.y)<260)n.x=n.px=p.x+900;});await fr(3);};
   const poe=(dx,dy,t='brawler',hp)=>{const e=C.spawnEnemy(t,Z.x+dx,Z.y+dy,{x:Z.x-300,y:Z.y-300,w:600,h:600});e.x=e.px=Z.x+dx;e.y=e.py=Z.y+dy;e.update=function(){this.px=this.x;this.py=this.y;};if(hp){e.combat.attrs.setBase('hpMax',hp);e.combat.attrs.hp=hp;}e.combat.attrs.setBase('hpRegen',0);return e;};
   const mira=e=>{const s=g.camera.toScreen(e.x,e.y-13);I.mouse.x=s.x;I.mouse.y=s.y;I.mouse.inside=I.mouse.moved=true;};const hp=e=>e.combat.attrs.hp;
@@ -12,7 +12,7 @@ JS="""async ()=>{const g=SWP,p=g.player,I=g.input,M=g.abilities,E=g.ecos,C=g.com
   // espaço aberto perto do início
   {const f=g.world.findFree(1180,960,40);Z.x=f.x;Z.y=f.y;}await limpa();await fr(40);
   // ---- essência → cristal → escolha ----
-  zera();Object.assign(E.s,{ess:0,n:0,pend:0,src:{mercado:1,paginas:1,resgate:1,colosso:1}});for(let i=0;i<3;i++){const e=poe(60+i*20,0);e.combat.attrs.hp=1;C.damage.apply(e,{type:'fisico',amount:9,source:p});await fr(2);}
+  zera();Object.assign(E.s,{ess:0,n:0,pend:0,src:{mercado:1,paginas:1,resgate:1,colosso:1,raro:1}});for(let i=0;i<3;i++){const e=poe(60+i*20,0);e.combat.attrs.hp=1;C.damage.apply(e,{type:'fisico',amount:9,source:p});await fr(2);}
   ok('3 agressores = 3 de essência',E.s.ess===3&&E.s.pend===0,[E.s.ess,E.s.pend]);{const e=poe(60,0);e._treino=true;e.combat.attrs.hp=1;C.damage.apply(e,{type:'fisico',amount:9,source:p});ok('inimigo de treino não conta',E.s.ess===3);}
   {const e=poe(70,0,'tank');e.combat.attrs.hp=1;const v=poe(150,40);v.target=p;C.damage.apply(e,{type:'fisico',amount:40,source:p});await fr(120);ok('encheu, mas não aparece com inimigo atacando',E.s.pend===1&&E.s.ess===2&&!E.orb,[E.s.pend,E.s.ess,!!E.orb]);C.removeAll();await fr(110);ok('aparece quando acalma',!!E.orb&&Math.hypot(E.orb.x-p.x,E.orb.y-p.y)<80);}
   p.x=p.px=E.orb.x+10;p.y=p.py=E.orb.y+8;await fr(40);ok('ação oferecida',/Absorver/.test(g.prompt),g.prompt);I.queue.push({action:'inspect'});await fr(4);ok('tela aberta com 3 opções diferentes',g.state==='eco'&&new Set(E.s.of).size===3&&document.querySelectorAll('#ecoDlg .ec').length===3,E.s.of);
@@ -35,10 +35,32 @@ JS="""async ()=>{const g=SWP,p=g.player,I=g.input,M=g.abilities,E=g.ecos,C=g.com
   for(const id in casos){const out=[];for(const k of[0,1,2,3]){zera();await limpa();if(k)E.s.r[id]=k;out.push(await casos[id](k));await limpa();}const s=JSON.stringify(out),n=x=>Array.isArray(x)?x.filter(v=>typeof v==='number').join():x;const dif=new Set(out.map(x=>JSON.stringify(x))).size;ok(id,dif===4||(id==='fragmentos'&&dif>=3),out);}
   // ---- civis e objetos não são atingidos pelos efeitos passivos ----
   zera();E.s.r.marca=3;await limpa();{const a=poe(60,0,'brawler',900),n=g.npcs.list[0];n.update=function(){this.x=this.px=Z.x+60;this.y=this.py=Z.y+24;};await fr(2);const h=n.combat.attrs.hp;E.area(a.x,a.y,60,30,{});ok('civil não se fere com a área',n.combat.attrs.hp===h&&hp(a)<900);delete n.update;}
-  // ---- limite, Nara e oferta no fim ----
-  await limpa();zera();for(const id of Object.keys(casos))E.s.r[id]=3;E.s.pend=0;E.s.ess=0;E.ganha(50);ok('com tudo no máximo não sobra eco',E.s.pend===0&&E.s.ess===0);E.s.r.marca=2;E.ganha(50);ok('falta 1: só 1 eco',E.s.pend===1,E.s.pend);ok('oferta com 1 opção',E.sorteia().length===1,E.s.of);
+  // ---- combinações e raros: sem e com ----
+  const todos=(...L)=>{for(const k of L)E.s.r[k]=E.s.r[k]||1;};
+  const duplas={
+   cadeia:[['ricochete','marca'],async()=>{const a=poe(60,0,'brawler',900),b=poe(95,35,'brawler',900),c=poe(130,60,'brawler',900);a._ecoM=4;let m=0;bolt(a,5);for(let i=0;i<60;i++){await fr(1);m=Math.max(m,C.projectiles.list.filter(q=>q.marca).length);}return[m,(b._ecoM||0)+(c._ecoM||0)];}],
+   tempestade:[['fragmentos','concentracao'],async()=>{const a=poe(60,0,'brawler',900),b=poe(85,50,'brawler',900);b.update=function(dt){this.px=this.x;this.py=this.y;this.x+=this.kv.x*dt;this.y+=this.kv.y*dt;};const d0=Math.hypot(b.x-a.x,b.y-a.y);bolt(a,70,'rajada');await fr(26);const d1=Math.hypot(b.x-a.x,b.y-a.y);await fr(90);return[+(d0-d1).toFixed(0),+(1800-hp(a)-hp(b)).toFixed(0)];}],
+   passo:[['rastro','reflexo'],async()=>{const a=poe(50,0,'brawler',900);I.down.add('KeyA');C.playerDodge();await fr(3);I.down.clear();C.damage.apply(p,{type:'fisico',amount:10,source:a,dir:{x:-1,y:0}});const n=(E.copias||[]).length,px=n?[...E.copias[0].cv.getContext('2d').getImageData(0,0,210,270).data].filter((v,i)=>i%4===3&&v>200).length>800:0;await fr(70);return[n,px,+(900-hp(a)).toFixed(0)];}],
+   fortaleza:[['retaliacao','folego'],async()=>{const a=poe(30,0,'brawler',500);E.cdFol=50;M.ward.broken=0;M.ward.pool=M.ward.shieldMax();mira(a);I.down.add('KeyE');await fr(12);C.damage.apply(p,{type:'fisico',amount:10,source:a,dir:{x:-1,y:0}});I.down.clear();const c=+E.cdFol.toFixed(0);await fr(40);E.cdFol=0;a.combat.status.clear();M.ward.pool=3;A.hp=5;C.damage.apply(p,{type:'fisico',amount:300,source:a,dir:{x:-1,y:0}});const at=a.combat.status.list.get('atordoado');return[c,M.ward.pool>20,at?+at.dur.toFixed(1):0];}],
+   orbita:[['impacto','eco'],async()=>{const b=g.objects.spawn('crate',Z.x-60,Z.y-60,{});E.arremesso(b);g.physics.remove(b);const n=E.cargas,a=poe(70,0,'brawler',900),c=poe(85,24,'brawler',900);E.cargas=3;mira(a);await fr(2);I.queue.push({action:'attack'});I.mouse.buttons[0]=true;await fr(2);I.mouse.buttons[0]=false;await fr(40);return[n,+(900-hp(c)).toFixed(1)];}],
+   pacto:[['sede','furia'],async()=>{A.hp=A.get('hpMax')*.5;const f=E.furia,h=A.hp,a=poe(60,0,'brawler',900);p.combat.lastHurtT=C.time;C.damage.apply(a,{type:'fisico',amount:100,source:p});return[f,+(A.hp-h).toFixed(1)];}]};
+  for(const id in duplas){const out=[];for(const k of[0,1]){zera();await limpa();todos(...duplas[id][0]);if(k)E.s.r[id]=1;out.push(await duplas[id][1]());await limpa();}ok('combinação '+id,JSON.stringify(out[0])!==JSON.stringify(out[1]),out);}
+  const raros={
+   pele:async()=>{const a=poe(60,0);const bate=()=>{const h=A.hp;C.damage.apply(p,{type:'fisico',amount:20,source:a,dir:{x:-1,y:0}});return+(h-A.hp).toFixed(1);};return[bate(),bate()];},
+   punho:async()=>{const a=poe(60,0,'brawler',900),b=poe(80,30,'brawler',900);bolt(a,1,'rajada');await fr(40);return[+(900-hp(b)).toFixed(0),b.combat.status.has('derrubado')];},
+   raio:async()=>{const a=poe(50,0,'brawler',900),b=poe(75,0,'brawler',900),c=poe(100,0,'brawler',900);mira(b);await fr(2);for(let i=0;i<3;i++){I.queue.push({action:'attack'});I.mouse.buttons[0]=true;await fr(2);I.mouse.buttons[0]=false;await fr(i<2?14:40);}return[+(900-hp(b)).toFixed(0),+(900-hp(c)).toFixed(0)];},
+   gigante:async()=>{const a=poe(40,10,'brawler',900);I.down.add('KeyD');C.playerDodge();await fr(30);I.down.clear();return+(900-hp(a)).toFixed(0);}};
+  for(const id in raros){const out=[];for(const k of[0,1]){zera();await limpa();if(k)E.s.r[id]=1;out.push(await raros[id]());await limpa();}ok('raro '+id,JSON.stringify(out[0])!==JSON.stringify(out[1]),out);}
+  // ---- sorteio, limite e refazer ----
+  await limpa();zera();let viu=0,ruim=0;for(let i=0;i<300;i++){E.s.r={marca:1,ricochete:i%2};E.s.of=null;const o=E.sorteia();if(o.includes('cadeia'))i%2?viu++:ruim++;if(o.some(id=>ECOS_RARO(id))||new Set(o).size!==3)ruim++;}ok('combinação só sai com os dois ecos, raro nunca sai no comum',viu>50&&!ruim,[viu,ruim]);
+  const N=Object.keys(casos),DU=Object.keys(duplas),RA=Object.keys(raros);zera();for(const id of N)E.s.r[id]=3;E.s.ess=0;E.ganha(300);ok('com os comuns no máximo sobram as 6 combinações',E.s.pend===6&&E.s.ess===0,[E.s.pend,E.s.ess]);ok('oferta só de combinações',E.sorteia().every(id=>DU.includes(id)),E.s.of);
+  for(let i=0;i<9;i++)E.ganhaRaro();ok('no máximo 4 raros',E.s.pr===4);ok('oferta rara',E.sorteia(true).every(id=>RA.includes(id)),E.s.ofr);
+  await fr(5);E.calmo=0;g.state='playing';E.abre();let nn=0;while(g.state==='eco'&&nn<20){await new Promise(r=>setTimeout(r,500));E.marca(nn%3%E.op.length);E.escolhe();nn++;}ok('10 escolhas seguidas sem fechar',nn===10&&E.espera===0&&g.state==='playing'&&E.tem()===42&&E.tem(true)===4,[nn,E.tem(),E.tem(true)]);ok('tudo cheio: não ganha mais',(E.ganha(50),!E.ganhaRaro()&&E.espera===0&&E.s.ess===0));
+  // refazer: bloqueado em luta, dois toques, devolve tudo
+  g.setPaused(true);const e1=poe(80,0);e1.target=p;const cl=q=>document.querySelector('#ecoDlg [data-e="'+q+'"]').click();E.abreLista();cl('refaz');ok('refazer bloqueado em luta',E.tem()===42&&!/Confirmar/.test(document.querySelector('[data-e=refaz]').textContent));C.removeAll();E.abreLista();cl('refaz');ok('1º toque só pergunta',E.tem()===42&&/Confirmar/.test(document.querySelector('[data-e=refaz]').textContent));cl('refaz');ok('2º toque devolve tudo e abre as escolhas',E.tem()===0&&E.tem(true)===0&&E.s.pend===42&&E.s.pr===4&&g.state==='eco',[E.s.pend,E.s.pr,g.state]);
+  E.fecha();ok('decidir depois',g.state==='playing'&&E.espera===46);zera();await limpa();
   E.s.pend=0;E.s.of=null;CharX='nara';
- });for(const F of g.faults||[])R.push('XX FALHA '+F.where+' '+F.k+' '+F.stack.slice(0,500));return R;}""".replace("CharX='nara';","")
+ });for(const F of g.faults||[])R.push('XX FALHA '+F.where+' '+F.k+' '+F.stack.slice(0,500));return R;}""".replace("CharX='nara';","").replace("ECOS_RARO(id)","['pele','punho','raio','gigante'].includes(id)")
 with sync_playwright() as pw:
     b,pg,errs=boot(pw,HTML,'mira');r=pg.evaluate(JS);print('\n'.join(r));print('erros de página',errs[:4]);print(sum(x.startswith('XX') for x in r),'falhas em',len(r));b.close()
     b,pg,errs=boot(pw,HTML,'nara');print('Nara:',pg.evaluate("""()=>{const E=SWP.ecos;E.s.r={marca:3,furia:3};SWP.player.combat.attrs.hp=10;E.ganha(20);return{barra:document.getElementById('ecoBar').style.display,botao:document.getElementById('btnEcos').style.display,essencia:E.s.ess,pend:E.s.pend,furia:E.furia,f:SWP.faults||[]}}"""),errs[:3]);b.close()

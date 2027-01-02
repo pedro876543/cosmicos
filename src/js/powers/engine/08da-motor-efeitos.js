@@ -135,7 +135,7 @@ const VFX={
 FxSystem.prototype.update=function(dt){const P=this.parts;let w=0;
   for(let i=0;i<P.length;i++){const p=P[i];p.age+=dt;if(p.age>=p.dur)continue;const k=Math.exp(-p.drag*dt);p.vx*=k;p.vy*=k;p.vz-=p.grav*dt;
     p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;if(p.z<0){p.z=0;p.vz*=-0.3;p.vx*=0.6;p.vy*=0.6;}p.size+=p.grow*dt;P[w++]=p;}P.length=w;
-  for(const arr of[this.rings,this.lights,this.texts]){let j=0;for(let i=0;i<arr.length;i++){const e=arr[i];e.age+=dt;if(e.age<e.dur)arr[j++]=e;}arr.length=j;}
+  for(const arr of[this.rings,this.lights,this.texts,this.dist||(this.dist=[])]){let j=0;for(let i=0;i<arr.length;i++){const e=arr[i];e.age+=dt;if(e.age<e.dur)arr[j++]=e;}arr.length=j;}
   VFX.update(this,dt);};
 const _fxBurstV=FxSystem.prototype.burst;FxSystem.prototype.burst=function(name,x,y,z,o={}){const P=FX_PRESETS[name];if(!P)return;
   _fxBurstV.call(this,name,x,y,z,o);if(VFX.q<0.999&&P.n>1){const added=Math.min(this.parts.length,Math.round(P.n*(o.scale||1))),drop=added-VFX.n(added);if(drop>0)this.parts.length-=drop;}

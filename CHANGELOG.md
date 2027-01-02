@@ -1,5 +1,16 @@
 # Changelog
 
+## V0.21 · Living City — Ecos do Caos, parte 2: combinações, raros e refazer (02/01/2027)
+- **6 combinações (`08zn-ecos-combinados.js`), de nível único:** entram no sorteio (60% das ofertas) quando a Mira tem os dois ecos. Reação em Cadeia,
+  Tempestade Contida, Passo do Eco, Fortaleza Carmesim, Órbita Arcana, Pacto de Sangue.
+- **4 ecos raros do colosso:** Pele de Pedra, Punho do Colosso, Raio do Cristal, Passo de Gigante. Uma escolha na primeira vitória (vale para quem
+  já tinha vencido) e uma em cada revanche, até ter os quatro. Cristal próprio, azul-esverdeado.
+- **Refazer escolhas** em Pausa → Ecos do Caos: de graça, fora de luta, com confirmação. Todos os níveis voltam como escolhas.
+- Com várias escolhas guardadas, a tela passa direto para a próxima.
+- **Correção (defeito antigo, de `08da`):** a ondulação de cada explosão ou esquiva nunca era apagada. Os anéis ficavam no chão e se acumulavam.
+  Com 150 acumulados, o desenho do quadro caiu de 4,1 para 2,6 ms no teste.
+- **Testes:** `tests/ecos_do_caos.py` cobre combinações, raros, sorteio e refazer.
+
 ## V0.20 · Living City — Ecos do Caos: a evolução da Mira, parte 1 (02/01/2027)
 - **Essência:** cada inimigo vencido vale 1, 2 (feiticeiros) ou 3 (pesados). Enche a linha dourada sob a energia. Custo do eco: de 4 a 8.
   Inimigos criados no treino, ou com vida/energia infinitas, não contam.

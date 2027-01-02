@@ -1,6 +1,6 @@
 # Arquitetura — Scarlet Witch & Phoenix
 
-Versão: **V0.20 | Living City** (arquitetura modular desde a V0.14.2; a 15.5A foi feita antes da 15A). Fonte oficial: `src/`. Versão jogável: `dist/Scarlet_Phoenix.html` (gerada; não editar).
+Versão: **V0.21 | Living City** (arquitetura modular desde a V0.14.2; a 15.5A foi feita antes da 15A). Fonte oficial: `src/`. Versão jogável: `dist/Scarlet_Phoenix.html` (gerada; não editar).
 
 ## Como o jogo é montado
 
@@ -79,6 +79,7 @@ falhas, exemplos, combinações, {r: requisitos, t: alvos do treino})`); o resta
 | ui | 08zk-colosso-luta | `ColossusFight` (`g.cave.luta`): roteiro em geradores (`a_*`), `ColossusCore` (alvo dos poderes, `_big`), `ColossusFist`, desenho em peças (`drawBody`, `floor`, `over`), barra `#chefe`. Números em `COLOSSO` e, por dificuldade, `COLOSSO_DIF` |
 | ui | 08zl-colosso-cenas | `Cena` (`g.cena`): trava de comandos, câmera, título, câmera lenta (`lento`) e pular, reutilizável por qualquer cena; `abertura` e `desfecho` do colosso |
 | ui | 08zm-ecos-do-caos | Evolução da Mira: `ECOS` (dados das melhorias), `EcoSystem` (`g.ecos`): essência, cristal (`orb`), escolha (estado `eco`), lista na pausa e efeitos. `r(id)` = nível, `val(id)` = valor do nível, `area()` fere só inimigos. Dano causado por eco leva `h.eco` para não disparar outro; disparos extras usam `ability:'eco'` |
+| ui | 08zn-ecos-combinados | Combinações (`dupla:[a,b]`) e ecos raros (`raro`) em `ECOS`, com nível único (`max:1`); efeitos em `EcoSystem.extras(dt)` e desenho em `extrasChao`. Os ganchos no combate ficam em 08zm |
 | core | 01b-plataforma (`Gira`) | Tela deitada com o celular em pé. No CSS use `calc(N*var(--vw))`, nunca `Nvw`/`Nvh`; toques e medidas já chegam convertidos |
 | audio | 08zh-musica | `TRACKS` (partituras), `Orchestra` (instrumentos), `Music` (compõe em blocos num OfflineAudioContext, guarda em laço e troca conforme a situação); volume em `swp_musica`; `Tape` guarda as gravações (mudar uma partitura exige trocar `MUS_VER`); `Music.sting(id)` toca as faixas `once` |
 | ui | 08u-circulo-categorias | CATEGORY_DEFS, círculo de categorias (H), barra da categoria, nome em destaque |
