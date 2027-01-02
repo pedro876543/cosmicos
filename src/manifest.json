@@ -74,6 +74,7 @@
     "src/js/ui/08zi-caverna-jogo.js",
     "src/js/ui/08zj-caverna-viva.js",
     "src/js/ui/08zk-colosso-luta.js",
+    "src/js/ui/08zl-colosso-cenas.js",
     "src/js/audio/08zh-musica.js",
     "src/js/core/99-inicio.js"
   ]

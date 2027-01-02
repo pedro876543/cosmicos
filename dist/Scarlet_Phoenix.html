@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Scarlet Witch & Phoenix — V0.19 | Living City</title>
+<title>Scarlet Witch & Phoenix — V0.19.1 | Living City</title>
 <meta name="claude:search" content="Protótipo jogável de um RPG de ação top-down 2.5D feito em Canvas, com tela inicial animada e seleção entre duas heroínas originais: uma tecelã de runas carmesim e uma telepata de energia rosa e violeta, cada uma com visual, animações, efeitos, interface e círculo de habilidades próprios. O jogador explora uma cidade moderna com centro comercial, bairro residencial, praça, parque com lago, área industrial, região abandonada, ruínas místicas e uma área de testes física; dá para pegar, carregar, empurrar e quebrar objetos, abrir portões e conversar com moradores que têm rotinas e reagem ao que acontece, guiando um personagem provisório com teclado e mouse. Tem um motor de habilidades experimentais (projétil, esfera carregada, barreira, feixe contínuo, onda de repulsão e recuperação) com barra de dez espaços, círculo rúnico de seleção e catálogo, combate básico de teste (golpes em sequência, defesa e esquiva), inimigos provisórios corpo a corpo, de longa distância e resistentes numa zona de treinamento, estados como atordoado e derrubado, efeitos sonoros procedurais, tela de derrota com reaparecimento, minimapa, barras de vida e energia, inspeção de objetos, menu de pausa com modo de treinamento e painel de desempenho.">
 <style>
 :root{--vw:1vw;--vh:1vh;--panel:rgba(17,15,24,.8);--line:rgba(255,255,255,.09);--ink:#efedf5;--muted:#a39fb3;--acc:#ff5a76;--en1:#7b47e0;--en2:#e9a84a;--acc2:#ffd27a}
@@ -224,6 +224,11 @@ body.cena .hud,body.cena #touch{opacity:0!important;transition:opacity .4s}
 #chefe .cb{position:relative;height:13px;margin-top:4px;border-radius:7px;overflow:hidden;background:rgba(12,6,14,.86);border:1px solid rgba(255,150,150,.5)}#chefe .cb i,#chefe .cb u{position:absolute;left:0;top:0;bottom:0;width:100%}#chefe .cb u{background:#ffd9a0;opacity:.8}#chefe .cb i{background:linear-gradient(#ff5a6e,#a80f26)}#chefe.aberto .cb i{background:linear-gradient(#ffd27a,#e0562a)}#chefe .cb s{position:absolute;top:0;bottom:0;width:2px;background:rgba(10,4,12,.9)}
 #chefe .ce{height:4px;margin-top:3px;border-radius:2px;overflow:hidden;background:rgba(12,6,14,.7)}#chefe .ce i{display:block;height:100%;width:0;background:#9fe2b8}#chefe.aberto .ce i{background:#ffd27a}
 body.chefe #toast{top:74px}
+/* cenas em que a heroína age sozinha (08zl) */
+body.cena-trava #touch{pointer-events:none}body.cena-trava #touch *{pointer-events:none}
+body.cena-trava #caveTitle div{opacity:0;transition:opacity .6s}body.cena-trava #caveTitle.tit div{opacity:1}
+#cenaPular{display:none;position:fixed;z-index:31;right:calc(18px + var(--sr,0px));bottom:calc(10px + var(--sb,0px));min-height:44px;padding:0 18px;border-radius:22px;border:1px solid rgba(255,220,214,.45);background:rgba(12,6,14,.72);color:#ffe3dc;font:600 14px/1 inherit;font-family:inherit;cursor:pointer}
+body.cena-trava #cenaPular{display:block}
 
 
 /* ---------- Seletor Computador/Celular (menu inicial, nos dois modos) ---------- */
@@ -472,7 +477,7 @@ body.cel #chefe{top:calc(8px + var(--st));width:min(360px,calc(36*var(--vw)))}bo
    ===================================================================== */
 
 /* ---------- 0. VERSÃO E CONFIGURAÇÃO ---------- */
-const VERSION = { id:'0.19.0', label:'V0.19', stage:'Living City' };
+const VERSION = { id:'0.19.1', label:'V0.19.1', stage:'Living City' };
 const CONFIG = {
   world:  { width:2400, height:2200, seed:1306, edge:8 },
   sim:    { step:1/120, maxSteps:12, fine:1/120, eco:1/60, budget:14 }, // step muda entre fine e eco (Game.tunePace); budget: ms de simulação por quadro
@@ -13603,7 +13608,9 @@ class CaveLive{
    cansa ou perde o equilíbrio, as placas abrem e o cristal vira o ponto fraco. Poderes de controle não o prendem: tiram equilíbrio.
    O alvo dos poderes é `ColossusCore`, um inimigo grande e parado que nenhum poder consegue mover, remover ou converter.
    O roteiro dos ataques usa geradores: `yield` espera o próximo passo da simulação. */
-const COLOSSO={nomes:['','O despertar','Fúria','Desespero'],vida:{tranquilo:1500,normal:2000,dificil:2500},corte:[0,1,0.66,0.33],pausa:[0,1.15,0.9,0.7],aviso:[0,1.15,1,0.9],aberto:[0,6,5.4,5],
+// números por dificuldade: vida, quanto antes do golpe o punho para de seguir (segundos) e multiplicadores da pausa entre ataques e do ponto fraco aberto
+const COLOSSO_DIF={tranquilo:{vida:1500,trava:0.46,pausa:1.1,aberto:1.1,teto:1.5,punhos:3},normal:{vida:2000,trava:0.43,pausa:1.1,aberto:1.1,teto:1.25,punhos:3},dificil:{vida:2500,trava:0.37,pausa:0.95,aberto:1,teto:1,punhos:4}};
+const COLOSSO={folego:0.7,nomes:['','O despertar','Fúria','Desespero'],corte:[0,1,0.66,0.33],pausa:[0,1.15,0.9,0.7],aviso:[0,1.15,1,0.9],aberto:[0,6,5.4,5],
   // tremor sempre cansa o colosso: é a chance de atacar o cristal
   roteiro:[[],['punho','varre','punho','tremor'],['raio','punho2','fragmentos','varre','tremor'],['espiral','punho2','fissura','raio','varre2','tremor']]};
 ENEMY_TYPES.cvFragmento=Object.assign({},ENEMY_TYPES.brawler,{label:'Fragmento do colosso',short:'Criatura de pedra',hp:44,scale:0.74,build:1.25,walk:70,run:150,radius:6,attack:Object.assign({},ENEMY_TYPES.brawler.attack,{name:'Cabeçada de pedra',damage:9}),
@@ -13658,7 +13665,7 @@ class ColossusFist{
   solta(){if(this.m!=='casa'&&this.m!=='volta')Object.assign(this,{m:'volta',t:0,x0:this.x,y0:this.y,z0:this.z});}
   update(dt){const L=this.L,p=L.p;this.t+=dt;const u=clamp(this.t/(this.dur||1),0,1);
     if(this.m==='casa'){const h=this.home();this.x=h.x;this.y=h.y;this.z=0;this.rot=0;}
-    else if(this.m==='mira'){const o=this.o;if(!o.fixo&&u<0.66){const q=L.dentro(p.x+(p.vx||0)*0.18+(o.dx||0),p.y+(p.vy||0)*0.18+(o.dy||0));this.tx=damp(this.tx,q.x,9,dt);this.ty=damp(this.ty,q.y,9,dt);}const k=smooth01(Math.min(1,u*1.5)),f=u>0.86?(u-0.86)/0.14:0;this.x=lerp(this.x0,this.tx,k);this.y=lerp(this.y0,this.ty,k);this.z=lerp(this.z0,o.tremor?95:150,k)*(1-f*f);this.rot=Math.sin(this.t*26)*0.03*k*(1-f);
+    else if(this.m==='mira'){const o=this.o;if(!o.fixo&&u<0.66&&this.dur-this.t>L.N.trava){const q=L.dentro(p.x+(p.vx||0)*0.18+(o.dx||0),p.y+(p.vy||0)*0.18+(o.dy||0));this.tx=damp(this.tx,q.x,9,dt);this.ty=damp(this.ty,q.y,9,dt);}const k=smooth01(Math.min(1,u*1.5)),f=u>0.86?(u-0.86)/0.14:0;this.x=lerp(this.x0,this.tx,k);this.y=lerp(this.y0,this.ty,k);this.z=lerp(this.z0,o.tremor?95:150,k)*(1-f*f);this.rot=Math.sin(this.t*26)*0.03*k*(1-f);
       if(u>=1){this.z=0;this.rot=0;this.m='preso';this.t=0;this.dur=o.tremor?0.28:1.05;L.impacto(this,o);}}
     else if(this.m==='preso'){if(this.t>=this.dur)this.solta();}
     else if(this.m==='arma'){const k=smooth01(Math.min(1,u*1.6));this.x=lerp(this.x0,this.tx,k);this.y=lerp(this.y0,this.ty,k);this.z=lerp(this.z0,0,k)+Math.sin(Math.min(1,u*1.6)*Math.PI)*90;this.rot=-this.s*0.25*k+(u>0.7?Math.sin(this.t*40)*0.03:0);if(u>=1){this.m='varre';this.t=0;this.dur=0.66;L.sfx('coSweep',this,1);}}
@@ -13679,6 +13686,7 @@ class ColossusFight{
     if(V.s.venceu)this.ruina(true);this.premio();}
   zera(){this.ondas=[];this.caminhos=[];this.brasas=[];this.fendas=[];this.cria=[];this.tired=0;this.open=0;this.eq=0;this.ox=0;this.flash=0;this.janela=0;this.safeT=0;this.rocT=3;this.olho=0;this.run=null;this.i=0;this.trans=false;this.alfa=1;this.sink=0;this.raioV=null;this.cara=0;for(const f of this.punhos)f.reset();}
   get p(){return this.g.player;}
+  get N(){return COLOSSO_DIF[this.dif]||COLOSSO_DIF.tranquilo;} // a dificuldade vale do começo ao fim da tentativa
   sfx(k,at,g){this.g.combat.sfx.play(k,at||null,g);}
   fx(k,x,y,z,o){this.g.combat.fx.burst(k,x,y,z||0,o||{});}
   // ---- medidas do salão
@@ -13698,7 +13706,7 @@ class ColossusFight{
   impacto(f,o){const g=this.g,p=this.p,r=o.tremor?34:46;f.x=f.tx;f.y=f.ty;this.sfx('coSlam',f,1);g.camera.addTrauma(o.tremor?0.34:0.46);this.fx('slam',f.x,f.y,2,{scale:1.5});g.objects.burst(f.x,f.y,2,'pedra',this.V.live.cheap?6:14,16);XLIGHT.add({x:f.x,y:f.y,r:120,a:0.6,dur:0.35,col:'255,120,80'});
     if((p.z||0)<30&&Math.hypot(p.x-f.x,(p.y-f.y)*1.25)<r+4)this.fere(o.tremor?16:26,{x:f.x,y:f.y,knock:300,down:true,label:'Punho de pedra'});if(o.tremor?o.onda:!o.seca)this.ondas.push({x:f.x,y:f.y,r:r*0.8,max:o.onda||(this.ph>1?170:135),hit:false});}
   // ---- início, fim e reinício
-  start(){const g=this.g,V=this.V,B=CAVE.boss,p=this.p;if(this.on||V.busy)return'';if(!p.combat.alive)return'';if(p.y>CAVE.door.cy-30)return'Entre no salão primeiro.';const ph=B.morto?1:this.retomar;this.max=COLOSSO.vida[GAMEOPT.dif]||1500;this.zera();this.fim=false;this.ph=ph;this.on=true;B.morto=false;B.rig=this;B.eye=0;
+  start(){const g=this.g,V=this.V,B=CAVE.boss,p=this.p;if(this.on||V.busy)return'';if(!p.combat.alive)return'';if(p.y>CAVE.door.cy-30)return'Entre no salão primeiro.';const ph=B.morto?1:this.retomar;this.dif=GAMEOPT.dif;this.max=this.N.vida;this.zera();this.fim=false;this.ph=ph;this.on=true;B.morto=false;B.rig=this;B.eye=0;
     this.core=new ColossusCore(this,B.cx,B.cy-14);this._set=true;this.core.combat.attrs.hp=Math.round(this.max*COLOSSO.corte[ph]);this._set=false;this.fant=this.core.combat.attrs.hp/this.max;this.trans=true;
     CAVE.door.setOpen(g.world,false);V.nav();g.objects.restoreRegion(this.area());document.body.classList.add('chefe');this.el.style.display='block';this.rotulo(false);this.run=this.despertar(ph);this.hud(0);return'O chão estremece. As correntes se partem.';}
   // durante a luta ele não é um objeto para inspecionar
@@ -13715,17 +13723,18 @@ class ColossusFight{
   // ---- roteiro
   *espera(s){let t=0;while(t<s)t+=yield;}
   *livre(){while(!this.punhos.every(f=>f.livre))yield;}
-  *despertar(ph){const B=CAVE.boss,g=this.g,V=this.V,curto=ph>1;this.inteiro();this.p.combat.status.add('invulneravel',{dur:curto?2.6:4.6,source:'apresentação'});V.live.look(B.cx,B.cy-112,curto?2.4:4.4,curto?'Colosso de Pedra':'O Colosso desperta',curto?COLOSSO.nomes[ph]:'Mil anos de silêncio acabaram agora.');this.sfx('coCrack',null,1);g.camera.addTrauma(0.4);
+  *despertar(ph){const B=CAVE.boss,g=this.g,V=this.V,curto=ph>1||V.s.abriu;this.inteiro();this.p.combat.status.add('invulneravel',{dur:curto?2.6:4.6,source:'apresentação'});V.live.look(B.cx,B.cy-112,curto?2.4:4.4,curto?'Colosso de Pedra':'O Colosso desperta',curto?COLOSSO.nomes[ph]:'Mil anos de silêncio acabaram agora.');this.sfx('coCrack',null,1);g.camera.addTrauma(0.4);
     const d=curto?0.9:2;let t=0;while(t<d){t+=yield;this.rk=smooth01(Math.min(1,t/d));this.olho=this.rk;this.ox=Math.sin(t*60)*1.6*(1-this.rk);if(Math.random()<0.3)this.fx('dust',B.cx+(Math.random()-0.5)*230,B.cy-8,60+Math.random()*150,{scale:1.1});}
     this.rk=1;this.ox=0;this.ruge();yield*this.espera(curto?1:1.9);this.trans=false;if(!curto)g.hud.toast('Desvie dos avisos no chão','As placas protegem o peito. Quando elas abrirem, ataque o cristal!');this.run=this.mente();}
   ruge(){const B=CAVE.boss;this.sfx('coRoar',null,1);this.g.camera.addTrauma(0.7);this.grito=1;for(let i=0;i<10;i++)this.fx('dust',B.cx+(Math.random()-0.5)*260,B.cy+10,20+Math.random()*120,{scale:1.2});}
-  *mente(){yield*this.espera(0.9);for(;;){while(!this.p.combat.alive)yield;const R=COLOSSO.roteiro[this.ph],k=R[this.i++%R.length];yield*this['a_'+k]();yield*this.espera(COLOSSO.pausa[this.ph]);}}
+  *mente(){yield*this.espera(0.9);for(;;){while(!this.p.combat.alive)yield;const R=COLOSSO.roteiro[this.ph],k=R[this.i++%R.length];yield*this['a_'+k]();yield*this.espera(COLOSSO.pausa[this.ph]*this.N.pausa);}}
   *a_punho(){const A=COLOSSO.aviso[this.ph],[a,b]=Math.random()<0.5?this.punhos:this.punhos.slice().reverse();a.golpe(A,{seca:this.ph<2});yield*this.espera(0.85);b.golpe(A);yield*this.livre();}
-  *a_punho2(){const A=COLOSSO.aviso[this.ph];for(let n=0;n<(this.ph>2?4:3);n++){const f=this.punhos[n%2];while(!f.livre)yield;f.golpe(A*0.94);yield*this.espera(0.62);}yield*this.livre();}
+  // só o último punho da sequência solta onda: com uma por punho, a energia não dava para todas as esquivas
+  *a_punho2(){const A=COLOSSO.aviso[this.ph];const N=this.ph>2?this.N.punhos:3;for(let n=0;n<N;n++){const f=this.punhos[n%2];while(!f.livre)yield;f.golpe(A*0.94,{seca:n<N-1});yield*this.espera(0.62);}yield*this.livre();}
   *a_varre(){const p=this.p,f=this.punhos[p.x<this.H.x?0:1],y=this.dentro(p.x,p.y).y;f.varrer(y,COLOSSO.aviso[this.ph]+0.1);yield*this.livre();}
   *a_varre2(){const p=this.p,y=this.dentro(p.x,p.y).y,o=y>this.H.y+40?-88:88;this.punhos[0].varrer(y,1);yield*this.espera(0.55);this.punhos[1].varrer(this.dentro(this.H.x,y+o).y,1);yield*this.livre();}
   *a_tremor(){const B=CAVE.boss,L=this.V.live,n=this.ph>1?4:3,p=this.p;for(let i=0;i<n;i++){const ult=i===n-1;this.punhos.forEach(f=>f.bater(B.cx+f.s*74,B.cy+34,ult?0.85:0.62));if(ult)this.punhos[0].o.onda=250;yield*this.espera(ult?0.85:0.62);const q=this.dentro(p.x+(p.vx||0)*0.5,p.y+(p.vy||0)*0.5);if(L.safe(q.x,q.y))this.pedra(q.x,q.y);for(let k=0;k<this.ph;k++){const a=Math.random()*TAU,w=this.dentro(p.x+Math.cos(a)*90,p.y+Math.sin(a)*70);if(L.safe(w.x,w.y))this.pedra(w.x,w.y);}while(this.punhos.some(f=>f.m==='preso'))yield;}
-    yield*this.cansa(COLOSSO.aberto[this.ph]);}
+    yield*this.cansa(COLOSSO.aberto[this.ph]*this.N.aberto);}
   pedra(x,y){this.V.live.rockFall(x,y,{src:this.core,dmg:13,dur:1.2});}
   // placas abertas: o cristal fica exposto
   *cansa(d){for(const f of this.punhos)f.solta();this.tired=d;this.eq=0;this.sfx('coOpen',null,1);const B=CAVE.boss;this.g.combat.fx.text(B.cx,B.cy-60,120,'PONTO FRACO',  '#ffd27a',16);if(!this.avisou){this.avisou=true;this.g.hud.toast('O cristal está exposto!','Ataque agora: o dano é muito maior.');}while(this.tired>0)this.tired-=yield;this.tired=0;this.sfx('coClose',null,1);this.g.camera.addTrauma(0.15);yield*this.espera(0.35);}
@@ -13750,6 +13759,8 @@ class ColossusFight{
     setTimeout(()=>{V.live.endLook();if(V.foc)g.camera.setFocus(V.foc,0.9);g.hud.toast('O Colosso caiu',novo?'Você absorveu o coração dele: +30 de vida máxima e +30 de energia máxima.':'A caverna está em silêncio outra vez.');},1400);}
   // ---- passo da simulação
   update(dt){const g=this.g,p=this.p,B=CAVE.boss,C=g.combat;this.safeT-=dt;this.flash=Math.max(0,this.flash-dt*1.4);this.grito=Math.max(0,(this.grito||0)-dt*0.8);this.brilho=Math.max(0,(this.brilho||0)-dt*0.5);this.janela=Math.max(0,this.janela-dt*this.max*(this.open>0.5?0.13:0.05));
+    // caiu: nada a fere no chão nem nos primeiros instantes de pé. Sem isso, uma sequência de punhos tirava a vida inteira sem chance de reação
+    const cai=p.combat.status.list.get('derrubado');if(cai&&!this.caida)p.combat.status.add('invulneravel',{dur:cai.dur-cai.t+COLOSSO.folego,source:'fôlego'});this.caida=!!cai;
     const K=this.core,A=K.combat.attrs;K.hold();if(!C.enemies.includes(K)&&!this.fim)C.enemies.push(K);
     if(!this.trans&&!this.fim){if(A.hp<=0){this.run=this.morre();}else if(this.ph<3&&A.hp<=this.piso()+0.5)this.run=this.muda(this.ph+1);else if(this.eq>=100&&this.tired<=0){const S=this;S.run=(function*(){C.fx.text(B.cx,B.cy-60,140,'Desequilibrado!','#9fe2b8',14);S.ondas=[];S.caminhos=[];yield*S.cansa(4.2);S.run=S.mente();})();}}
     if(this.eq>0&&this.tired<=0)this.eq=Math.max(0,this.eq-dt*2.2);
@@ -13764,7 +13775,7 @@ class ColossusFight{
     for(const b of this.brasas){b.t+=dt;if(!b.so&&b.t<b.d-0.25&&(p.z||0)<5&&Math.hypot(p.x-b.x,(p.y-b.y)*1.25)<13)this.fere(9,{x:b.x,y:b.y,type:'energetico',stagger:0,pausa:0.5,label:'Brasas'});}this.brasas=this.brasas.filter(b=>b.t<b.d);
     for(const f of this.fendas){f.t+=dt;if(!f.abriu&&f.t>=f.av){f.abriu=true;this.sfx('coSlam',null,0.9);g.camera.addTrauma(0.4);for(let i=1;i<f.P.length;i+=3)this.fx('cBurstSmall',f.P[i][0],f.P[i][1],4);}if(f.abriu&&f.t<f.av+f.d-0.4&&(p.z||0)<5&&p.combat.alive){let d=1e9;for(let i=1;i<f.P.length;i++)d=Math.min(d,segDist(p.x,p.y,f.P[i-1],f.P[i]));if(d<11)this.fere(14,{x:p.x-(p.vx||1),y:p.y-(p.vy||1),type:'energetico',stagger:0.05,knock:70,pausa:0.6,label:'Fenda de magia'});}}this.fendas=this.fendas.filter(f=>f.t<f.av+f.d);
     // desespero: o teto não para de cair
-    if(this.ph>2&&!this.trans&&!this.fim&&p.combat.alive&&(this.rocT-=dt)<=0){this.rocT=1.5+Math.random()*1.1;const a=Math.random()*TAU,d=Math.random()<0.35?8:60+Math.random()*130,q=this.dentro(p.x+Math.cos(a)*d,p.y+Math.sin(a)*d*0.8);if(this.V.live.safe(q.x,q.y))this.pedra(q.x,q.y);}
+    if(this.ph>2&&!this.trans&&!this.fim&&p.combat.alive&&(this.rocT-=dt)<=0){this.rocT=(1.5+Math.random()*1.1)*this.N.teto;const a=Math.random()*TAU,d=Math.random()<0.35?8:60+Math.random()*130,q=this.dentro(p.x+Math.cos(a)*d,p.y+Math.sin(a)*d*0.8);if(this.V.live.safe(q.x,q.y))this.pedra(q.x,q.y);}
     // o salão fica fechado durante a luta, e ninguém entra no corpo dele
     if(p.combat.alive){const out=p.y>CAVE.door.cy-14||!caveIn(p.x,p.y)||Math.abs(p.x-this.H.x)>CAVE.rooms.salao[2]+30;if(out){const q=caveW([CAVE.gate[0],CAVE.gate[1]-60]),f=g.world.findFree(q.x,q.y,p.radius+1);p.x=p.px=f.x;p.y=p.py=f.y;p.vx=p.vy=0;}if(p.y<B.cy+22&&Math.abs(p.x-B.cx)<132&&p.y>B.cy-90)p.y+=Math.min(6,B.cy+22-p.y);}
     this.quadro(dt);this.hud(dt);}
@@ -13816,6 +13827,100 @@ const COLOSSUS_CRACKS=(()=>{const r=new RNG(777),L=[];for(const[x,y,n,a]of[[-58,
  const nao=(m,t)=>{if(!t||!t._big)return false;t.L.abala(20);m.note('O colosso é grande demais para isso, mas perdeu o equilíbrio');m.g.combat.fx.text(t.x,t.y-40,110,'resistiu','#e9d8ff',11);return true;};
  for(const k of['possessStart','banish']){const f=DimManager.prototype[k];if(f)DimManager.prototype[k]=function(t,...a){if(nao(this.M,t))return null;return f.call(this,t,...a);};}
 }
+
+/* ---------- 8ZL. CENAS DO COLOSSO (V0.19.1) ----------
+   Uma abertura curta antes da primeira luta e um desfecho depois da primeira vitória. `g.cena` (Cena) cuida do que qualquer cena precisa: tira o
+   controle sem soltar o jogo, põe as barras e o título, guia a câmera, desacelera o tempo e deixa pular (botão, ou Enter no computador).
+   Os roteiros são geradores como os ataques do chefe. Pular chama `fim`, que deixa tudo no estado em que a cena terminaria. Nas tentativas
+   seguintes e nas revanches valem as apresentações curtas do 08zk. */
+Object.assign(SFX,{
+  ceFio:(S,o,t,g)=>{S.tone(o,t,{type:'sine',f0:196,f1:392,dur:1.6,g:0.07*g,a:0.5});S.tone(o,t,{type:'triangle',f0:294,f1:588,dur:1.6,g:0.05*g,a:0.7});},
+  ceBatida:(S,o,t,g)=>{S.tone(o,t,{f0:78,f1:34,dur:0.34,g:0.5*g});S.tone(o,t+0.2,{f0:64,f1:30,dur:0.4,g:0.36*g});},
+  ceGolpe:(S,o,t,g)=>{S.tone(o,t,{f0:160,f1:22,dur:1.5,g:0.5*g});S.hiss(o,t,{dur:0.9,g:0.3*g,f:3200,f1:120});S.tone(o,t,{type:'triangle',f0:1320,f1:1300,dur:1.6,g:0.06*g,a:0.005});},
+  ceCoracao:(S,o,t,g)=>{for(const[f,d]of[[392,0],[587,0.16],[784,0.32],[1174,0.5]])S.tone(o,t+d,{type:'sine',f0:f,f1:f*1.005,dur:1.5,g:0.055*g,a:0.06});},
+});
+class Cena{
+  constructor(g){this.g=g;this.on=false;this.lento=1;this.cam={x:0,y:0};this.branco=0;const b=document.createElement('button');b.id='cenaPular';b.type='button';b.textContent='Pular';b.addEventListener('click',e=>{e.preventDefault();this.pula();});document.body.appendChild(b);this.bt=b;}
+  comeca(x,y,zoom,fim){const g=this.g,M=g.abilities,C=g.camera;this.on=true;this.fim=fim;this.lento=1;this.branco=0;this.anda=null;this.olha=null;this.estende=false;this.t=0;this.pulou=false;
+    M.focusLost('cena');if(M.targeting)M.targeting=null;if(M.fly&&M.fly.active)M.fly.clear();if(M.tk)M.tk.releaseAll('cena');if(g.player.carrying)g.drop();try{if(CtxMenu.isOpen)CtxMenu.close();}catch(e){}if(g.touch)g.touch.release();g.input.down.clear();g.input.queue.length=0;g.input.mouse.buttons.fill(false);if(g.hud.inspectOpen)g.hud.closeInspect();
+    Object.assign(this.cam,{x:C.x,y:C.y,tx:x,ty:y,v:2.2});C.setFocus(this.cam,1);C.pushZoom('cena',zoom*this.perto);document.body.classList.add('cena','cena-trava');this.titulo('','');g.cave.live.lk=null;this.semTitulo();g.cave.live.el.classList.add('on');this.bt.textContent=Platform.cel?'Pular':'Pular (Enter)';}
+  // v: pressa da câmera (maior = mais rápida)
+  camera(x,y,zoom,v=2.2){Object.assign(this.cam,{tx:x,ty:y,v});const m=this.g.camera.zoomMods.get('cena');if(m&&zoom)m.factor=zoom*this.perto;}
+  // no celular a tela é baixa: a câmera chega mais perto
+  get perto(){return Platform.cel?1.18:1;}
+  titulo(t,s){const E=this.g.cave.live.el;E.querySelector('b').textContent=t;E.querySelector('span').textContent=s||'';E.classList.add('tit');}
+  semTitulo(){this.g.cave.live.el.classList.remove('tit');}
+  acaba(){if(!this.on)return;const g=this.g,V=g.cave,C=g.camera;this.on=false;this.lento=1;this.branco=0;this.fim=null;this.anda=this.olha=null;this.estende=false;C.popZoom('cena');if(V.foc)C.setFocus(V.foc,0.9);else C.clearFocus();document.body.classList.remove('cena','cena-trava');V.live.el.classList.remove('on','tit');g.input.down.clear();g.input.queue.length=0;g.input.mouse.buttons.fill(false);if(!this.toca)Musica(1,0.5);this.toca=false;}
+  pula(){if(this.on&&this.t>0.4&&this.g.state==='playing')this.pulou=true;}
+  passo(dt){const K=this.cam,g=this.g,p=g.player;this.t+=dt;K.x=damp(K.x,K.tx,K.v,dt);K.y=damp(K.y,K.ty,K.v,dt);g.camera.setFocus(K,1);this.branco=Math.max(0,this.branco-dt*1.5);if(this.estende)p.interactT=0.24;
+    if(this.anda&&Math.hypot(this.anda.x-p.x,this.anda.y-p.y)<5)this.anda=null;}
+  // o que a heroína faz sozinha: caminha até a marca e olha para o ponto
+  intent(a,it){const A=this.anda,O=this.olha||A;return Object.assign({},it,{mx:A?A.x-a.x:0,my:A?A.y-a.y:0,run:false,mag:1,aim:O?Math.atan2(O.y-a.y,O.x-a.x):a.chestYaw});}
+}
+// a trilha abaixa e volta sem trocar de faixa
+function Musica(v,d){const A=Music.ctx,G=Music.mix;if(!A||!G)return;const n=A.currentTime,p=G.gain;p.cancelScheduledValues(n);p.setValueAtTime(p.value,n);p.linearRampToValueAtTime(v,n+d);}
+const cenaCor=g=>g.charId==='nara'?['190,120,255','240,220,255']:['255,40,70','255,214,206'];
+
+Object.assign(ColossusFight.prototype,{
+  // ---- antes: ela toca o cristal com a magia, o coração responde e a montanha se levanta
+  *abertura(){const g=this.g,B=CAVE.boss,C=g.cena,p=this.p,V=this.V;this.inteiro();this.p.combat.status.add('invulneravel',{dur:30,source:'cena'});
+    const m=this.dentro(B.cx,B.cy+112);C.comeca(B.cx,B.cy+84,2.3,()=>this.fimAbertura());C.anda=m;C.olha=null;Musica(0.12,1.2);
+    let t=0;while(C.anda&&t<3){t+=yield;}C.anda=null;C.olha={x:B.cx,y:B.cy};yield*this.espera(0.45);
+    // o fio de magia chega ao cristal, e o coração bate três vezes
+    C.estende=true;this.fio=0;this.sfx('ceFio',null,1);t=0;while(t<0.9){t+=yield;this.fio=Math.min(1,t/0.9);}C.camera(B.cx,B.cy-64,1.35,1.9);
+    for(let i=0;i<3;i++){this.sfx('ceBatida',null,0.7+i*0.25);this.brilho=0.5+i*0.3;g.camera.addTrauma(0.1+i*0.07);for(let k=0;k<2+i*2;k++)this.fx('dust',B.cx+(Math.random()-0.5)*190,B.cy-8,70+Math.random()*120,{scale:0.9});yield*this.espera(0.95-i*0.17);}
+    // um instante de silêncio. Depois, os olhos
+    C.estende=false;this.fio=-1;yield*this.espera(0.55);C.camera(B.cx,B.cy-150,1.5,5);this.sfx('cvWake',null,1);t=0;while(t<0.35){t+=yield;this.olho=Math.min(1,t/0.35);}yield*this.espera(0.75);
+    // ele se levanta
+    C.camera(B.cx,B.cy-84,0.98,1.7);this.sfx('coCrack',null,1);g.camera.addTrauma(0.5);t=0;let n=0;while(t<1.9){t+=yield;this.rk=smooth01(Math.min(1,t/1.9));this.ox=Math.sin(t*60)*1.8*(1-this.rk);if((n+=1)%3===0)this.fx('dust',B.cx+(Math.random()-0.5)*240,B.cy-8,40+Math.random()*190,{scale:1.2});if(n%16===0)g.objects.burst(B.cx+(Math.random()-0.5)*190,B.cy-4,60+Math.random()*130,'pedra',3,9);g.camera.trauma=Math.max(g.camera.trauma,0.24);}this.ox=0;this.rk=1;
+    for(const f of this.punhos){f.bater(B.cx+f.s*112,B.cy+46,0.5);yield*this.espera(0.42);}yield*this.espera(0.4);
+    // o rugido empurra a heroína
+    Musica(1,0.15);this.calada=false;this.ruge();this.sfx('coSlam',null,0.6);if(p.kv){p.kv.y+=150;}this.sopro=1;yield*this.espera(0.3);C.titulo('Colosso de Pedra','O guardião da montanha');yield*this.espera(2.3);this.fimAbertura();},
+  fimAbertura(){const g=this.g,p=this.p;this.rk=1;this.olho=1;this.ox=0;this.fio=-1;this.calada=false;for(const f of this.punhos)f.solta();p.combat.status.remove('invulneravel');p.combat.status.add('invulneravel',{dur:1,source:'apresentação'});this.V.s.abriu=true;this.V.save();g.cena.acaba();this.trans=false;
+    g.hud.toast('Desvie dos avisos no chão','As placas protegem o peito. Quando elas abrirem, ataque o cristal!');this.safeT=1;this.run=(function*(L){yield*L.espera(0.6);yield*L.mente();})(this);},
+  // ---- depois: o golpe final, a queda, o silêncio e o coração que passa para ela
+  *desfecho(){const g=this.g,B=CAVE.boss,V=this.V,C=g.cena,p=this.p;this.fim=true;V.s.venceu=true;V.save();this.limpa();for(const f of this.punhos)f.solta();p.combat.status.add('invulneravel',{dur:40,source:'cena'});
+    C.comeca(B.cx,B.cy-92,1.25,()=>this.fimDesfecho());C.cam.v=9;C.olha={x:B.cx,y:B.cy};Musica(0,0.1);C.lento=0.07;C.branco=0.85;this.flash=1;this.sfx('ceGolpe',null,1);this.tired=9;yield*this.espera(0.045);C.lento=0.35;yield*this.espera(0.25);C.lento=1;
+    // a luz procura saída pelas rachaduras
+    this.sfx('coRoar',null,0.9);let t=0,k=0;this.feixes=0.01;while(t<2.5){const d=yield;t+=d;this.feixes=t/2.5;this.ox=Math.sin(t*58)*(0.8+t);this.brilho=0.5+t/2.5*1.3;if((k+=d)>0.2){k=0;const x=B.cx+(Math.random()-0.5)*170,z=30+Math.random()*170;this.fx('cBurstSmall',x,B.cy,z);g.objects.burst(x,B.cy-4,z,'pedra',3,12);this.sfx('cvRock',B,0.7);g.camera.addTrauma(0.17);}}
+    C.branco=1;this.flash=1.4;this.sfx('coSlam',null,1);this.sfx('cvCrystal',null,1);g.camera.addTrauma(0.9);XLIGHT.add({x:B.cx,y:B.cy-110,r:460,a:1,dur:1.4,col:'255,190,180'});VFX.embers(g.combat.fx,B.cx,B.cy-30,100,VFX_PAL.absoluto,V.live.cheap?24:60,{min:70,spd:280,up:240,grav:150,life:2});this.feixes=0;C.camera(B.cx,B.cy-30,1.15,1.4);
+    t=0;while(t<1.6){t+=yield;const u=Math.min(1,t/1.6);this.sink=u*u;this.ox=Math.sin(t*50)*3*(1-u);if(Math.random()<0.6){g.objects.burst(B.cx+(Math.random()-0.5)*220,B.cy,20+90*(1-u),'pedra',2,16);this.fx('slam',B.cx+(Math.random()-0.5)*200,B.cy,4);}}
+    this.cai();for(let i=0;i<12;i++)this.fx('dust',B.cx+(Math.random()-0.5)*250,B.cy+Math.random()*14,6+Math.random()*50,{scale:1.5});
+    // silêncio: ela se aproxima, e uma faísca sobe dos restos
+    C.camera(B.cx,B.cy+20,1.55,1.3);C.anda=this.dentro(B.cx,B.cy+58);yield*this.espera(1.1);this.coraT={x:B.cx,y:B.cy+4,z:34,s:0};this.sfx('ceCoracao',null,1);t=0;while(t<1.5||C.anda&&t<3.4){t+=yield;const u=smooth01(Math.min(1,t/1.5));this.coraT.s=u;this.coraT.z=34+38*u;}C.anda=null;C.olha={x:B.cx,y:B.cy};
+    C.estende=true;yield*this.espera(0.5);const H=this.coraT,z0=H.z,x0=H.x,y0=H.y;t=0;while(t<0.95){t+=yield;const u=Math.min(1,t/0.95),e=u*u;H.x=lerp(x0,p.x,e);H.y=lerp(y0,p.y+1,e);H.z=lerp(z0,16,e)+Math.sin(u*Math.PI)*12;H.s=1-0.55*e;}
+    // ela o recebe
+    this.coraT=null;C.estende=false;this.anel=0.01;this.sfx('cvHeal',null,1);this.sfx('cvCrystal',null,0.8);g.camera.addTrauma(0.3);XLIGHT.add({x:p.x,y:p.y-12,r:230,a:0.9,dur:1.6,col:cenaCor(g)[0]});VFX.embers(g.combat.fx,p.x,p.y,16,VFX_PAL.caos,V.live.cheap?14:34,{min:30,spd:130,up:130,grav:40,life:1.6});this.recebe();if(!Music.sting('triunfo'))Musica(1,1.5);C.titulo('O coração da montanha','+30 de vida máxima e +30 de energia máxima');yield*this.espera(3.4);this.fimDesfecho();},
+  // o corpo dá lugar aos restos, com a luta ainda ligada para a cena continuar
+  cai(){if(this.caiu)return;this.caiu=true;this.rk=0;this.sink=0;this.ruina();},
+  recebe(){if(this.ganhou)return;this.ganhou=true;this.premio();const A=this.p.combat.attrs;A.hp=A.get('hpMax');A.en=A.get('enMax');if(typeof repAdd==='function')repAdd(this.g,30,'colosso');},
+  fimDesfecho(){const g=this.g,p=this.p;g.cena.toca=!g.cena.pulou;this.cai();this.recebe();this.feixes=0;this.coraT=null;this.acaba();this.rk=0;this.retomar=1;this.zera();this.caiu=this.ganhou=false;g.cena.acaba();p.combat.status.remove('invulneravel');p.combat.status.add('invulneravel',{dur:1,source:'apresentação'});g.hud.toast('O Colosso caiu','A porta do salão está aberta. A caverna, enfim, está em silêncio.');},
+  // ---- desenho das cenas, por cima das pessoas
+  cenaOver(c,t){const g=this.g,B=CAVE.boss,C=g.cena,p=this.p,cor=cenaCor(g);if(!C.on)return;const cx=B.cx+this.ox,cy=B.cy-122;c.save();c.globalCompositeOperation='lighter';c.lineCap='round';
+    if(this.fio>0){const q=handSocket(p,1),x0=q.x,y0=q.y-q.z,n=18,m=Math.max(1,Math.round(n*this.fio));for(const[w,a,col]of[[6,0.3,cor[0]],[1.8,0.95,cor[1]]]){c.strokeStyle=`rgba(${col},${a})`;c.lineWidth=w;c.beginPath();for(let i=0;i<=m;i++){const u=i/n,s=Math.sin(u*Math.PI);c.lineTo(lerp(x0,cx,u)+Math.sin(u*9-t*7)*6*s,lerp(y0,cy,u)+Math.cos(u*7-t*5)*3*s);}c.stroke();}VFX.glow(c,x0,y0,18,cor[0],0.9);const u=this.fio;VFX.glow(c,lerp(x0,cx,u),lerp(y0,cy,u),22,cor[0],0.9);}
+    if(this.feixes>0){const f=this.feixes,N=this.V.live.cheap?7:12;for(let i=0;i<N;i++){const ok=clamp(f*1.5-i/N,0,1);if(ok<=0)continue;const a=i*2.399+Math.sin(t*0.9+i)*0.12,w=0.035+0.05*fract(i*0.37),R=120+260*ok;const G=c.createRadialGradient(cx,cy,6,cx,cy,R);G.addColorStop(0,`rgba(255,240,225,${0.75*ok})`);G.addColorStop(0.35,`rgba(255,110,110,${0.34*ok})`);G.addColorStop(1,'rgba(255,40,70,0)');c.fillStyle=G;c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+Math.cos(a-w)*R,cy+Math.sin(a-w)*R);c.lineTo(cx+Math.cos(a+w)*R,cy+Math.sin(a+w)*R);c.fill();}}
+    if(this.sopro>0){const u=1-this.sopro;for(const o of[0,0.16,0.32]){const r=clamp(u-o,0,1);if(r<=0)continue;c.strokeStyle=`rgba(255,214,200,${0.5*(1-r)})`;c.lineWidth=5*(1-r)+1;c.beginPath();c.ellipse(B.cx,B.cy-150,40+r*420,26+r*270,0,0,TAU);c.stroke();}}
+    const H=this.coraT;if(H&&H.s>0.01){const y=H.y-H.z,b=0.75+0.25*Math.sin(t*5),s=H.s;VFX.glow(c,H.x,y,58*s,'255,50,80',0.6*b);VFX.glow(c,H.x,y,24*s,'255,190,190',0.9*b);c.globalCompositeOperation='source-over';c.save();c.translate(H.x,y+Math.sin(t*2.2)*1.5);c.rotate(Math.sin(t*1.4)*0.16);c.scale(s,s);drawCrystal(c,0,7.5,15,5.2,0,CRYSTAL_COL.rubro);c.scale(1,-1);drawCrystal(c,0,-7.5,6.5,5.2,0,CRYSTAL_COL.rubro);c.restore();c.globalCompositeOperation='lighter';}
+    if(this.anel>0){const u=this.anel,y=p.y-10;for(const o of[0,0.2]){const r=clamp(u-o,0,1);if(r<=0||r>=1)continue;c.strokeStyle=`rgba(${cor[1]},${0.8*(1-r)})`;c.lineWidth=3.5*(1-r)+0.5;c.beginPath();c.ellipse(p.x,y,8+r*130,6+r*96,0,0,TAU);c.stroke();}VFX.glow(c,p.x,y,70*(1-u)+20,cor[0],0.8*(1-u));}
+    c.restore();},
+});
+{const IN=Game.prototype.bindUI;Game.prototype.bindUI=function(...a){const r=IN.apply(this,a);if(!this.cena)this.cena=new Cena(this);return r;};
+ const P=ColossusFight.prototype,DS=P.despertar,MO=P.morre,UP=P.update,OV=P.over,DE=P.desiste;
+ // o clarão vem depois da escuridão da caverna; os feixes, o coração e o anel abrem luz nela
+ const AR=CaveLive.prototype.air;CaveLive.prototype.air=function(c,v,t){AR.call(this,c,v,t);const C=this.g.cena,br=C&&C.on?Math.min(1,C.branco)*(FXOPT.flash<0.6?0.3:1):0;if(br>0.01){c.globalCompositeOperation='source-over';c.fillStyle=`rgba(255,238,234,${br})`;c.fillRect(v.x-20,v.y-20,v.w+40,v.h+40);}};
+ const LZ=P.luz;P.luz=function(hole){LZ.call(this,hole);const B=CAVE.boss,p=this.p;if(!this.g.cena.on)return;if(this.fio>0)hole(lerp(p.x,B.cx,0.5),lerp(p.y,B.cy-120,0.5),150,0.5);if(this.feixes>0)hole(B.cx,B.cy-120,420,0.9*this.feixes);if(this.coraT)hole(this.coraT.x,this.coraT.y-this.coraT.z,120,0.8*this.coraT.s);if(this.anel>0)hole(p.x,p.y-10,200,0.8*(1-this.anel));};
+ // a cena completa só na primeira vez; nas outras, a apresentação curta
+ P.despertar=function(ph){if(ph>1||this.V.s.abriu)return DS.call(this,ph);this.calada=true;return this.abertura();};
+ P.morre=function(){return this.V.s.venceu?MO.call(this):this.desfecho();};
+ P.update=function(dt){const C=this.g.cena;if(C.on){const d=dt/C.lento;C.passo(d);this.sopro=Math.max(0,(this.sopro||0)-dt*0.8);if(this.anel>0)this.anel=this.anel+dt*0.8>=1?0:this.anel+dt*0.8;if(C.pulou&&C.fim){const f=C.fim;C.fim=null;this.run=null;f();if(!this.on)return;}}return UP.call(this,dt);};
+ P.over=function(c,t){OV.call(this,c,t);this.cenaOver(c,t);};
+ P.desiste=function(){if(this.g.cena.on)this.g.cena.acaba();return DE.call(this);};
+ // durante a cena ela não recebe comandos; só a pausa e o pular funcionam
+ const IT=PlayerController.prototype.intent;PlayerController.prototype.intent=function(a){const it=IT.call(this,a),C=this.g.cena;return C&&C.on&&a===this.g.player?C.intent(a,it):it;};
+ const PC=CombatSystem.prototype.playerControl;CombatSystem.prototype.playerControl=function(dt){const C=this.g.cena;if(C&&C.on)return;return PC.call(this,dt);};
+ const HA=Game.prototype.handleActions;Game.prototype.handleActions=function(){const C=this.cena;if(C&&C.on&&this.state==='playing'){const q=this.input.queue;if(q.some(a=>a.action==='confirm'))C.pula();this.input.queue=q.filter(a=>a.action==='pause'||a.action==='perf');}return HA.call(this);};
+ const FU=Game.prototype.fixedUpdate;Game.prototype.fixedUpdate=function(dt){const C=this.cena;return FU.call(this,C&&C.on?dt*C.lento:dt);};
+ const UI=Game.prototype.updateInteraction;Game.prototype.updateInteraction=function(dt){if(this.cena&&this.cena.on){this.fPress=null;this.prompt=this.promptHint='';return;}return UI.call(this,dt);};}
 
 /* ---------- 8ZH. TRILHA SONORA (V0.18) ----------
    Músicas originais, compostas aqui e tocadas por instrumentos sintetizados (nenhum arquivo de áudio). Cada faixa é renderizada uma vez
@@ -13952,7 +14057,7 @@ const Music={
   // toque curto: a trilha abaixa enquanto ele soa
   sting(id){const A=this.ctx,b=this.buf.get(id);if(!A||!b||!this.mix||A.state!=='running')return false;const n=A.currentTime,s=A.createBufferSource(),p=this.mix.gain,d=b.duration;s.buffer=b;s.connect(this.out);s.start(n);p.cancelScheduledValues(n);p.setValueAtTime(p.value,n);p.linearRampToValueAtTime(0.22,n+0.12);p.setValueAtTime(0.22,n+d*0.5);p.linearRampToValueAtTime(1,n+d*0.95);this.last=id;return true;},
   // que música combina com o momento
-  pick(g){const M=g.abilities,A=M&&M._abs,V=g.cave,L=V&&V.luta;this.chefe=!!(L&&(L.on||V.inside&&g.player&&g.player.y<CAVE.door.cy));if(L&&L.on)return L.fim?'caverna':'chefe'+L.ph;if(g.state==='playing'||g.state==='paused'){if(A&&(A.active||A.bm||A.pre))return'caos';if(this.hold>0)return V&&V.inside?'gruta':'luta';}if(V&&V.inside)return'caverna';const N=g.life&&GAMEOPT.ceu?g.life.night:0;return N>(this.want==='noite'?0.4:0.6)?'noite':'cidade';},
+  pick(g){const M=g.abilities,A=M&&M._abs,V=g.cave,L=V&&V.luta;this.chefe=!!(L&&(L.on||V.inside&&g.player&&g.player.y<CAVE.door.cy));if(L&&L.on)return L.fim||L.calada?'caverna':'chefe'+L.ph;if(g.state==='playing'||g.state==='paused'){if(A&&(A.active||A.bm||A.pre))return'caos';if(this.hold>0)return V&&V.inside?'gruta':'luta';}if(V&&V.inside)return'caverna';const N=g.life&&GAMEOPT.ceu?g.life.night:0;return N>(this.want==='noite'?0.4:0.6)?'noite':'cidade';},
   fight(g){const p=g.player;if(g.state!=='playing'||!p||!g.combat)return false;for(const e of g.combat.enemies)if(e.combat.alive&&e.target===p&&!e._cap&&Math.hypot(e.x-p.x,e.y-p.y)<340)return true;return false;},
   tick(g,dt){const S=g.sfx||g.combat&&g.combat.sfx;if(!S||!S.ctx||this.dead>3)return;this.start(S);if(!this.out)return;if((this.acc=(this.acc||0)+dt)<0.2)return;const d=this.acc;this.acc=0;
     this.hold=this.fight(g)?5:g.state==='playing'?Math.max(0,this.hold-d):this.hold;const id=this.want=this.pick(g),on=!S.muted&&!document.hidden,quiet=g.state==='paused'||g.state==='catalog'||g.state==='circle'?0.5:1,v=on?MUSOPT.vol*0.55*quiet:0;if(v!==this.v){this.v=v;const n=this.ctx.currentTime,p=this.out.gain;p.cancelScheduledValues(n);p.setValueAtTime(p.value,n);p.linearRampToValueAtTime(v,n+0.25);}

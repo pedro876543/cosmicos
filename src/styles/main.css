@@ -216,3 +216,8 @@ body.cena .hud,body.cena #touch{opacity:0!important;transition:opacity .4s}
 #chefe .cb{position:relative;height:13px;margin-top:4px;border-radius:7px;overflow:hidden;background:rgba(12,6,14,.86);border:1px solid rgba(255,150,150,.5)}#chefe .cb i,#chefe .cb u{position:absolute;left:0;top:0;bottom:0;width:100%}#chefe .cb u{background:#ffd9a0;opacity:.8}#chefe .cb i{background:linear-gradient(#ff5a6e,#a80f26)}#chefe.aberto .cb i{background:linear-gradient(#ffd27a,#e0562a)}#chefe .cb s{position:absolute;top:0;bottom:0;width:2px;background:rgba(10,4,12,.9)}
 #chefe .ce{height:4px;margin-top:3px;border-radius:2px;overflow:hidden;background:rgba(12,6,14,.7)}#chefe .ce i{display:block;height:100%;width:0;background:#9fe2b8}#chefe.aberto .ce i{background:#ffd27a}
 body.chefe #toast{top:74px}
+/* cenas em que a heroína age sozinha (08zl) */
+body.cena-trava #touch{pointer-events:none}body.cena-trava #touch *{pointer-events:none}
+body.cena-trava #caveTitle div{opacity:0;transition:opacity .6s}body.cena-trava #caveTitle.tit div{opacity:1}
+#cenaPular{display:none;position:fixed;z-index:31;right:calc(18px + var(--sr,0px));bottom:calc(10px + var(--sb,0px));min-height:44px;padding:0 18px;border-radius:22px;border:1px solid rgba(255,220,214,.45);background:rgba(12,6,14,.72);color:#ffe3dc;font:600 14px/1 inherit;font-family:inherit;cursor:pointer}
+body.cena-trava #cenaPular{display:block}

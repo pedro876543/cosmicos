@@ -1,5 +1,19 @@
 # Changelog
 
+## V0.19.1 · Living City — Colosso mais justo e cenas da luta (02/01/2027)
+- **Cena de abertura (`08zl-colosso-cenas.js`), só na primeira luta:** ela toca o cristal com a magia, o coração bate três vezes, os olhos
+  acendem, ele se levanta e ruge. Nas outras tentativas a apresentação é curta (antes, a da fase 1 repetia inteira a cada derrota).
+- **Cena de desfecho, só na primeira vitória:** o tempo desacelera no golpe final, a luz sai pelas rachaduras, ele desaba e o coração passa
+  para a heroína. A vitória é salva no começo da cena.
+- As duas podem ser puladas (botão Pular; Enter no computador) e pausadas. Comandos ficam travados até o fim.
+- **Queda sem castigo duplo:** ao ser derrubada, ela não se fere no chão nem por 0,7 s depois de levantar. Antes, um punho levava aos
+  seguintes e a vida inteira ia embora de uma vez.
+- **Punhos:** param de seguir a heroína um tempo fixo antes do golpe (0,46 / 0,43 / 0,37 s). Na fase 3 sobravam 0,29 s, menos do que ela
+  leva para correr para fora da área.
+- **Sequência de punhos:** só o último solta onda de choque. Na fase 3 são 3 punhos (4 no Difícil).
+- Tranquilo e Normal: pausas e ponto fraco aberto 10% mais longos, e menos pedras na fase 3. A vida do chefe não mudou. Números em `COLOSSO_DIF`.
+- **Testes:** `tests/luta_colosso.py` (robô que joga como uma pessoa, para medir a dificuldade) e `tests/cenas_colosso.py`.
+
 ## V0.19 · Living City — A luta do colosso e tela deitada automática (02/01/2027)
 - **Colosso de Pedra (`08zk-colosso-luta.js`):** F no salão desperta o chefe. Três fases (O despertar, Fúria, Desespero), todo ataque avisado
   no chão: punhos que se soltam dos braços, varrida, tremor com pedras, raio do cristal, fragmentos, fendas no chão, espiral de esferas.

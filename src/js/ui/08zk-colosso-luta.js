@@ -4,7 +4,9 @@
    cansa ou perde o equilíbrio, as placas abrem e o cristal vira o ponto fraco. Poderes de controle não o prendem: tiram equilíbrio.
    O alvo dos poderes é `ColossusCore`, um inimigo grande e parado que nenhum poder consegue mover, remover ou converter.
    O roteiro dos ataques usa geradores: `yield` espera o próximo passo da simulação. */
-const COLOSSO={nomes:['','O despertar','Fúria','Desespero'],vida:{tranquilo:1500,normal:2000,dificil:2500},corte:[0,1,0.66,0.33],pausa:[0,1.15,0.9,0.7],aviso:[0,1.15,1,0.9],aberto:[0,6,5.4,5],
+// números por dificuldade: vida, quanto antes do golpe o punho para de seguir (segundos) e multiplicadores da pausa entre ataques e do ponto fraco aberto
+const COLOSSO_DIF={tranquilo:{vida:1500,trava:0.46,pausa:1.1,aberto:1.1,teto:1.5,punhos:3},normal:{vida:2000,trava:0.43,pausa:1.1,aberto:1.1,teto:1.25,punhos:3},dificil:{vida:2500,trava:0.37,pausa:0.95,aberto:1,teto:1,punhos:4}};
+const COLOSSO={folego:0.7,nomes:['','O despertar','Fúria','Desespero'],corte:[0,1,0.66,0.33],pausa:[0,1.15,0.9,0.7],aviso:[0,1.15,1,0.9],aberto:[0,6,5.4,5],
   // tremor sempre cansa o colosso: é a chance de atacar o cristal
   roteiro:[[],['punho','varre','punho','tremor'],['raio','punho2','fragmentos','varre','tremor'],['espiral','punho2','fissura','raio','varre2','tremor']]};
 ENEMY_TYPES.cvFragmento=Object.assign({},ENEMY_TYPES.brawler,{label:'Fragmento do colosso',short:'Criatura de pedra',hp:44,scale:0.74,build:1.25,walk:70,run:150,radius:6,attack:Object.assign({},ENEMY_TYPES.brawler.attack,{name:'Cabeçada de pedra',damage:9}),
@@ -59,7 +61,7 @@ class ColossusFist{
   solta(){if(this.m!=='casa'&&this.m!=='volta')Object.assign(this,{m:'volta',t:0,x0:this.x,y0:this.y,z0:this.z});}
   update(dt){const L=this.L,p=L.p;this.t+=dt;const u=clamp(this.t/(this.dur||1),0,1);
     if(this.m==='casa'){const h=this.home();this.x=h.x;this.y=h.y;this.z=0;this.rot=0;}
-    else if(this.m==='mira'){const o=this.o;if(!o.fixo&&u<0.66){const q=L.dentro(p.x+(p.vx||0)*0.18+(o.dx||0),p.y+(p.vy||0)*0.18+(o.dy||0));this.tx=damp(this.tx,q.x,9,dt);this.ty=damp(this.ty,q.y,9,dt);}const k=smooth01(Math.min(1,u*1.5)),f=u>0.86?(u-0.86)/0.14:0;this.x=lerp(this.x0,this.tx,k);this.y=lerp(this.y0,this.ty,k);this.z=lerp(this.z0,o.tremor?95:150,k)*(1-f*f);this.rot=Math.sin(this.t*26)*0.03*k*(1-f);
+    else if(this.m==='mira'){const o=this.o;if(!o.fixo&&u<0.66&&this.dur-this.t>L.N.trava){const q=L.dentro(p.x+(p.vx||0)*0.18+(o.dx||0),p.y+(p.vy||0)*0.18+(o.dy||0));this.tx=damp(this.tx,q.x,9,dt);this.ty=damp(this.ty,q.y,9,dt);}const k=smooth01(Math.min(1,u*1.5)),f=u>0.86?(u-0.86)/0.14:0;this.x=lerp(this.x0,this.tx,k);this.y=lerp(this.y0,this.ty,k);this.z=lerp(this.z0,o.tremor?95:150,k)*(1-f*f);this.rot=Math.sin(this.t*26)*0.03*k*(1-f);
       if(u>=1){this.z=0;this.rot=0;this.m='preso';this.t=0;this.dur=o.tremor?0.28:1.05;L.impacto(this,o);}}
     else if(this.m==='preso'){if(this.t>=this.dur)this.solta();}
     else if(this.m==='arma'){const k=smooth01(Math.min(1,u*1.6));this.x=lerp(this.x0,this.tx,k);this.y=lerp(this.y0,this.ty,k);this.z=lerp(this.z0,0,k)+Math.sin(Math.min(1,u*1.6)*Math.PI)*90;this.rot=-this.s*0.25*k+(u>0.7?Math.sin(this.t*40)*0.03:0);if(u>=1){this.m='varre';this.t=0;this.dur=0.66;L.sfx('coSweep',this,1);}}
@@ -80,6 +82,7 @@ class ColossusFight{
     if(V.s.venceu)this.ruina(true);this.premio();}
   zera(){this.ondas=[];this.caminhos=[];this.brasas=[];this.fendas=[];this.cria=[];this.tired=0;this.open=0;this.eq=0;this.ox=0;this.flash=0;this.janela=0;this.safeT=0;this.rocT=3;this.olho=0;this.run=null;this.i=0;this.trans=false;this.alfa=1;this.sink=0;this.raioV=null;this.cara=0;for(const f of this.punhos)f.reset();}
   get p(){return this.g.player;}
+  get N(){return COLOSSO_DIF[this.dif]||COLOSSO_DIF.tranquilo;} // a dificuldade vale do começo ao fim da tentativa
   sfx(k,at,g){this.g.combat.sfx.play(k,at||null,g);}
   fx(k,x,y,z,o){this.g.combat.fx.burst(k,x,y,z||0,o||{});}
   // ---- medidas do salão
@@ -99,7 +102,7 @@ class ColossusFight{
   impacto(f,o){const g=this.g,p=this.p,r=o.tremor?34:46;f.x=f.tx;f.y=f.ty;this.sfx('coSlam',f,1);g.camera.addTrauma(o.tremor?0.34:0.46);this.fx('slam',f.x,f.y,2,{scale:1.5});g.objects.burst(f.x,f.y,2,'pedra',this.V.live.cheap?6:14,16);XLIGHT.add({x:f.x,y:f.y,r:120,a:0.6,dur:0.35,col:'255,120,80'});
     if((p.z||0)<30&&Math.hypot(p.x-f.x,(p.y-f.y)*1.25)<r+4)this.fere(o.tremor?16:26,{x:f.x,y:f.y,knock:300,down:true,label:'Punho de pedra'});if(o.tremor?o.onda:!o.seca)this.ondas.push({x:f.x,y:f.y,r:r*0.8,max:o.onda||(this.ph>1?170:135),hit:false});}
   // ---- início, fim e reinício
-  start(){const g=this.g,V=this.V,B=CAVE.boss,p=this.p;if(this.on||V.busy)return'';if(!p.combat.alive)return'';if(p.y>CAVE.door.cy-30)return'Entre no salão primeiro.';const ph=B.morto?1:this.retomar;this.max=COLOSSO.vida[GAMEOPT.dif]||1500;this.zera();this.fim=false;this.ph=ph;this.on=true;B.morto=false;B.rig=this;B.eye=0;
+  start(){const g=this.g,V=this.V,B=CAVE.boss,p=this.p;if(this.on||V.busy)return'';if(!p.combat.alive)return'';if(p.y>CAVE.door.cy-30)return'Entre no salão primeiro.';const ph=B.morto?1:this.retomar;this.dif=GAMEOPT.dif;this.max=this.N.vida;this.zera();this.fim=false;this.ph=ph;this.on=true;B.morto=false;B.rig=this;B.eye=0;
     this.core=new ColossusCore(this,B.cx,B.cy-14);this._set=true;this.core.combat.attrs.hp=Math.round(this.max*COLOSSO.corte[ph]);this._set=false;this.fant=this.core.combat.attrs.hp/this.max;this.trans=true;
     CAVE.door.setOpen(g.world,false);V.nav();g.objects.restoreRegion(this.area());document.body.classList.add('chefe');this.el.style.display='block';this.rotulo(false);this.run=this.despertar(ph);this.hud(0);return'O chão estremece. As correntes se partem.';}
   // durante a luta ele não é um objeto para inspecionar
@@ -116,17 +119,18 @@ class ColossusFight{
   // ---- roteiro
   *espera(s){let t=0;while(t<s)t+=yield;}
   *livre(){while(!this.punhos.every(f=>f.livre))yield;}
-  *despertar(ph){const B=CAVE.boss,g=this.g,V=this.V,curto=ph>1;this.inteiro();this.p.combat.status.add('invulneravel',{dur:curto?2.6:4.6,source:'apresentação'});V.live.look(B.cx,B.cy-112,curto?2.4:4.4,curto?'Colosso de Pedra':'O Colosso desperta',curto?COLOSSO.nomes[ph]:'Mil anos de silêncio acabaram agora.');this.sfx('coCrack',null,1);g.camera.addTrauma(0.4);
+  *despertar(ph){const B=CAVE.boss,g=this.g,V=this.V,curto=ph>1||V.s.abriu;this.inteiro();this.p.combat.status.add('invulneravel',{dur:curto?2.6:4.6,source:'apresentação'});V.live.look(B.cx,B.cy-112,curto?2.4:4.4,curto?'Colosso de Pedra':'O Colosso desperta',curto?COLOSSO.nomes[ph]:'Mil anos de silêncio acabaram agora.');this.sfx('coCrack',null,1);g.camera.addTrauma(0.4);
     const d=curto?0.9:2;let t=0;while(t<d){t+=yield;this.rk=smooth01(Math.min(1,t/d));this.olho=this.rk;this.ox=Math.sin(t*60)*1.6*(1-this.rk);if(Math.random()<0.3)this.fx('dust',B.cx+(Math.random()-0.5)*230,B.cy-8,60+Math.random()*150,{scale:1.1});}
     this.rk=1;this.ox=0;this.ruge();yield*this.espera(curto?1:1.9);this.trans=false;if(!curto)g.hud.toast('Desvie dos avisos no chão','As placas protegem o peito. Quando elas abrirem, ataque o cristal!');this.run=this.mente();}
   ruge(){const B=CAVE.boss;this.sfx('coRoar',null,1);this.g.camera.addTrauma(0.7);this.grito=1;for(let i=0;i<10;i++)this.fx('dust',B.cx+(Math.random()-0.5)*260,B.cy+10,20+Math.random()*120,{scale:1.2});}
-  *mente(){yield*this.espera(0.9);for(;;){while(!this.p.combat.alive)yield;const R=COLOSSO.roteiro[this.ph],k=R[this.i++%R.length];yield*this['a_'+k]();yield*this.espera(COLOSSO.pausa[this.ph]);}}
+  *mente(){yield*this.espera(0.9);for(;;){while(!this.p.combat.alive)yield;const R=COLOSSO.roteiro[this.ph],k=R[this.i++%R.length];yield*this['a_'+k]();yield*this.espera(COLOSSO.pausa[this.ph]*this.N.pausa);}}
   *a_punho(){const A=COLOSSO.aviso[this.ph],[a,b]=Math.random()<0.5?this.punhos:this.punhos.slice().reverse();a.golpe(A,{seca:this.ph<2});yield*this.espera(0.85);b.golpe(A);yield*this.livre();}
-  *a_punho2(){const A=COLOSSO.aviso[this.ph];for(let n=0;n<(this.ph>2?4:3);n++){const f=this.punhos[n%2];while(!f.livre)yield;f.golpe(A*0.94);yield*this.espera(0.62);}yield*this.livre();}
+  // só o último punho da sequência solta onda: com uma por punho, a energia não dava para todas as esquivas
+  *a_punho2(){const A=COLOSSO.aviso[this.ph];const N=this.ph>2?this.N.punhos:3;for(let n=0;n<N;n++){const f=this.punhos[n%2];while(!f.livre)yield;f.golpe(A*0.94,{seca:n<N-1});yield*this.espera(0.62);}yield*this.livre();}
   *a_varre(){const p=this.p,f=this.punhos[p.x<this.H.x?0:1],y=this.dentro(p.x,p.y).y;f.varrer(y,COLOSSO.aviso[this.ph]+0.1);yield*this.livre();}
   *a_varre2(){const p=this.p,y=this.dentro(p.x,p.y).y,o=y>this.H.y+40?-88:88;this.punhos[0].varrer(y,1);yield*this.espera(0.55);this.punhos[1].varrer(this.dentro(this.H.x,y+o).y,1);yield*this.livre();}
   *a_tremor(){const B=CAVE.boss,L=this.V.live,n=this.ph>1?4:3,p=this.p;for(let i=0;i<n;i++){const ult=i===n-1;this.punhos.forEach(f=>f.bater(B.cx+f.s*74,B.cy+34,ult?0.85:0.62));if(ult)this.punhos[0].o.onda=250;yield*this.espera(ult?0.85:0.62);const q=this.dentro(p.x+(p.vx||0)*0.5,p.y+(p.vy||0)*0.5);if(L.safe(q.x,q.y))this.pedra(q.x,q.y);for(let k=0;k<this.ph;k++){const a=Math.random()*TAU,w=this.dentro(p.x+Math.cos(a)*90,p.y+Math.sin(a)*70);if(L.safe(w.x,w.y))this.pedra(w.x,w.y);}while(this.punhos.some(f=>f.m==='preso'))yield;}
-    yield*this.cansa(COLOSSO.aberto[this.ph]);}
+    yield*this.cansa(COLOSSO.aberto[this.ph]*this.N.aberto);}
   pedra(x,y){this.V.live.rockFall(x,y,{src:this.core,dmg:13,dur:1.2});}
   // placas abertas: o cristal fica exposto
   *cansa(d){for(const f of this.punhos)f.solta();this.tired=d;this.eq=0;this.sfx('coOpen',null,1);const B=CAVE.boss;this.g.combat.fx.text(B.cx,B.cy-60,120,'PONTO FRACO',  '#ffd27a',16);if(!this.avisou){this.avisou=true;this.g.hud.toast('O cristal está exposto!','Ataque agora: o dano é muito maior.');}while(this.tired>0)this.tired-=yield;this.tired=0;this.sfx('coClose',null,1);this.g.camera.addTrauma(0.15);yield*this.espera(0.35);}
@@ -151,6 +155,8 @@ class ColossusFight{
     setTimeout(()=>{V.live.endLook();if(V.foc)g.camera.setFocus(V.foc,0.9);g.hud.toast('O Colosso caiu',novo?'Você absorveu o coração dele: +30 de vida máxima e +30 de energia máxima.':'A caverna está em silêncio outra vez.');},1400);}
   // ---- passo da simulação
   update(dt){const g=this.g,p=this.p,B=CAVE.boss,C=g.combat;this.safeT-=dt;this.flash=Math.max(0,this.flash-dt*1.4);this.grito=Math.max(0,(this.grito||0)-dt*0.8);this.brilho=Math.max(0,(this.brilho||0)-dt*0.5);this.janela=Math.max(0,this.janela-dt*this.max*(this.open>0.5?0.13:0.05));
+    // caiu: nada a fere no chão nem nos primeiros instantes de pé. Sem isso, uma sequência de punhos tirava a vida inteira sem chance de reação
+    const cai=p.combat.status.list.get('derrubado');if(cai&&!this.caida)p.combat.status.add('invulneravel',{dur:cai.dur-cai.t+COLOSSO.folego,source:'fôlego'});this.caida=!!cai;
     const K=this.core,A=K.combat.attrs;K.hold();if(!C.enemies.includes(K)&&!this.fim)C.enemies.push(K);
     if(!this.trans&&!this.fim){if(A.hp<=0){this.run=this.morre();}else if(this.ph<3&&A.hp<=this.piso()+0.5)this.run=this.muda(this.ph+1);else if(this.eq>=100&&this.tired<=0){const S=this;S.run=(function*(){C.fx.text(B.cx,B.cy-60,140,'Desequilibrado!','#9fe2b8',14);S.ondas=[];S.caminhos=[];yield*S.cansa(4.2);S.run=S.mente();})();}}
     if(this.eq>0&&this.tired<=0)this.eq=Math.max(0,this.eq-dt*2.2);
@@ -165,7 +171,7 @@ class ColossusFight{
     for(const b of this.brasas){b.t+=dt;if(!b.so&&b.t<b.d-0.25&&(p.z||0)<5&&Math.hypot(p.x-b.x,(p.y-b.y)*1.25)<13)this.fere(9,{x:b.x,y:b.y,type:'energetico',stagger:0,pausa:0.5,label:'Brasas'});}this.brasas=this.brasas.filter(b=>b.t<b.d);
     for(const f of this.fendas){f.t+=dt;if(!f.abriu&&f.t>=f.av){f.abriu=true;this.sfx('coSlam',null,0.9);g.camera.addTrauma(0.4);for(let i=1;i<f.P.length;i+=3)this.fx('cBurstSmall',f.P[i][0],f.P[i][1],4);}if(f.abriu&&f.t<f.av+f.d-0.4&&(p.z||0)<5&&p.combat.alive){let d=1e9;for(let i=1;i<f.P.length;i++)d=Math.min(d,segDist(p.x,p.y,f.P[i-1],f.P[i]));if(d<11)this.fere(14,{x:p.x-(p.vx||1),y:p.y-(p.vy||1),type:'energetico',stagger:0.05,knock:70,pausa:0.6,label:'Fenda de magia'});}}this.fendas=this.fendas.filter(f=>f.t<f.av+f.d);
     // desespero: o teto não para de cair
-    if(this.ph>2&&!this.trans&&!this.fim&&p.combat.alive&&(this.rocT-=dt)<=0){this.rocT=1.5+Math.random()*1.1;const a=Math.random()*TAU,d=Math.random()<0.35?8:60+Math.random()*130,q=this.dentro(p.x+Math.cos(a)*d,p.y+Math.sin(a)*d*0.8);if(this.V.live.safe(q.x,q.y))this.pedra(q.x,q.y);}
+    if(this.ph>2&&!this.trans&&!this.fim&&p.combat.alive&&(this.rocT-=dt)<=0){this.rocT=(1.5+Math.random()*1.1)*this.N.teto;const a=Math.random()*TAU,d=Math.random()<0.35?8:60+Math.random()*130,q=this.dentro(p.x+Math.cos(a)*d,p.y+Math.sin(a)*d*0.8);if(this.V.live.safe(q.x,q.y))this.pedra(q.x,q.y);}
     // o salão fica fechado durante a luta, e ninguém entra no corpo dele
     if(p.combat.alive){const out=p.y>CAVE.door.cy-14||!caveIn(p.x,p.y)||Math.abs(p.x-this.H.x)>CAVE.rooms.salao[2]+30;if(out){const q=caveW([CAVE.gate[0],CAVE.gate[1]-60]),f=g.world.findFree(q.x,q.y,p.radius+1);p.x=p.px=f.x;p.y=p.py=f.y;p.vx=p.vy=0;}if(p.y<B.cy+22&&Math.abs(p.x-B.cx)<132&&p.y>B.cy-90)p.y+=Math.min(6,B.cy+22-p.y);}
     this.quadro(dt);this.hud(dt);}
