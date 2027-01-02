@@ -141,7 +141,7 @@ class MiniHud{
 
 // 8U.4 Integração
 (function(){const css=document.createElement('style');css.textContent=`
-#catRing{position:fixed;inset:0;width:100vw;height:100vh;z-index:30;display:none;cursor:pointer}
+#catRing{position:fixed;inset:0;width:calc(100*var(--vw));height:calc(100*var(--vh));z-index:30;display:none;cursor:pointer}
 body.catOpen #hint,body.catOpen #abMini,body.catOpen #toast,body.catOpen #inspect{opacity:.15}
 #abRing{display:none!important}#abMini{display:none!important}
 #hint{top:244px!important;bottom:auto!important;right:10px!important}

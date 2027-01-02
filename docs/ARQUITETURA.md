@@ -76,6 +76,8 @@ falhas, exemplos, combinações, {r: requisitos, t: alvos do treino})`); o resta
 | world | 07a-caverna | Traçado e arte da caverna ao sul da cidade (`CAVE`, coordenadas locais; `caveW` converte): rocha, cristais, porta (`CaveGate`), selo (`CaveDoor`), colosso adormecido e pintura do chão (`caveBakeJobs`) |
 | ui | 08zi-caverna-jogo | `CaveSystem` (`g.cave`): passagem (estado `cave`), cidade suspensa, guardiões `cv*`, porta, reaparecimento, escuridão (`drawLight`), minimapa; `CAVE_OFF` = poderes bloqueados; progresso em `swp_caverna`. A cidade mede `CONFIG.world`; `world.height` inclui a caverna |
 | ui | 08zj-caverna-viva | `CaveLive` (`g.cave.live`): cristais, `rockFall(x,y,o)` (pedra com aviso, reutilizável), água, morcegos, veias, selos da porta, `look()` (câmera de apresentação) |
+| ui | 08zk-colosso-luta | `ColossusFight` (`g.cave.luta`): roteiro em geradores (`a_*`), `ColossusCore` (alvo dos poderes, `_big`), `ColossusFist`, desenho em peças (`drawBody`, `floor`, `over`), barra `#chefe`. Números em `COLOSSO` |
+| core | 01b-plataforma (`Gira`) | Tela deitada com o celular em pé. No CSS use `calc(N*var(--vw))`, nunca `Nvw`/`Nvh`; toques e medidas já chegam convertidos |
 | audio | 08zh-musica | `TRACKS` (partituras), `Orchestra` (instrumentos), `Music` (compõe em blocos num OfflineAudioContext, guarda em laço e troca conforme a situação); volume em `swp_musica`; `Tape` guarda as gravações (mudar uma partitura exige trocar `MUS_VER`); `Music.sting(id)` toca as faixas `once` |
 | ui | 08u-circulo-categorias | CATEGORY_DEFS, círculo de categorias (H), barra da categoria, nome em destaque |
 | core | 09-camera | Câmera |

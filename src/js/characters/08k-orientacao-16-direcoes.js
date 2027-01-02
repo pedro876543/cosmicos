@@ -81,7 +81,7 @@ for(const id of['mira','nara'])if(CHARACTER_DEFS[id])CHARACTER_DEFS[id].orient16
 
 // 8K.7 Painel de testes: visualizador das 16 orientações de cada personagem e das manifestações registradas
 function openOrientViewer(g){let ov=document.getElementById('orientViewer');if(ov){ov.remove();return;}
-  ov=document.createElement('div');ov.id='orientViewer';ov.style.cssText='position:fixed;inset:4vh 6vw;z-index:60;background:#15111ce8;border:1px solid #5a3a52;border-radius:14px;padding:14px;color:#eee;font:12px system-ui;overflow:auto';
+  ov=document.createElement('div');ov.id='orientViewer';ov.style.cssText='position:fixed;inset:calc(4*var(--vh)) calc(6*var(--vw));z-index:60;background:#15111ce8;border:1px solid #5a3a52;border-radius:14px;padding:14px;color:#eee;font:12px system-ui;overflow:auto';
   const ids=['mira','nara'];let cur=g.charId&&ids.includes(g.charId)?g.charId:'mira',fm='base';
   const head=document.createElement('div');head.style.cssText='display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap';ov.appendChild(head);
   const grid=document.createElement('div');grid.style.cssText='display:grid;grid-template-columns:repeat(8,1fr);gap:6px';ov.appendChild(grid);

@@ -1,5 +1,17 @@
 # Changelog
 
+## V0.19 · Living City — A luta do colosso e tela deitada automática (02/01/2027)
+- **Colosso de Pedra (`08zk-colosso-luta.js`):** F no salão desperta o chefe. Três fases (O despertar, Fúria, Desespero), todo ataque avisado
+  no chão: punhos que se soltam dos braços, varrida, tremor com pedras, raio do cristal, fragmentos, fendas no chão, espiral de esferas.
+- **Ponto fraco:** as placas do peito seguram o dano; quando ele cansa ou perde o equilíbrio, o cristal abre. Acertá-lo devolve vida e energia.
+  Poderes de controle não o prendem: tiram equilíbrio. Nenhum poder consegue removê-lo, movê-lo ou convertê-lo.
+- Derrota: a próxima tentativa começa na fase em que parou. Vitória: +30 de vida e +30 de energia máximas; dá para enfrentá-lo de novo.
+- Vida do chefe conforme a dificuldade: 1500, 2000 ou 2500.
+- **Músicas do chefe:** uma por fase (`chefe1`–`chefe3`), cada vez mais intensa, e o toque `triunfo`.
+- **Tela deitada automática (`01b`, `Gira`):** com o celular em pé, a página inteira é desenhada girada, com os toques acompanhando.
+  Medidas de tela no CSS passam a usar `--vw`/`--vh`.
+- **Teste:** `tests/estresse_poderes.py <sementes> chefe`.
+
 ## V0.18.1 · Living City — caverna viva e trilha ampliada (26/12/2026)
 - **Cristais úteis:** o rubro explode nos inimigos por perto (e puxa os vizinhos); o das águas devolve energia e vida. Voltam a cada entrada.
 - **Pedras do teto (`rockFall`):** três pontos cedem quando ela passa, com sombra de aviso; também ferem os guardiões. Golpes muito fortes
