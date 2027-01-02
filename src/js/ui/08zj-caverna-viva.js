@@ -30,7 +30,7 @@ class CaveLive{
   safe(x,y){return caveField(x-CAVE.x,y-CAVE.y)<-14;}
   near(x,y,n,R){let k=0;for(let i=0;i<n*5&&k<n;i++){const a=Math.random()*TAU,d=R*(0.35+0.65*Math.random()),X=x+Math.cos(a)*d,Y=y+Math.sin(a)*d*0.8;if(!this.safe(X,Y))continue;this.rockFall(X,Y,{dur:1.15+k*0.16});k++;}}
   land(q){const g=this.g,C=g.combat;q.hit=true;C.fx.burst('slam',q.x,q.y,2,{scale:0.8});g.objects.burst(q.x,q.y,2,'pedra',this.cheap?5:11,12);C.sfx.play('cvRock',q,1);if(Math.hypot(g.player.x-q.x,g.player.y-q.y)<220)g.camera.addTrauma(0.22);
-    for(const a of[g.player,...C.enemies]){if(!a.combat.alive||(a.z||0)>26)continue;const d=Math.hypot(a.x-q.x,(a.y-q.y)*1.25);if(d>q.r+(a.radius||6)*0.5)continue;Mech.damage(g,CAVE.boss,a,{type:'impacto',amount:a===g.player?q.dmg:q.dmg*2.4,dir:norm(a.x-q.x||0.1,a.y-q.y),knock:90,stagger:0.35,origin:{x:q.x,y:q.y},label:'Pedra do teto'});}
+    for(const a of[g.player,...C.enemies]){if(!a.combat.alive||(a.z||0)>26||a._big)continue;const d=Math.hypot(a.x-q.x,(a.y-q.y)*1.25);if(d>q.r+(a.radius||6)*0.5)continue;Mech.damage(g,q.src||CAVE.boss,a,{type:'impacto',amount:a===g.player?q.dmg:q.dmg*2.4,dir:norm(a.x-q.x||0.1,a.y-q.y),knock:90,stagger:0.35,origin:{x:q.x,y:q.y},label:'Pedra do teto'});}
     const rp=this.pool(q.x,q.y);if(rp)this.ripple(q.x,q.y,26);}
   // ---- água
   pool(x,y){for(const P of CAVE.decor?CAVE.decor.pool:[])if(((x-P[0])/P[2])**2+((y-P[1])/P[3])**2<0.92)return P;return null;}

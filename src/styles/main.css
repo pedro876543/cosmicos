@@ -209,3 +209,9 @@ body.leve .panel,body.leve .ab,body.leve .ab.sel{box-shadow:none}
 #caveTitle i{position:absolute;left:0;right:0;height:11vh;background:#040106;transition:transform .6s;transform:translateY(-100%);top:0}#caveTitle i+i{top:auto;bottom:0;transform:translateY(100%)}#caveTitle.on i{transform:none}
 #caveTitle div{position:absolute;left:0;right:0;bottom:14vh;text-align:center;text-shadow:0 2px 10px #000,0 0 26px rgba(255,40,64,.6)}#caveTitle b{display:block;font-size:clamp(24px,4.4vw,46px);letter-spacing:.06em;color:#ffe3dc}#caveTitle span{display:block;margin-top:6px;font-size:clamp(13px,1.5vw,17px);color:#e9c9cc}
 body.cena .hud,body.cena #touch{opacity:0!important;transition:opacity .4s}
+/* barra do colosso (8ZK) */
+#chefe{position:fixed;top:14px;left:50%;transform:translateX(-50%);width:min(520px,40vw);z-index:5;pointer-events:none;text-align:left}
+#chefe b{font-size:15px;letter-spacing:.04em;color:#ffe3dc;text-shadow:0 1px 4px #000}#chefe span{float:right;font-size:12.5px;line-height:20px;color:#ffb3a8;text-shadow:0 1px 4px #000}#chefe.aberto span{color:#ffd27a;font-weight:700}
+#chefe .cb{position:relative;height:13px;margin-top:4px;border-radius:7px;overflow:hidden;background:rgba(12,6,14,.86);border:1px solid rgba(255,150,150,.5)}#chefe .cb i,#chefe .cb u{position:absolute;left:0;top:0;bottom:0;width:100%}#chefe .cb u{background:#ffd9a0;opacity:.8}#chefe .cb i{background:linear-gradient(#ff5a6e,#a80f26)}#chefe.aberto .cb i{background:linear-gradient(#ffd27a,#e0562a)}#chefe .cb s{position:absolute;top:0;bottom:0;width:2px;background:rgba(10,4,12,.9)}
+#chefe .ce{height:4px;margin-top:3px;border-radius:2px;overflow:hidden;background:rgba(12,6,14,.7)}#chefe .ce i{display:block;height:100%;width:0;background:#9fe2b8}#chefe.aberto .ce i{background:#ffd27a}
+body.chefe #toast{top:74px}

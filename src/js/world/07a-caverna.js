@@ -52,7 +52,8 @@ const caveSpr={
   colosso:()=>cached('cvCo',()=>makeSprite(290,262,c=>{c.translate(145,250);colossusSleep(c);})),
 };
 // O colosso adormecido, de joelhos, com os punhos no chão e a cabeça caída
-function colossusSleep(c){const B='#574b58',D='#43394a',L='#6a5c69';const m=(p,s)=>p.map(([x,y])=>[x*s,y]);c.fillStyle='rgba(3,1,6,.6)';ell(c,0,-4,134,22);c.fill();
+// parte: undefined = inteiro (dormindo) · 'corpo' · 'cabeca' · 'E'/'D' = punho esquerdo/direito
+function colossusSleep(c,parte){const q=k=>!parte||parte===k,B='#574b58',D='#43394a',L='#6a5c69';const m=(p,s)=>p.map(([x,y])=>[x*s,y]);if(q('corpo')){c.fillStyle='rgba(3,1,6,.6)';ell(c,0,-4,134,22);c.fill();
   // costas e ombros
   rockFacet(c,[[-70,-92],[-84,-150],[-58,-196],[-20,-214],[24,-212],[62,-194],[86,-148],[68,-92]],D,1,{fac:9,cr:5,lw:1.6});
   for(const s of[-1,1]){rockFacet(c,m([[34,-196],[62,-226],[74,-190]],s),D,3+s,{lw:1.3});rockFacet(c,m([[58,-184],[92,-204],[92,-164]],s),D,6+s,{lw:1.3});}
@@ -64,25 +65,25 @@ function colossusSleep(c){const B='#574b58',D='#43394a',L='#6a5c69';const m=(p,s
   rockFacet(c,[[-58,-110],[-56,-152],[-20,-164],[-18,-120],[-34,-104]],L,24,{fac:5,cr:2,lw:1.2});rockFacet(c,[[58,-110],[56,-152],[20,-164],[18,-120],[34,-104]],L,25,{fac:5,cr:2,lw:1.2});
   // cristal no peito, dentro de uma fenda
   c.fillStyle='#0f060c';c.beginPath();c.moveTo(0,-154);c.lineTo(17,-132);c.lineTo(13,-104);c.lineTo(0,-92);c.lineTo(-14,-104);c.lineTo(-17,-132);c.closePath();c.fill();c.strokeStyle='#2a1420';c.lineWidth=2;c.stroke();
-  drawCrystal(c,0,-96,46,9,0,CRYSTAL_COL.rubro);drawCrystal(c,-7,-98,26,5,-0.3,CRYSTAL_COL.rubro);drawCrystal(c,7,-98,28,5,0.3,CRYSTAL_COL.rubro);
+  drawCrystal(c,0,-96,46,9,0,CRYSTAL_COL.rubro);drawCrystal(c,-7,-98,26,5,-0.3,CRYSTAL_COL.rubro);drawCrystal(c,7,-98,28,5,0.3,CRYSTAL_COL.rubro);}
   // braços: ombreiras, antebraços e punhos apoiados
-  for(const s of[-1,1]){rockFacet(c,m([[56,-126],[60,-172],[84,-190],[116,-172],[122,-134],[98,-112]],s),L,31+s,{fac:8,cr:3,lw:1.6});rockFacet(c,m([[70,-122],[104,-118],[118,-134],[124,-92],[112,-70],[80,-72]],s),D,35+s,{fac:5,cr:2,lw:1.4});
+  for(const s of[-1,1]){if(q('corpo')){rockFacet(c,m([[56,-126],[60,-172],[84,-190],[116,-172],[122,-134],[98,-112]],s),L,31+s,{fac:8,cr:3,lw:1.6});rockFacet(c,m([[70,-122],[104,-118],[118,-134],[124,-92],[112,-70],[80,-72]],s),D,35+s,{fac:5,cr:2,lw:1.4});}if(!q(s<0?'E':'D'))continue;
     rockFacet(c,m([[74,-78],[118,-78],[134,-40],[126,-14],[76,-14],[68,-44]],s),B,39+s,{fac:8,cr:4,lw:1.6});rockFacet(c,m([[66,-24],[84,-34],[122,-34],[138,-18],[134,4],[104,10],[70,6]],s),L,43+s,{fac:6,cr:2,lw:1.6});
     c.strokeStyle='#120c16';c.lineWidth=1.2;for(let i=0;i<3;i++){const x=s*(84+i*15);c.beginPath();c.moveTo(x,-28);c.lineTo(x+s*1.5,6);c.stroke();}
     c.strokeStyle='rgba(255,60,80,.5)';c.lineWidth=1.3;for(let i=0;i<4;i++)glyph(c,s*(86+(i%2)*20),-62+Math.floor(i/2)*18,6,s*7+i+60);}
   // cabeça caída sobre o peito
-  rockFacet(c,[[-26,-164],[-32,-192],[-20,-216],[18,-216],[32,-192],[26,-164],[10,-152],[-10,-152]],L,51,{fac:7,cr:3,lw:1.6});rockFacet(c,[[-30,-196],[-22,-210],[22,-210],[30,-196],[14,-190],[0,-186],[-14,-190]],B,52,{fac:3,cr:1,lw:1.2});
+  if(q('cabeca')){rockFacet(c,[[-26,-164],[-32,-192],[-20,-216],[18,-216],[32,-192],[26,-164],[10,-152],[-10,-152]],L,51,{fac:7,cr:3,lw:1.6});rockFacet(c,[[-30,-196],[-22,-210],[22,-210],[30,-196],[14,-190],[0,-186],[-14,-190]],B,52,{fac:3,cr:1,lw:1.2});
   c.fillStyle='#0b050a';for(const s of[-1,1]){c.beginPath();c.moveTo(s*6,-183);c.lineTo(s*21,-190);c.lineTo(s*20,-182);c.lineTo(s*8,-178);c.closePath();c.fill();}c.fillStyle='#140a12';c.fillRect(-10,-164,20,2.4);
-  for(const s of[-1,1]){rockFacet(c,m([[20,-212],[34,-238],[38,-206]],s),D,55+s,{lw:1.3});}
+  for(const s of[-1,1]){rockFacet(c,m([[20,-212],[34,-238],[38,-206]],s),D,55+s,{lw:1.3});}}
   // musgo, rachaduras acesas e correntes partidas
-  const r=new RNG(404);for(let i=0;i<46;i++){const x=r.range(-118,118),y=-r.range(70,210);if(Math.abs(x)>70&&y>-120)continue;c.fillStyle=r.chance(0.5)?'rgba(52,84,66,.42)':'rgba(74,108,78,.30)';ell(c,x,y,r.range(2,7),r.range(1.2,3));c.fill();}
-  c.strokeStyle='rgba(255,48,70,.55)';c.lineWidth=1;for(const P of[[[-15,-122],[-32,-114],[-40,-128],[-54,-120]],[[15,-118],[30,-106],[36,-92],[52,-86]],[[-4,-94],[-10,-78],[-2,-64],[-8,-50]],[[14,-138],[30,-146],[44,-140]]]){c.beginPath();P.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();}
-  c.strokeStyle='#2c2630';c.lineWidth=2.2;for(const s of[-1,1])for(let i=0;i<6;i++){c.beginPath();c.ellipse(s*(128+i*2),-60+i*9,2.6,4.6,s*0.3+(i%2)*1.2,0,TAU);c.stroke();}}
+  if(q('corpo')){const r=new RNG(404);for(let i=0;i<46;i++){const x=r.range(-118,118),y=-r.range(70,210);if(Math.abs(x)>70&&y>-120)continue;c.fillStyle=r.chance(0.5)?'rgba(52,84,66,.42)':'rgba(74,108,78,.30)';ell(c,x,y,r.range(2,7),r.range(1.2,3));c.fill();}
+  c.strokeStyle='rgba(255,48,70,.55)';c.lineWidth=1;for(const P of[[[-15,-122],[-32,-114],[-40,-128],[-54,-120]],[[15,-118],[30,-106],[36,-92],[52,-86]],[[-4,-94],[-10,-78],[-2,-64],[-8,-50]],[[14,-138],[30,-146],[44,-140]]]){c.beginPath();P.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();}}
+  c.strokeStyle='#2c2630';c.lineWidth=2.2;for(const s of[-1,1])if(q(s<0?'E':'D'))for(let i=0;i<6;i++){c.beginPath();c.ellipse(s*(128+i*2),-60+i*9,2.6,4.6,s*0.3+(i%2)*1.2,0,TAU);c.stroke();}}
 class CaveProp extends WorldObject{constructor(o){super(o);this.light=o.light||null;}}
 class CaveColossus extends WorldObject{
   constructor(x,y){super({kind:'colossus',rect:{x:x-122,y:y-44,w:244,h:46},h:240,sprite:caveSpr.colosso(),sx:x-145,sy:y-250,shadow:'none',name:'Colosso adormecido',material:'pedra',mass:9e6,mobility:'fixo',destructible:false,transmutable:false,
     inspect:{k:'Caverna do Colosso',t:'Colosso adormecido',d:'Uma montanha em forma de guerreiro. O cristal no peito pulsa devagar, como um coração. Ele está vivo, mas ainda dorme.'}});this.cx=x;this.cy=y;}
-  draw(c,t){const S=this.sprite,b0=Math.sin(t*0.62);c.save();c.translate(this.cx,this.cy);c.scale(1-0.0025*b0,1+0.0075*b0);c.drawImage(S.canvas,this.sx-this.cx,this.sy-this.cy,S.w,S.h);c.restore(); // respira
+  draw(c,t){if(this.rig)return this.rig.drawBody(c,t);const S=this.sprite,b0=Math.sin(t*0.62);c.save();c.translate(this.cx,this.cy);c.scale(1-0.0025*b0,1+0.0075*b0);c.drawImage(S.canvas,this.sx-this.cx,this.sy-this.cy,S.w,S.h);c.restore(); // respira
     const e=this.eye||0;if(e>0.02){c.save();c.globalCompositeOperation='lighter';for(const s of[-1,1]){const x=this.cx+s*14,y=this.cy-184;c.globalAlpha=0.8*e;c.drawImage(glowSprite('255,40,50'),x-26,y-20,52,40);c.globalAlpha=e;c.fillStyle='#ffe2d6';c.beginPath();c.moveTo(x-s*7,y+1.5);c.lineTo(x+s*7,y-5);c.lineTo(x+s*6,y+1.5*e);c.lineTo(x-s*5,y+5*e);c.closePath();c.fill();}c.restore();}
     const k=0.5+0.5*Math.sin(t*1.25),b=k*k*k;c.save();c.globalCompositeOperation='lighter';c.globalAlpha=0.25+0.55*b;c.drawImage(glowSprite('255,40,64'),this.cx-46,this.cy-166,92,92);c.globalAlpha=0.5*b;c.drawImage(glowSprite('255,190,170'),this.cx-17,this.cy-138,34,34);c.restore();}
 }

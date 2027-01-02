@@ -107,3 +107,4 @@ body.cel #mapBox .cap{display:block;font-size:9.5px;text-align:center;margin-top
 body.cel #questDlg .card{padding:14px 18px;max-height:94vh;overflow:auto}body.cel #questDlg h2{font-size:18px}body.cel #questDlg p{font-size:14px;margin:8px 0}body.cel #questDlg .btn{min-height:44px}
 body.cel.catOpen .hud,body.cel.catOpen #touch{opacity:.12}
 body.cel #cavePanel{width:176px;padding:5px 8px;z-index:4}body.cel #cavePanel b,body.cel #cavePanel span{font-size:11px}
+body.cel #chefe{top:calc(8px + var(--st));width:min(360px,36vw)}body.cel #chefe b{font-size:12.5px}body.cel #chefe span{font-size:11px;line-height:17px}body.cel #chefe .cb{height:10px;margin-top:2px}body.cel.chefe #toast{top:calc(52px + var(--st))}

@@ -70,6 +70,7 @@ class Renderer{
     for(const a of W.dynamic)if(a===g.player||overlap(a.bounds,v))a.drawShadow(c,alpha);
     const vis=this.vis;vis.length=0;W.renderHash.query(expand(v,8),vis);
     for(const a of W.dynamic)if(a===g.player||overlap(a.bounds,v))vis.push(a);
+    const lt=g.cave&&g.cave.luta;if(lt&&lt.rk>0)for(const f of lt.punhos)vis.push(f);
     vis.sort((a,b)=>a.sortY-b.sortY);
     const pl=g.player,pb=pl.boundsAt(alpha),pp=pl.pos(alpha),dt=g.frameDt;
     this._world=c;
